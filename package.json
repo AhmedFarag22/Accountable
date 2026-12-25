@@ -1,0 +1,30 @@
+{
+  "name": "accountable",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "seed": "uv run -m backend.commands seed",
+    "clear": "uv run -m backend.commands clear",
+    "restore": "uv run -m backend.commands restore",
+    "test": "npm run test:quick && npm run test:e2e",
+    "test:quick": "concurrently --group --names types,scripts,backend,frontend \"npm:typecheck\" \"npm:test:scripts\" \"npm:test:backend\" \"npm:test:frontend\"",
+    "typecheck": "tsc --noEmit -p frontend && tsc --noEmit -p e2e",
+    "test:scripts": "node --test \"scripts/*.test.mjs\"",
+    "test:backend": "uv run pytest -q",
+    "test:frontend": "npm run test --workspace frontend",
+    "test:e2e": "playwright test --forbid-only"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2"
+  }
+}

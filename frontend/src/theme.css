@@ -1,0 +1,83 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans/wght.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+/* The brand skill's fonts and colors. The "-ink" shades are for small text on
+   white or the page background, and the "-tint" shades for pale fills. */
+@theme {
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+
+  --color-page: #f0f4f5;
+  --color-midnight: #073b4c;
+  --color-midnight-tint: #dce5e8;
+  --color-slate: #4a6b78;
+  --color-slate-tint: #e4eaec;
+  --color-mist: #cdd8db;
+  --color-green: #06d6a0;
+  --color-green-ink: #04765a;
+  --color-green-tint: #d8f7ee;
+  --color-marigold: #ffc145;
+  --color-marigold-ink: #8a5a00;
+  --color-marigold-tint: #fff0d0;
+  --color-coral: #f78c6b;
+  --color-coral-tint: #fde4db;
+  --color-cerulean: #118ab2;
+  --color-cerulean-ink: #0d6e8f;
+  --color-cerulean-tint: #d5eaf2;
+  --color-raspberry: #ef476f;
+  --color-raspberry-ink: #c2224b;
+  --color-raspberry-tint: #fdecf0;
+
+  /* Sizes don't bring Tailwind's own line heights, so text keeps the 1.4 set below. */
+  --text-xs--line-height: initial;
+  --text-sm--line-height: initial;
+  --text-lg--line-height: initial;
+  --text-xl--line-height: initial;
+  --text-2xl--line-height: initial;
+
+  --radius-panel: 18px;
+  --radius-control: 12px;
+  --shadow-panel: 0 12px 40px rgb(7 59 76 / 0.16);
+}
+
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-midnight);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.4;
+    min-width: 1280px;
+  }
+  h1 {
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-cerulean);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
