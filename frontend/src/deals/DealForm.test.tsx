@@ -102,6 +102,17 @@ test('a contact who has moved stays on a deal saved with them', async () => {
   expect(saves()[0].body).toMatchObject({ name: 'Kitchen refit 2', organization_id: 1, contact_id: 1 })
 })
 
+test('a contact whose organization was deleted joins the one chosen for the deal', async () => {
+  const free = [makeContact({ id: 1, organization_id: null, organization_name: null }), ...LISTS['GET /contacts'].slice(1)]
+  const { onClose, saves } = show({ ...SAVED, organization_id: null, organization_name: null }, { 'GET /contacts': free })
+  await pick('Organization', 'Juniper', 'Juniper Hotels')
+  expect(combo('Main contact')).toHaveValue('Dana Reyes')
+  expect(screen.getByText('Dana Reyes has no organization, so they will join this one.')).toBeVisible()
+  await submit('Save changes')
+  await waitFor(() => expect(onClose).toHaveBeenCalled())
+  expect(saves()[0].body).toMatchObject({ organization_id: 2, contact_id: 1 })
+})
+
 test('changing the stage updates the probability and close date, and changing back restores them', async () => {
   show(SAVED)
   await user.selectOptions(field('Stage'), 'Negotiation')

@@ -32,6 +32,8 @@ After changing backend code, restart `npm run dev`. After changing frontend code
 
 Everything is in the `data` folder, which git ignores. It isn't encrypted, so turn on disk encryption (BitLocker on Windows, FileVault on a Mac) before adding real customers. The saved copies are in the same folder, so also copy `data` somewhere else regularly, with the app stopped.
 
+Restore refuses a damaged copy. If your own data file is damaged, stop the app, move `data/accountable.db` to another folder, then restore a saved copy.
+
 ## Checked
 
 - `npm test`: every figure, rule, screen and command in the plan's Proof section.
@@ -44,3 +46,28 @@ Everything is in the `data` folder, which git ignores. It isn't encrypted, so tu
 - Mac, Linux, and browsers other than Chrome.
 - A screen reader.
 - A person using the app. Adding a contact and logging a call take a script a few seconds each, but nobody has timed them by hand against the 30-second goal, or tried to find what needs attention within a minute.
+
+## Review findings
+
+Found on 2026-12-25 by reviewing the branch against `docs/REVIEW.md`. All are fixed, each with a test.
+
+| Severity | Finding | Fix |
+|---|---|---|
+| Important | A half-typed follow-up date was dropped without a warning | Every date field refuses an incomplete date, with a message beside it |
+| Important | Clearing part of the time when editing an activity changed it to now | The same check, and an edited activity must have a time |
+| Nit | A completed follow-up given a new date stayed done, so it never returned to the dashboard | A new date makes it to do again |
+| Nit | A two-digit year was saved as typed, such as 0027 | Years before 1900 are refused, asking for the year in full |
+| Nit | The dashboard said "No deals yet" when the only deals were worth $0 or closed over a year ago | It says so only when there are no deals at all |
+| Nit | After an organization was deleted, its deal couldn't be given another without first editing the contact | The deal's contact joins the organization chosen for the deal, and the form says so |
+| Nit | Deleting a record asked about unsaved text after the record had gone | It no longer asks |
+
+### Second review
+
+Found on 2026-12-25 by reviewing the branch again, with the fixes above.
+
+| Severity | Finding | Fix |
+|---|---|---|
+| Important | Restoring a damaged copy replaces good data and reports success | Restore checks the whole copy first, and refuses it if anything can't be read |
+| Nit | A damaged database can't be restored over, and the message doesn't say what to do | The message says how to move the damaged file away and restore a copy |
+| Nit | Two rules from the first round of fixes aren't in `docs/spec.md` | Added to R17 and R32 |
+| Nit | Leaving with only a half-typed date doesn't ask about unsaved changes | It asks, whether closing a form or leaving the page |

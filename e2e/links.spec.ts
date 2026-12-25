@@ -92,3 +92,17 @@ test("an organization's figures match its deals, including one added from its pa
   await expect(details).toContainText(`$${won.toLocaleString('en-US')}`)
   expect(open).toBe(66_000)
 })
+
+test("a deal and its contact can be given a new organization together after theirs is deleted", async ({ page, app }) => {
+  await page.goto('/organizations')
+  await app.button('Delete Harbor Foods').click()
+  await app.button('Delete organization').click()
+  await page.goto('/deals?q=cold+storage')
+  await app.button('Edit Cold storage monitoring').click()
+  await app.pick('Organization', 'Harbor Two', 'Create "Harbor Two"')
+  await expect(page.getByText('Dana Reyes has no organization, so they will join this one.')).toBeVisible()
+  await app.submit('Save changes')
+  await expect(app.row('Cold storage monitoring')).toContainText('Harbor Two')
+  await page.goto('/contacts?q=dana')
+  await expect(app.row('Dana Reyes')).toContainText('Harbor Two')
+})

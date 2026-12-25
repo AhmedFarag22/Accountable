@@ -24,6 +24,8 @@ def test_an_activity_is_dated_now_unless_it_says_otherwise(empty, dana):
         ({"occurred_at": "2026-12-25T10:01"}, "occurred_at"),
         ({"occurred_at": "2026-12-26T00:00"}, "occurred_at"),
         ({"follow_up_date": "soon"}, "follow_up_date"),
+        ({"follow_up_date": "0027-01-05"}, "follow_up_date"),
+        ({"occurred_at": "0026-12-01T09:00"}, "occurred_at"),
     ],
 )
 def test_refused_activities(empty, dana, values, field):
@@ -59,6 +61,23 @@ def test_editing_changes_only_what_is_sent(empty, dana):
     assert empty.client.patch(path, json={"follow_up_date": None}).json()["done"] is False
     assert empty.client.delete(path).status_code == 204
     assert empty.client.patch(path, json={"done": True}).status_code == 404
+
+
+def test_an_edit_cannot_blank_the_time(empty, dana):
+    saved = log(empty, contact_id=dana["id"], occurred_at="2026-11-01T09:30")
+    response = empty.client.patch(f"/api/activities/{saved['id']}", json={"occurred_at": None})
+    assert response.json()["fields"] == {"occurred_at": "This is required."}
+    assert empty.get(f"contacts/{dana['id']}/timeline") == [saved]
+
+
+def test_a_done_follow_up_given_a_new_date_is_to_do_again(empty, dana):
+    saved = log(empty, contact_id=dana["id"], follow_up_date="2026-12-20")
+    patch = lambda **changes: empty.client.patch(f"/api/activities/{saved['id']}", json=changes).json()  # noqa: E731
+    patch(done=True)
+    assert patch(follow_up_date="2026-12-20", description="Same date")["done"] is True
+    assert empty.get("dashboard")["follow_ups"] == []
+    assert patch(follow_up_date="2027-01-05")["done"] is False
+    assert [item["id"] for item in empty.get("dashboard")["follow_ups"]] == [saved["id"]]
 
 
 def test_stage_entries_cannot_be_changed(empty, dana):

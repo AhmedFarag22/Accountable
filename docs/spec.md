@@ -70,7 +70,7 @@ These apply to Organizations, Contacts and Deals.
 - **R14** Names have up to 200 characters, and notes and descriptions up to 10,000. Values are $0 or more, with up to two decimals. Probability is a whole number from 0 to 100. An email address must look like one.
 - **R15** A website typed without `https://` gets it added. Only `http` and `https` addresses are accepted.
 - **R16** Typing a new name in the organization or contact field offers "Create" and the name. The new record is saved together with the form, so canceling leaves nothing behind. If the name already exists there, the existing record is offered.
-- **R17** A deal's main contact is chosen from its organization's contacts. A contact created there joins that organization as a lead. If a contact later moves to another organization, their existing deals stay as they are.
+- **R17** A deal's main contact is chosen from its organization's contacts. A contact created there joins that organization as a lead. If a contact later moves to another organization, their existing deals stay as they are. When a deal's contact has no organization, they join the one chosen in the deal's form, which says so.
 - **R18** A link left blank by a delete shows as "No organization" or "No contact". The next edit of that record must fill it in. Moving a card on the board isn't an edit, so it still works.
 - **R19** Closing a form with unsaved changes asks first.
 
@@ -115,7 +115,7 @@ Expected revenue is value times probability, added up.
 - **R29** Contact: their details, organization, deals and timeline.
 - **R30** Deal: its details, organization, main contact and timeline.
 - **R31** Contact and deal pages have an activity form that is always visible above the timeline. Logging a call takes a type, a description and Save.
-- **R32** Timelines show newest first. Notes, calls and emails can be edited and deleted, and follow-ups marked done or not done. An activity can't be dated in the future; that's what the follow-up date is for.
+- **R32** Timelines show newest first. Notes, calls and emails can be edited and deleted, and follow-ups marked done or not done. A done follow-up given a new date is to do again. An activity can't be dated in the future; that's what the follow-up date is for.
 
 ### Dashboard
 

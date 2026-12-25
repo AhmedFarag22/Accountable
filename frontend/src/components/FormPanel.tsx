@@ -1,4 +1,4 @@
-import type { ReactNode, SubmitEventHandler } from 'react'
+import { type ReactNode, type SubmitEventHandler, useRef } from 'react'
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form'
 import { ApiError, errorMessage } from '../api/client'
 import { Button } from './Button'
@@ -18,12 +18,13 @@ type Props = {
 /** The panel every add and edit form opens in. Closing it asks first when there are unsaved changes. */
 export function FormPanel({ title, submitLabel, form, onSubmit, onClose, children }: Props) {
   const { isDirty, isSubmitting, errors } = form.formState
-  const leave = useUnsavedChanges(isDirty)
+  const element = useRef<HTMLFormElement>(null)
+  const leave = useUnsavedChanges(isDirty, element)
   const close = () => !isSubmitting && leave(onClose)
 
   return (
     <SidePanel title={title} onClose={close}>
-      <form noValidate onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
+      <form ref={element} noValidate onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
         <div className="grid flex-1 content-start gap-4 overflow-auto px-6 py-2">
           {children}
           {errors.root?.message && <FormError>{errors.root.message}</FormError>}

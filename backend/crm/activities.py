@@ -119,10 +119,16 @@ def update_activity(activity_id: int, body: schemas.ActivityPatch, db: Db):
     with db.write() as connection:
         before = _get_editable(connection, activity_id)
         if "occurred_at" in changes:
-            changes["occurred_at"] = _not_in_the_future(changes["occurred_at"] or clock.now())
-        # Without a follow-up there is nothing to have done.
-        if changes.get("follow_up_date", before["follow_up_date"]) is None:
+            if changes["occurred_at"] is None:
+                raise field_error("occurred_at", "This is required.")
+            _not_in_the_future(changes["occurred_at"])
+        follow_up_date = changes.get("follow_up_date", before["follow_up_date"])
+        if follow_up_date is None:
+            # Without a follow-up there is nothing to have done.
             changes["done"] = False
+        elif follow_up_date != before["follow_up_date"]:
+            # A new date is something new to do.
+            changes.setdefault("done", False)
         if changes:
             connection.execute(update(activities).where(activities.c.id == activity_id).values(changes))
         saved = _get(connection, activity_id)

@@ -5,14 +5,22 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
+from sqlalchemy import func, select
+
 from backend import clock, config
-from backend.db.database import BUSY_SECONDS
+from backend.db.database import BUSY_SECONDS, open_engine
+from backend.db.tables import metadata
 
 NAME_PATTERN = "accountable-*.db"
 
 
 class CopyError(Exception):
     """A copy couldn't be saved, read or restored."""
+
+
+def _is_damaged(error: Exception) -> bool:
+    code = getattr(error, "sqlite_errorcode", None)
+    return code is not None and code & 0xFF in (sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB)
 
 
 def _load(source: Path, target: Path) -> None:
@@ -39,6 +47,12 @@ def save_copy(database: Path) -> Path:
             target, number = folder / f"accountable-{stamp}-{number}.db", number + 1
         unfinished.rename(target)
     except (OSError, sqlite3.Error) as error:
+        if _is_damaged(error):
+            raise CopyError(
+                f"Your data file is damaged, so a copy of it couldn't be saved ({error}).\n"
+                f"To go back to a saved copy, stop Accountable, move {database} to another folder, "
+                "then run npm run restore <file>."
+            ) from error
         raise CopyError(f"A copy of your data couldn't be saved in {folder} ({error}).") from error
     return target
 
@@ -61,3 +75,21 @@ def load_into(source: Path, target: Path) -> None:
         _load(source, target)
     except (OSError, sqlite3.Error) as error:
         raise CopyError(f"{source.name} couldn't be read as a database ({error}).") from error
+
+
+def check_undamaged(file: Path, name: str) -> None:
+    """Refuses a file that SQLite finds a fault in, or with a record that can't
+    be read. It needs the current tables, so migrate it first."""
+    engine = open_engine(file)
+    try:
+        with engine.connect() as connection:
+            check = func.pragma_integrity_check().table_valued("integrity_check")
+            sound = connection.scalars(select(check.c.integrity_check)).all() == ["ok"]
+            for table in metadata.sorted_tables:
+                connection.execute(select(table)).all()
+    except Exception as error:
+        raise CopyError(f"{name} is damaged, so it can't be restored ({error}).") from error
+    finally:
+        engine.dispose()
+    if not sound:
+        raise CopyError(f"{name} is damaged, so it can't be restored.")

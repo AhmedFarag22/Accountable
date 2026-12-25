@@ -9,6 +9,7 @@ import { DashboardPage } from './DashboardPage'
 
 const months = Array.from({ length: 12 }, (_, i) => ({ month: `2026-${String(i + 1).padStart(2, '0')}`, won_count: i, won_cents: i * 100_000 }))
 const EMPTY: Dashboard = {
+  deal_count: 0,
   open: { count: 0, value_cents: 0, expected_cents: 0 },
   stages: (['New', 'Qualified', 'Proposal', 'Negotiation'] as const).map((stage) => ({ stage, count: 0, value_cents: 0, expected_cents: 0 })),
   months: months.map((month) => ({ ...month, won_count: 0, won_cents: 0 })),
@@ -23,6 +24,7 @@ const followUp: Activity = {
 }
 const FILLED: Dashboard = {
   ...EMPTY,
+  deal_count: 5,
   open: { count: 2, value_cents: 4_750_000, expected_cents: 2_350_050 },
   months,
   funnel: EMPTY.funnel.map((item, i) => ({ ...item, value_cents: [9_000_000, 4_000_000, 3_000_000, 2_000_000, 10_000][i] })),
@@ -47,6 +49,13 @@ test('an empty CRM says how to add the first deal, and each list says what belon
   expect(screen.getByText(/^Nothing yet/)).toBeVisible()
   await userEvent.click(screen.getAllByRole('button', { name: 'Add deal' })[1])
   expect(await screen.findByRole('dialog', { name: 'Add deal' })).toBeVisible()
+})
+
+test('deals worth nothing are not described as no deals', async () => {
+  mockApi({ 'GET /dashboard': { ...EMPTY, deal_count: 1 } })
+  renderAt(<DashboardPage />)
+  expect(await screen.findByRole('img', { name: /^Sales funnel/ })).toBeVisible()
+  expect(screen.queryByText('No deals yet')).toBeNull()
 })
 
 test('shows every figure, rounded once', async () => {

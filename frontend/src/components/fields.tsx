@@ -1,4 +1,5 @@
 import { type ComponentProps, type ReactNode, useId } from 'react'
+import type { FieldValues, Path, UseFormRegister } from 'react-hook-form'
 
 export const INPUT =
   'w-full rounded-control bg-page px-3.5 py-2.5 outline-offset-0 placeholder:text-slate aria-invalid:bg-raspberry-tint'
@@ -45,6 +46,29 @@ export function TextField({ label, error, hint, optional, className = '', ...pro
 }
 
 export const DateField = (props: FieldText & ComponentProps<'input'>) => <TextField type="date" className="font-mono text-sm" {...props} />
+
+/**
+ * Registers a date field. The browser reports a half-typed date as blank, so
+ * without this it would be saved as if nothing had been typed.
+ */
+export function registerDate<Values extends FieldValues>(register: UseFormRegister<Values>, name: Path<Values>, check: (value: string, values: Values) => true | string = () => true) {
+  let input: HTMLInputElement | null = null
+  const field = register(name, {
+    validate: (value: string, values) => {
+      if (input?.validity.badInput) return 'Enter a full, valid date.'
+      // A year typed as 27 means the year 27.
+      if (value && !/^(19|[2-9]\d)\d\d-/.test(value)) return 'Enter the year in full, such as 2027.'
+      return check(value, values)
+    },
+  })
+  return {
+    ...field,
+    ref: (element: HTMLInputElement | null) => {
+      input = element
+      field.ref(element)
+    },
+  }
+}
 
 export function TextArea({ label, error, hint, optional, ...props }: FieldText & ComponentProps<'textarea'>) {
   return (

@@ -152,6 +152,62 @@ def test_files_that_are_not_copies_are_refused(app_open, capsys):
     assert copies.list_copies() == []
 
 
+def damage(file, first_page, last_page):
+    data = bytearray(file.read_bytes())
+    data[first_page * 4096 : last_page * 4096] = b"\xff" * ((last_page - first_page) * 4096)
+    file.write_bytes(data)
+
+
+def test_a_damaged_copy_is_refused(app_open, capsys):
+    commands.main(["seed"])
+    [copy] = copies.list_copies()
+    whole = copy.read_bytes()
+    add_own_record(app_open)
+    before = counts(app_open)
+
+    pages = len(whole) // 4096
+    for page in range(1, pages):
+        copy.write_bytes(whole)
+        damage(copy, page, page + 1)
+        assert commands.main(["restore", copy.name]) == 1, f"page {page}"
+        assert "Nothing was changed" in capsys.readouterr().err
+
+    # Sound as far as SQLite is concerned, but the app couldn't show it.
+    copy.write_bytes(whole)
+    with sqlite3.connect(copy) as connection:
+        connection.execute("UPDATE deals SET close_date = 'soon' WHERE id = 1")
+    connection.close()
+    assert commands.main(["restore", copy.name]) == 1
+    assert "is damaged" in capsys.readouterr().err
+
+    assert counts(app_open) == before
+    assert "My first customer" in names(app_open)
+    assert copies.list_copies() == [copy]
+
+
+@pytest.mark.parametrize("contents", [b"A" * 40_960, None], ids=["not a database", "cut in half"])
+def test_damaged_data_can_be_moved_away_and_a_copy_restored(capsys, contents):
+    commands.main(["seed"])
+    commands.main(["seed"])
+    [copy] = copies.list_copies()
+    live = config.database_path()
+    whole = live.read_bytes()
+    damaged = contents or whole[: len(whole) // 8192 * 4096]
+    live.write_bytes(damaged)
+    capsys.readouterr()
+
+    assert commands.main(["restore", copy.name]) == 1
+    error = capsys.readouterr().err
+    assert "Your data file is damaged" in error and str(live) in error
+    assert live.read_bytes() == damaged
+
+    live.rename(live.with_name("damaged.db"))
+    assert commands.main(["restore", copy.name]) == 0
+    database = Database(live)
+    assert counts(database) == SAMPLE
+    database.close()
+
+
 def test_a_copy_from_a_newer_version_is_refused(app_open, capsys):
     newer = config.data_dir() / "newer.db"
     copies.load_into(config.database_path(), newer)

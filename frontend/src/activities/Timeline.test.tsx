@@ -96,6 +96,19 @@ test('editing changes only what was edited and asks before losing changes', asyn
   expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ type: 'call', description: 'Agreed the scope today', follow_up_date: null })
 })
 
+test('an edited activity needs a time, and a year in full', async () => {
+  const calls = mockApi({ [PATH]: [entry({})], 'PATCH /activities/1': entry({}) })
+  show()
+  await userEvent.click(await screen.findByRole('button', { name: /^Edit call/ }))
+  const panel = await screen.findByRole('dialog', { name: 'Edit call' })
+  await userEvent.clear(within(panel).getByLabelText('When it happened'))
+  await userEvent.type(within(panel).getByLabelText(/^Follow-up date/), '0027-01-05')
+  await userEvent.click(within(panel).getByRole('button', { name: 'Save changes' }))
+  expect(await within(panel).findByText('This is required.')).toBeVisible()
+  expect(within(panel).getByText('Enter the year in full, such as 2027.')).toBeVisible()
+  expect(calls.some((call) => call.method === 'PATCH')).toBe(false)
+})
+
 test('a follow-up says when it is due and can be marked done and not done', async () => {
   let current = entry({ follow_up_date: '2020-01-01' })
   mockApi({ [PATH]: () => [current], 'PATCH /activities/1': (call: { body?: object }) => (current = { ...current, ...call.body }) })

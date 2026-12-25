@@ -1,31 +1,40 @@
-import { createContext, type ReactNode, use, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { createContext, type ReactNode, type RefObject, use, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useBlocker } from 'react-router'
 import { Button } from './Button'
 import { Question } from './Dialogs'
 
 type Guard = {
-  report: (id: string, changed: boolean) => void
+  /** Adds a form, with how to tell whether it has unsaved changes. Returns how to remove it. */
+  watch: (id: string, hasChanges: () => boolean) => () => void
   /** Runs `leave` straight away, or after asking if this form has unsaved changes. */
   ask: (id: string, leave: () => void) => void
+  /** Leaves without asking, because what the changes were for has been deleted. */
+  forget: () => void
 }
 
 const GuardContext = createContext<Guard | null>(null)
+
+const anyChanges = (forms: Map<string, () => boolean>) => [...forms.values()].some((hasChanges) => hasChanges())
+
+/** The browser says nothing while a date is half-typed, so this looks when it matters. */
+const hasHalfTypedDate = (form: HTMLFormElement | null) =>
+  [...(form?.querySelectorAll('input') ?? [])].some((input) => input.validity.badInput)
 
 /**
  * Asks before unsaved changes are lost by closing a form, leaving the page or
  * closing the tab. One guard covers every form, as a page can have two open.
  */
 export function UnsavedChangesGuard({ children }: { children: ReactNode }) {
-  const changed = useRef(new Set<string>())
+  const forms = useRef(new Map<string, () => boolean>())
   const [leave, setLeave] = useState<{ go: () => void } | null>(null)
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      changed.current.size > 0 && currentLocation.pathname !== nextLocation.pathname,
+      anyChanges(forms.current) && currentLocation.pathname !== nextLocation.pathname,
   )
 
   useEffect(() => {
     const beforeClosing = (event: BeforeUnloadEvent) => {
-      if (changed.current.size > 0) event.preventDefault()
+      if (anyChanges(forms.current)) event.preventDefault()
     }
     window.addEventListener('beforeunload', beforeClosing)
     return () => window.removeEventListener('beforeunload', beforeClosing)
@@ -33,8 +42,12 @@ export function UnsavedChangesGuard({ children }: { children: ReactNode }) {
 
   const guard = useMemo<Guard>(
     () => ({
-      report: (id, isChanged) => void (isChanged ? changed.current.add(id) : changed.current.delete(id)),
-      ask: (id, go) => (changed.current.has(id) ? setLeave({ go }) : go()),
+      watch: (id, hasChanges) => {
+        forms.current.set(id, hasChanges)
+        return () => void forms.current.delete(id)
+      },
+      ask: (id, go) => (forms.current.get(id)?.() ? setLeave({ go }) : go()),
+      forget: () => forms.current.clear(),
     }),
     [],
   )
@@ -74,14 +87,18 @@ export function UnsavedChangesGuard({ children }: { children: ReactNode }) {
   )
 }
 
-/** Tells the guard whether this form has changes, and returns how to leave it safely. */
-export function useUnsavedChanges(changed: boolean) {
+function useGuard(): Guard {
   const guard = use(GuardContext)
   if (!guard) throw new Error('This form is outside UnsavedChangesGuard.')
+  return guard
+}
+
+export const useForgetChanges = () => useGuard().forget
+
+/** Tells the guard whether this form has changes, and returns how to leave it safely. */
+export function useUnsavedChanges(changed: boolean, form: RefObject<HTMLFormElement | null>) {
+  const guard = useGuard()
   const id = useId()
-  useEffect(() => {
-    guard.report(id, changed)
-    return () => guard.report(id, false)
-  }, [guard, id, changed])
+  useEffect(() => guard.watch(id, () => changed || hasHalfTypedDate(form.current)), [guard, id, changed, form])
   return useCallback((leave: () => void) => guard.ask(id, leave), [guard, id])
 }

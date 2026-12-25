@@ -82,9 +82,12 @@ test('deleting from a page leaves it without asking about the deleted record aga
     'DELETE /contacts/1': () => void (deleted = true),
   })
   renderRoutes(routes, '/contacts/1')
-  await userEvent.click(await screen.findByRole('button', { name: 'Delete' }))
+  // Something typed about the record goes with it, so it isn't asked about either.
+  await userEvent.type(await screen.findByLabelText('Description'), 'Half a thought')
+  await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
   await userEvent.click(await screen.findByRole('button', { name: 'Delete contact' }))
   expect(await screen.findByText('No contacts yet')).toBeVisible()
+  expect(screen.queryByText('Leave without saving?')).toBeNull()
   const after = calls.slice(calls.findIndex((call) => call.method === 'DELETE') + 1)
   expect(after.filter((call) => call.path.startsWith('/contacts/1'))).toEqual([])
 })

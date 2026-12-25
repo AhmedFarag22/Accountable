@@ -41,14 +41,18 @@ def find_or_create(
     """The main contact chosen in a deal's form, who must be at its organization.
 
     A deal keeps the contact it was saved with after they move, so a pair that
-    hasn't changed since the last save is allowed.
+    hasn't changed since the last save is allowed. When its contact has no
+    organization, as after a delete, they join the one chosen for the deal.
     """
     if contact_id is not None:
         contact = connection.execute(select(contacts).where(contacts.c.id == contact_id)).first()
         if contact is None:
             raise field_error("contact_id", "This contact no longer exists. Choose another.")
-        if contact.organization_id != organization_id and saved_pair != (organization_id, contact_id):
+        if contact.organization_id == organization_id or saved_pair == (organization_id, contact_id):
+            return contact_id
+        if contact.organization_id is not None or contact_id not in saved_pair[1:]:
             raise field_error("contact_id", f"{contact.name} isn't at this organization. Choose one of its contacts.")
+        connection.execute(update(contacts).where(contacts.c.id == contact_id).values(organization_id=organization_id))
         return contact_id
     if new_name is None:
         raise field_error("contact_id", "Choose a contact, or type a new name.")

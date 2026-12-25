@@ -72,8 +72,9 @@ def restore(name: str) -> None:
         temporary = Path(folder) / chosen.name
         copies.load_into(chosen, temporary)
         _checked_version(temporary)
-        _save_current()
         migrate.migrate(temporary)
+        copies.check_undamaged(temporary, chosen.name)
+        _save_current()
         copies.load_into(temporary, config.database_path())
     print(f"Restored {chosen.name}. {REFRESH}")
 

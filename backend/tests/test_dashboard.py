@@ -23,6 +23,7 @@ def show(empty):
 
 def test_an_empty_crm(show):
     found = show()
+    assert found["deal_count"] == 0
     assert found["open"] == {"count": 0, "value_cents": 0, "expected_cents": 0}
     assert [stage["value_cents"] for stage in found["stages"]] == [0] * 4
     assert [stage["value_cents"] for stage in found["funnel"]] == [0] * 5
@@ -86,6 +87,14 @@ def test_the_funnel(empty, add, show):
         ("Negotiation", 1_100),
         ("Won", 1_100),
     ]
+
+
+def test_deals_missing_from_the_funnel_are_still_counted(add, show):
+    add("Free", "New", 0, "2027-02-01")
+    add("Won too long ago", "Won", 50, "2025-12-24")
+    found = show()
+    assert found["funnel"][0]["value_cents"] == 0
+    assert found["deal_count"] == 2
 
 
 def test_the_funnel_on_february_29(add, show, monkeypatch):

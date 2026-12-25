@@ -55,7 +55,15 @@ def _probability(value: object) -> object:
     return value
 
 
+def _full_year(value: date | None) -> date | None:
+    """Date fields accept a year typed as 27, which means the year 27."""
+    if value is not None and value.year < 1900:
+        raise ValueError("Enter the year in full, such as 2027.")
+    return value
+
+
 Tidy = BeforeValidator(_tidy)
+FullYear = AfterValidator(_full_year)
 Name = Annotated[str, Field(max_length=200), Tidy]
 ShortText = Annotated[str | None, Field(max_length=200), Tidy]
 LongText = Annotated[str | None, Field(max_length=10_000), Tidy]
@@ -93,7 +101,7 @@ class DealIn(Request):
     value_cents: Annotated[int, BeforeValidator(_cents)]
     # Left out, these follow the stage rules.
     probability: Annotated[int | None, BeforeValidator(_probability)] = None
-    close_date: Annotated[date | None, Tidy] = None
+    close_date: Annotated[date | None, FullYear, Tidy] = None
 
 
 class Move(Request):
@@ -113,8 +121,8 @@ class ActivityIn(Request):
     # Exactly one of these two.
     contact_id: int | None = None
     deal_id: int | None = None
-    occurred_at: Annotated[NaiveDatetime | None, Tidy] = None  # blank means now
-    follow_up_date: Annotated[date | None, Tidy] = None
+    occurred_at: Annotated[NaiveDatetime | None, FullYear, Tidy] = None  # blank means now
+    follow_up_date: Annotated[date | None, FullYear, Tidy] = None
 
 
 class ActivityPatch(Request):
@@ -122,8 +130,8 @@ class ActivityPatch(Request):
 
     type: LoggedType = "note"
     description: Description = ""
-    occurred_at: Annotated[NaiveDatetime | None, Tidy] = None
-    follow_up_date: Annotated[date | None, Tidy] = None
+    occurred_at: Annotated[NaiveDatetime | None, FullYear, Tidy] = None
+    follow_up_date: Annotated[date | None, FullYear, Tidy] = None
     done: bool = False
 
 
@@ -206,6 +214,7 @@ class FunnelStage(BaseModel):
 
 
 class Dashboard(BaseModel):
+    deal_count: int  # every deal, open or closed
     open: Totals
     stages: list[StageTotals]
     months: list[Month]

@@ -79,6 +79,8 @@ def test_money_and_probability(empty, dana):
         response = empty.client.post("/api/deals", json=body | {"value_cents": 1, "probability": probability})
         assert refused(response, "probability") == "Enter a whole number from 0 to 100."
     assert refused(empty.client.post("/api/deals", json=body | {"value_cents": 1, "close_date": "2027-02-30"}), "close_date")
+    short_year = empty.client.post("/api/deals", json=body | {"value_cents": 1, "close_date": "0027-01-05"})
+    assert refused(short_year, "close_date") == "Enter the year in full, such as 2027."
 
 
 def test_organization_figures(empty, org, dana):
@@ -152,6 +154,21 @@ def test_a_blank_link_must_be_filled_in_at_the_next_edit(empty, org, dana):
     refused(empty.edit("contacts", contact, name="Dana R"), "organization_id")
     refused(empty.edit("deals", deal, name="Refit 2"), "organization_id")
     assert empty.edit("contacts", contact, organization_id=None, new_organization_name="Harbor").status_code == 200
+
+
+def test_a_contact_with_no_organization_joins_the_one_chosen_for_their_deal(empty, org, dana):
+    deal = empty.deal(dana)
+    empty.client.delete(f"/api/organizations/{org['id']}")
+    other = empty.organization("Juniper Hotels")
+    # Only on the deal they are already the contact for.
+    body = {"name": "D", "organization_id": other["id"], "contact_id": dana["id"], "stage": "New", "value_cents": 1, "close_date": "2027-01-01"}  # fmt: skip
+    refused(empty.client.post("/api/deals", json=body), "contact_id")
+    assert empty.get(f"contacts/{dana['id']}")["organization_id"] is None
+
+    saved = empty.edit("deals", deal, organization_id=None, new_organization_name="Harbor Two")
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["contact_id"] == dana["id"]
+    assert empty.get(f"contacts/{dana['id']}")["organization_name"] == "Harbor Two"
 
 
 def test_saving_a_deal_as_won(empty, org, dana, client):

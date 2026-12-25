@@ -25,6 +25,7 @@ def get_dashboard(db: Db):
     with db.read() as connection:
         every_deal = connection.execute(deals_query()).mappings().all()
         return {
+            "deal_count": len(every_deal),
             "open": _totals([deal for deal in every_deal if is_open(deal["stage"])]),
             "stages": [
                 {"stage": stage, **_totals([deal for deal in every_deal if deal["stage"] == stage])}

@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useContacts, useOrganizations, useSave } from '../api/records'
 import type { Contact, Deal, Organization } from '../api/types'
-import { DateField, SelectField, TextField } from '../components/fields'
+import { DateField, registerDate, SelectField, TextField } from '../components/fields'
 import { FormPanel, NAME_RULES, saveOrShowErrors } from '../components/FormPanel'
 import { checkLink, linkTo, type LinkValue, NO_LINK, SearchCreateField } from '../components/SearchCreateField'
 import { today } from '../lib/dates'
@@ -36,6 +36,7 @@ export function DealForm({ deal, stage = 'New', organization, contact, onClose }
   const { register, control, formState, setValue, getValues, watch } = form
   const chosenStage = watch('stage')
   const chosenOrganization = watch('organization')
+  const chosenContact = watch('contact')
   const closed = !isOpen(chosenStage)
 
   // The date typed while the deal was open, for when it's reopened before saving.
@@ -68,16 +69,18 @@ export function DealForm({ deal, stage = 'New', organization, contact, onClose }
   // A contact who has since moved stays on the deals they were saved with.
   const savedPair = deal && deal.organization_id !== null && deal.organization_id === chosenOrganization.id && deal.contact_id !== null
   const colleagues = chosenOrganization.id === null ? [] : contacts.filter((person) => person.organization_id === chosenOrganization.id)
+  // After their organization is deleted, the deal's contact joins the one chosen here.
+  const contactIsFree = !!deal && contacts.some((person) => person.id === deal.contact_id && person.organization_id === null)
   const people =
-    savedPair && !colleagues.some((person) => person.id === deal.contact_id)
-      ? [{ id: deal.contact_id!, name: deal.contact_name! }, ...colleagues]
+    (savedPair || contactIsFree) && !colleagues.some((person) => person.id === deal!.contact_id)
+      ? [{ id: deal!.contact_id!, name: deal!.contact_name! }, ...colleagues]
       : colleagues
 
   const changeOrganization = (next: LinkValue, onChange: (value: LinkValue) => void) => {
     const current = getValues('contact')
     onChange(next)
     const stillThere =
-      current.id === null || contacts.find((person) => person.id === current.id)?.organization_id === next.id || (deal?.organization_id === next.id && deal.contact_id === current.id)
+      current.id === null || (contactIsFree && current.id === deal.contact_id) || contacts.find((person) => person.id === current.id)?.organization_id === next.id || (deal?.organization_id === next.id && deal.contact_id === current.id)
     if (next.id !== chosenOrganization.id && !stillThere) setValue('contact', NO_LINK, { shouldDirty: true })
   }
 
@@ -104,6 +107,8 @@ export function DealForm({ deal, stage = 'New', organization, contact, onClose }
   })
 
   const noOrganization = chosenOrganization.id === null && !chosenOrganization.isNew
+  const contactJoins = contactIsFree && !savedPair && chosenContact.id === deal.contact_id
+  const contactHint = noOrganization ? 'Choose the organization first.' : contactJoins ? `${chosenContact.name} has no organization, so they will join this one.` : undefined
   return (
     <FormPanel title={deal ? 'Edit deal' : 'Add deal'} submitLabel={deal ? 'Save changes' : 'Add deal'} form={form} onSubmit={submit} onClose={onClose}>
       <TextField label="Name" autoFocus error={formState.errors.name?.message} {...register('name', NAME_RULES)} />
@@ -120,7 +125,7 @@ export function DealForm({ deal, stage = 'New', organization, contact, onClose }
         control={control}
         rules={{ validate: (value) => checkLink(value, 'a contact') }}
         render={({ field, fieldState }) => (
-          <SearchCreateField label="Main contact" kind="contact" options={people} value={field.value} onChange={field.onChange} onBlur={field.onBlur} disabled={noOrganization} hint={noOrganization ? 'Choose the organization first.' : undefined} error={fieldState.error?.message} />
+          <SearchCreateField label="Main contact" kind="contact" options={people} value={field.value} onChange={field.onChange} onBlur={field.onBlur} disabled={noOrganization} hint={contactHint} error={fieldState.error?.message} />
         )}
       />
       <div className="grid grid-cols-2 gap-4">
@@ -141,9 +146,7 @@ export function DealForm({ deal, stage = 'New', organization, contact, onClose }
           label={closed ? 'Closed on' : 'Expected close date'}
           max={closed ? today() : undefined}
           error={formState.errors.close_date?.message}
-          {...register('close_date', {
-            validate: (value, values) => (!value ? 'This is required.' : isOpen(values.stage) || value <= today() || futureCloseMessage(values.stage)),
-          })}
+          {...registerDate(register, 'close_date', (value, values) => (!value ? 'This is required.' : isOpen(values.stage) || value <= today() || futureCloseMessage(values.stage)))}
         />
       </div>
     </FormPanel>

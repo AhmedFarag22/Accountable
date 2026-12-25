@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useForm, type UseFormReturn } from 'react-hook-form'
 import { type Parent, useLogActivity, useUpdateActivity } from '../api/activities'
 import { type Activity, ACTIVITY_TYPES, type ActivityInput, type LoggedType } from '../api/types'
 import { Button } from '../components/Button'
-import { DateField, TextArea } from '../components/fields'
+import { DateField, registerDate, TextArea } from '../components/fields'
 import { FormPanel, LONG_RULES, NAME_RULES, saveOrShowErrors } from '../components/FormPanel'
 import { FormError } from '../components/messages'
 import { useUnsavedChanges } from '../components/UnsavedChanges'
@@ -21,11 +21,16 @@ const toInput = (values: Values): ActivityInput => ({
   follow_up_date: values.follow_up_date || null,
 })
 
-function ActivityFields({ form, whenIsOpen }: { form: UseFormReturn<Values>; whenIsOpen: boolean }) {
+function ActivityFields({ form, editing = false }: { form: UseFormReturn<Values>; editing?: boolean }) {
   const { register, formState, setValue } = form
   // "Now" stays "Now" until it's changed, however long the page has been open.
-  const [picking, setPicking] = useState(whenIsOpen)
+  const [picking, setPicking] = useState(editing)
   const problem = formState.errors.occurred_at?.message
+  const checkWhen = (value: string) => {
+    // Blank means now, which is only right for something new.
+    if (!value) return editing ? 'This is required.' : true
+    return value.slice(0, 16) <= nowForInput() || "This can't be in the future. Use the follow-up date for what's next."
+  }
 
   return (
     <>
@@ -41,7 +46,7 @@ function ActivityFields({ form, whenIsOpen }: { form: UseFormReturn<Values>; whe
       <TextArea label="Description" rows={3} error={formState.errors.description?.message} {...register('description', { ...LONG_RULES, validate: NAME_RULES.validate })} />
       <div className="grid grid-cols-2 gap-4">
         {picking || problem ? (
-          <DateField label="When it happened" type="datetime-local" max={nowForInput()} error={problem} {...register('occurred_at', { validate: (value) => !value || value.slice(0, 16) <= nowForInput() || "This can't be in the future. Use the follow-up date for what's next." })} />
+          <DateField label="When it happened" type="datetime-local" max={nowForInput()} error={problem} {...registerDate(register, 'occurred_at', checkWhen)} />
         ) : (
           <div className="flex flex-col gap-1.5">
             <span className="text-sm font-semibold">When it happened</span>
@@ -58,7 +63,7 @@ function ActivityFields({ form, whenIsOpen }: { form: UseFormReturn<Values>; whe
             </button>
           </div>
         )}
-        <DateField label="Follow-up date" optional error={formState.errors.follow_up_date?.message} {...register('follow_up_date')} />
+        <DateField label="Follow-up date" optional error={formState.errors.follow_up_date?.message} {...registerDate(register, 'follow_up_date')} />
       </div>
       {formState.errors.root?.message && <FormError>{formState.errors.root.message}</FormError>}
     </>
@@ -74,7 +79,8 @@ export function LogActivity({ parent }: { parent: Parent }) {
   const [saved, setSaved] = useState(0)
   const { isDirty, isSubmitting, dirtyFields } = form.formState
   // Choosing a type isn't something to lose, so only the rest counts as a change.
-  useUnsavedChanges(isDirty && Object.keys(dirtyFields).some((name) => name !== 'type'))
+  const element = useRef<HTMLFormElement>(null)
+  useUnsavedChanges(isDirty && Object.keys(dirtyFields).some((name) => name !== 'type'), element)
 
   const submit = form.handleSubmit(async (values) => {
     if (await saveOrShowErrors(form, () => save.mutateAsync(toInput(values)))) {
@@ -84,8 +90,8 @@ export function LogActivity({ parent }: { parent: Parent }) {
   })
 
   return (
-    <form noValidate onSubmit={submit} aria-label="Log an activity" className="grid gap-4">
-      <ActivityFields key={saved} form={form} whenIsOpen={false} />
+    <form ref={element} noValidate onSubmit={submit} aria-label="Log an activity" className="grid gap-4">
+      <ActivityFields key={saved} form={form} />
       <Button type="submit" className="justify-self-start" disabled={isSubmitting}>
         {isSubmitting ? 'Saving' : LOG_LABEL[form.watch('type')]}
       </Button>
@@ -114,7 +120,7 @@ export function EditActivity({ activity, onClose }: { activity: Activity & { typ
   const panelForm = { formState: { isDirty: form.formState.isDirty, isSubmitting: form.formState.isSubmitting, errors: {} } }
   return (
     <FormPanel title={`Edit ${TYPE_NAMES[activity.type].toLowerCase()}`} submitLabel="Save changes" form={panelForm} onSubmit={submit} onClose={onClose}>
-      <ActivityFields form={form} whenIsOpen />
+      <ActivityFields form={form} editing />
     </FormPanel>
   )
 }

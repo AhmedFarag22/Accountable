@@ -59,7 +59,7 @@ function Figures({ data, add }: { data: Dashboard; add: ReactNode }) {
           <KeyFigure name="Revenue won this month">{formatTotal(thisMonth.won_cents)}</KeyFigure>
           <KeyFigure name="Deals won this month">{thisMonth.won_count.toLocaleString('en-US')}</KeyFigure>
         </dl>
-        {data.funnel[0].value_cents > 0 ? (
+        {data.deal_count > 0 ? (
           <River funnel={data.funnel} />
         ) : (
           <Empty title="No deals yet" action={add}>

@@ -79,6 +79,8 @@ export type Activity = {
 export type Totals = { count: number; value_cents: number; expected_cents: number }
 
 export type Dashboard = {
+  /** Every deal, open or closed. */
+  deal_count: number
   open: Totals
   stages: (Totals & { stage: Stage })[]
   /** The last 12, oldest first; `month` is such as 2026-12. */

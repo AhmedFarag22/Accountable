@@ -6,6 +6,7 @@ import { Button } from './Button'
 import { DeleteQuestion } from './DeleteQuestion'
 import { LoadError, Loading } from './messages'
 import { Page, PageTitle } from './Page'
+import { useForgetChanges } from './UnsavedChanges'
 
 type Props<Row> = {
   kind: Kind
@@ -21,6 +22,11 @@ type Props<Row> = {
 export function RecordPage<Row extends { id: number; name: string }>({ kind, noun, id, query, labels, form, children }: Props<Row>) {
   const [open, setOpen] = useState<'edit' | 'delete' | null>(null)
   const navigate = useNavigate()
+  const forgetChanges = useForgetChanges()
+  const leaveDeleted = () => {
+    forgetChanges()
+    navigate(`/${kind}`, { replace: true })
+  }
   const title = kind[0].toUpperCase() + kind.slice(1)
   const record = query.data?.find((candidate) => String(candidate.id) === id)
   const back = (
@@ -81,7 +87,7 @@ export function RecordPage<Row extends { id: number; name: string }>({ kind, nou
         <div className="mt-[18px]">{children(record)}</div>
       </Page>
       {open === 'edit' && form(record, () => setOpen(null))}
-      {open === 'delete' && <DeleteQuestion kind={kind} record={record} onClose={() => setOpen(null)} onDeleted={() => navigate(`/${kind}`, { replace: true })} />}
+      {open === 'delete' && <DeleteQuestion kind={kind} record={record} onClose={() => setOpen(null)} onDeleted={leaveDeleted} />}
     </>
   )
 }
