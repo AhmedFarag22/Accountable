@@ -238,7 +238,9 @@ All addresses start with `/api`.
 
 ### Look and feel
 
-**Type.** Instrument Sans for headings and text. JetBrains Mono for money, percentages, dates and counts. Instrument Serif only for the tagline under the Accountable name in the sidebar: "Your customers and sales in one place".
+**Chosen mockup.** River, `docs/mockups/2-river.html`, with its screenshots beside it. The app should match it. Where the mockup and the requirements differ, the requirements win.
+
+**Type.** Instrument Sans for headings and text. JetBrains Mono for money, percentages, dates and counts. Instrument Serif only for the tagline beside the Accountable name at the top of the dashboard: "Your customers and sales in one place".
 
 **Color.**
 
@@ -256,17 +258,17 @@ All addresses start with `/api`.
 - Sea Green, Marigold and Coral are faint against white, so every chart has visible labels in Midnight as well as color.
 - Contact statuses are Lead in Marigold, Qualified in Cerulean and Customer in Sea Green, always with the word.
 
-**Surfaces.** The page is `#F0F4F5` with white rounded panels, no outlines and at most a soft shadow. The sidebar is a white panel, and the current section has a Sea Green pill. Tables use spacing and a light row tint instead of lines. Form fields have a `#F0F4F5` fill and a clear focus ring. No gradients, and no borders on a single edge.
+**Surfaces.** The page is `#F0F4F5` with white rounded panels, no outlines and at most a soft shadow. The sidebar is a narrow white panel with a label under each icon, and the current section is filled with Sea Green. Tables use spacing and a light row tint instead of lines. Form fields have a `#F0F4F5` fill and a clear focus ring. No gradients, and no borders on a single edge.
 
 **Late cards.** A pale Raspberry background (`#FDECF0`) and a label such as "Late 5 days".
 
 **Dashboard layout.** For a 1440-pixel screen, top to bottom:
 
-1. Key figures
-2. Deals needing attention, beside follow-ups
-3. Revenue won (line, wide), beside deals won (bar)
-4. Pipeline by stage, beside the sales funnel
-5. Recent activity
+1. Key figures, above the sales funnel drawn as a river across the full width. Its height at each stage is the value that reached it.
+2. Deals needing attention, follow-ups and recent activity, side by side
+3. Revenue won (line), deals won (bar) and open pipeline by stage (columns), side by side
+
+**Pipeline layout.** White columns with grey cards. Above each open stage's column, a color block shows its total value, with the solid part showing expected revenue. The open value and expected revenue totals sit above Won and Lost.
 
 The app works from 1280 pixels wide. On narrower windows the board scrolls sideways.
 
