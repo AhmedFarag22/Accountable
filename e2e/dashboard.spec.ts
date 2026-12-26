@@ -2,9 +2,13 @@ import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 
 const panel = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
-const figure = (page: Page, name: string) => panel(page, 'Key figures').locator('dl > div').filter({ hasText: name }).locator('dd')
+const figure = (page: Page, name: string) =>
+  panel(page, 'Key figures').locator('dl > div').filter({ hasText: name }).locator('dd')
 const table = async (page: Page, name: string) =>
-  page.getByRole('table', { name }).locator('tbody tr').evaluateAll((rows) => rows.map((row) => [...row.children].map((cell) => cell.textContent)))
+  page
+    .getByRole('table', { name })
+    .locator('tbody tr')
+    .evaluateAll((rows) => rows.map((row) => [...row.children].map((cell) => cell.textContent)))
 const dollars = (text: string) => Number(text.replace(/[$,]/g, ''))
 const money = (value: number) => `$${Math.round(value).toLocaleString('en-US')}`
 
@@ -21,8 +25,15 @@ async function dealsTable(page: Page): Promise<Row[]> {
   for (let number = 1; number <= 2; number++) {
     await page.goto(`/deals?page=${number}`)
     await expect(page.locator('tbody tr').first()).toBeVisible()
-    for (const cells of await page.locator('tbody tr').evaluateAll((all) => all.map((row) => [...row.children].map((cell) => (cell as HTMLElement).innerText))))
-      rows.push({ stage: cells[stage].trim(), value: dollars(cells[value]), probability: parseInt(cells[probability]), close: new Date(/\w{3} \d+, \d{4}/.exec(cells[close])![0]) })
+    for (const cells of await page
+      .locator('tbody tr')
+      .evaluateAll((all) => all.map((row) => [...row.children].map((cell) => (cell as HTMLElement).innerText))))
+      rows.push({
+        stage: cells[stage].trim(),
+        value: dollars(cells[value]),
+        probability: parseInt(cells[probability]),
+        close: new Date(/\w{3} \d+, \d{4}/.exec(cells[close])![0]),
+      })
   }
   return rows
 }
@@ -34,7 +45,8 @@ test('every figure matches the Deals table', async ({ page }) => {
   const expected = (rows: Row[]) => rows.reduce((sum, deal) => sum + deal.value * deal.probability, 0) / 100
   const isOpen = (deal: Row) => !['Won', 'Lost'].includes(deal.stage)
   const won = deals.filter((deal) => deal.stage === 'Won')
-  const wonIn = (month: number) => won.filter((deal) => deal.close.getFullYear() === 2026 && deal.close.getMonth() === month)
+  const wonIn = (month: number) =>
+    won.filter((deal) => deal.close.getFullYear() === 2026 && deal.close.getMonth() === month)
 
   await page.goto('/')
   await expect(figure(page, 'Open pipeline')).toHaveText(money(total(deals.filter(isOpen))))
@@ -43,8 +55,12 @@ test('every figure matches the Deals table', async ({ page }) => {
   await expect(figure(page, 'Deals won this month')).toHaveText(String(wonIn(11).length))
 
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-  expect(await table(page, 'Revenue won each month')).toEqual(months.map((name, i) => [`${name} 2026`, money(total(wonIn(i)))]))
-  expect(await table(page, 'Deals won each month')).toEqual(months.map((name, i) => [`${name} 2026`, String(wonIn(i).length)]))
+  expect(await table(page, 'Revenue won each month')).toEqual(
+    months.map((name, i) => [`${name} 2026`, money(total(wonIn(i)))]),
+  )
+  expect(await table(page, 'Deals won each month')).toEqual(
+    months.map((name, i) => [`${name} 2026`, String(wonIn(i).length)]),
+  )
   const stages = ['New', 'Qualified', 'Proposal', 'Negotiation'].map((name) => {
     const rows = deals.filter((deal) => deal.stage === name)
     return [name, money(total(rows)), money(expected(rows))]
@@ -56,7 +72,10 @@ test('every figure matches the Deals table', async ({ page }) => {
   expect(funnel).toContain(`Won ${money(total(won.filter((deal) => deal.close >= lastYear)))}`)
 
   await page.goto('/pipeline')
-  await expect(page.locator('dl[aria-label="Open deals"] dd')).toHaveText([money(total(deals.filter(isOpen))), money(expected(deals.filter(isOpen)))])
+  await expect(page.locator('dl[aria-label="Open deals"] dd')).toHaveText([
+    money(total(deals.filter(isOpen))),
+    money(expected(deals.filter(isOpen))),
+  ])
 })
 
 test('winning a deal and logging a follow-up change the dashboard', async ({ page, app }) => {
@@ -80,7 +99,9 @@ test('winning a deal and logging a follow-up change the dashboard', async ({ pag
   await expect(figure(page, 'Revenue won this month')).toHaveText(money(before.won + 46_500))
   await expect(figure(page, 'Deals won this month')).toHaveText(String(before.count + 1))
   await expect(panel(page, 'Deals needing attention')).not.toContainText('Kitchen refit, phase 2')
-  await expect(panel(page, 'Follow-ups').getByRole('listitem').filter({ hasText: 'Plan the kick-off' })).toContainText('Due tomorrow')
+  await expect(panel(page, 'Follow-ups').getByRole('listitem').filter({ hasText: 'Plan the kick-off' })).toContainText(
+    'Due tomorrow',
+  )
   await expect(panel(page, 'Recent activity').getByRole('listitem').nth(0)).toContainText('Plan the kick-off')
   await expect(panel(page, 'Recent activity').getByRole('listitem').nth(1)).toContainText('Moved from Proposal to Won')
 })

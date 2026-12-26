@@ -13,7 +13,7 @@ describe.each([
   ['deals', 'deal', 'No deals yet', 'Kitchen refit'],
 ])('the %s screen', (kind, noun, emptyTitle, name) => {
   test('shows that it is loading, then the records', async () => {
-    let answer = (_: unknown) => {}
+    let answer: (records: unknown) => void = () => {}
     mockApi({ ...ALL, [`GET /${kind}`]: () => new Promise((resolve) => (answer = resolve)) })
     renderRoutes(routes, `/${kind}`)
     expect(screen.getByRole('status')).toHaveTextContent(`Loading ${noun}s`)
@@ -31,7 +31,11 @@ describe.each([
 
   test('says what went wrong and tries again', async () => {
     let working = false
-    mockApi({ ...ALL, [`GET /${kind}`]: () => (working ? ALL[`GET /${kind}` as keyof typeof ALL] : new Refused(500, 'Something went wrong.')) })
+    mockApi({
+      ...ALL,
+      [`GET /${kind}`]: () =>
+        working ? ALL[`GET /${kind}` as keyof typeof ALL] : new Refused(500, 'Something went wrong.'),
+    })
     renderRoutes(routes, `/${kind}`)
     expect(await screen.findByRole('alert')).toHaveTextContent(`Your ${noun}s couldn't be loaded`)
     working = true
@@ -58,7 +62,9 @@ test('deleting asks first with real counts, and a failure is explained', async (
   renderRoutes(routes, '/organizations')
   await userEvent.click(await screen.findByRole('button', { name: 'Delete Harbor Foods' }))
   const question = await screen.findByRole('alertdialog', { name: 'Delete Harbor Foods?' })
-  await waitFor(() => expect(question).toHaveTextContent('Its 3 contacts and 2 deals will be kept, with no organization.'))
+  await waitFor(() =>
+    expect(question).toHaveTextContent('Its 3 contacts and 2 deals will be kept, with no organization.'),
+  )
   expect(calls.some((call) => call.method === 'DELETE')).toBe(false)
 
   await userEvent.click(screen.getByRole('button', { name: 'Delete organization' }))
@@ -77,6 +83,8 @@ test('the delete question is worded for what is linked', () => {
     "Their 4 activities (1 follow-up still to do) will be deleted. The 2 deals they're the main contact for will be kept, with no contact.",
   )
   expect(impactText('contacts', none)).toBe('They have no activities of their own.')
-  expect(impactText('deals', { ...none, activities: 1, stage_entries: 2 })).toBe('Its 2 stage entries and 1 activity will be deleted too.')
+  expect(impactText('deals', { ...none, activities: 1, stage_entries: 2 })).toBe(
+    'Its 2 stage entries and 1 activity will be deleted too.',
+  )
   expect(impactText('deals', none)).toBe('It has no activities.')
 })

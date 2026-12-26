@@ -25,14 +25,23 @@ test('typed amounts are read in full', () => {
   expect(parseMoney('1,234,567.89')).toBe(123_456_789)
 })
 
-test.each(['', '$', '.', '-5', '12.345', 'abc', '1,00', '1e5', '48 000', '9'.repeat(20)])('"%s" is not an amount', (text) => {
-  expect(parseMoney(text)).toBeNull()
-})
+test.each(['', '$', '.', '-5', '12.345', 'abc', '1,00', '1e5', '48 000', '9'.repeat(20)])(
+  '"%s" is not an amount',
+  (text) => {
+    expect(parseMoney(text)).toBeNull()
+  },
+)
 
 test('a form field reads back what it shows', () => {
   for (const cents of [0, 5, 1999, 4_800_000, 123_456_789]) expect(parseMoney(moneyInput(cents))).toBe(cents)
 })
 
 test('axis labels are short', () => {
-  expect([0, 2_500_000, 10_000_000, 125_000_000, 50_000].map(formatAxis)).toEqual(['$0', '$25k', '$100k', '$1.3m', '$500'])
+  expect([0, 2_500_000, 10_000_000, 125_000_000, 50_000].map(formatAxis)).toEqual([
+    '$0',
+    '$25k',
+    '$100k',
+    '$1.3m',
+    '$500',
+  ])
 })

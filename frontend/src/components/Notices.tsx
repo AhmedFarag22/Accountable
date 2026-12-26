@@ -26,9 +26,16 @@ export function Notices({ children }: { children: ReactNode }) {
   return (
     <NoticeContext value={show}>
       {children}
-      <div aria-live="polite" className="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-2">
+      <div
+        aria-live="polite"
+        className="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-2"
+      >
         {notices.map(({ id, text, isError, action }) => (
-          <div key={id} role={isError ? 'alert' : 'status'} className={`flex max-w-xl items-center gap-3 rounded-control py-2 pr-2 pl-4 font-medium text-white shadow-panel ${isError ? 'bg-raspberry-ink' : 'bg-midnight'}`}>
+          <div
+            key={id}
+            role={isError ? 'alert' : 'status'}
+            className={`flex max-w-xl items-center gap-3 rounded-control py-2 pr-2 pl-4 font-medium text-white shadow-panel ${isError ? 'bg-raspberry-ink' : 'bg-midnight'}`}
+          >
             <span>{text}</span>
             {action && (
               <button
@@ -42,7 +49,11 @@ export function Notices({ children }: { children: ReactNode }) {
                 {action.label}
               </button>
             )}
-            <IconButton label="Dismiss" onClick={() => remove(id)} className="grid size-8 place-items-center rounded-lg text-white hover:bg-white/15">
+            <IconButton
+              label="Dismiss"
+              onClick={() => remove(id)}
+              className="grid size-8 place-items-center rounded-lg text-white hover:bg-white/15"
+            >
               <X size={16} aria-hidden="true" />
             </IconButton>
           </div>

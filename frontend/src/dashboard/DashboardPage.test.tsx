@@ -7,11 +7,20 @@ import { makeDeal, mockApi, Refused, renderAt } from '../testing'
 import { axisTicks, monthRange } from './Charts'
 import { DashboardPage } from './DashboardPage'
 
-const months = Array.from({ length: 12 }, (_, i) => ({ month: `2026-${String(i + 1).padStart(2, '0')}`, won_count: i, won_cents: i * 100_000 }))
+const months = Array.from({ length: 12 }, (_, i) => ({
+  month: `2026-${String(i + 1).padStart(2, '0')}`,
+  won_count: i,
+  won_cents: i * 100_000,
+}))
 const EMPTY: Dashboard = {
   deal_count: 0,
   open: { count: 0, value_cents: 0, expected_cents: 0 },
-  stages: (['New', 'Qualified', 'Proposal', 'Negotiation'] as const).map((stage) => ({ stage, count: 0, value_cents: 0, expected_cents: 0 })),
+  stages: (['New', 'Qualified', 'Proposal', 'Negotiation'] as const).map((stage) => ({
+    stage,
+    count: 0,
+    value_cents: 0,
+    expected_cents: 0,
+  })),
   months: months.map((month) => ({ ...month, won_count: 0, won_cents: 0 })),
   funnel: (['New', 'Qualified', 'Proposal', 'Negotiation', 'Won'] as const).map((stage) => ({ stage, value_cents: 0 })),
   attention: [],
@@ -19,18 +28,44 @@ const EMPTY: Dashboard = {
   recent: [],
 }
 const followUp: Activity = {
-  id: 5, type: 'call', description: 'Call about the quote', occurred_at: '2026-01-05T09:40:00', follow_up_date: '2020-01-01', done: false,
-  contact_id: 7, contact_name: 'Dana Reyes', deal_id: null, deal_name: null, organization_name: 'Harbor Foods',
+  id: 5,
+  type: 'call',
+  description: 'Call about the quote',
+  occurred_at: '2026-01-05T09:40:00',
+  follow_up_date: '2020-01-01',
+  done: false,
+  contact_id: 7,
+  contact_name: 'Dana Reyes',
+  deal_id: null,
+  deal_name: null,
+  organization_name: 'Harbor Foods',
 }
 const FILLED: Dashboard = {
   ...EMPTY,
   deal_count: 5,
   open: { count: 2, value_cents: 4_750_000, expected_cents: 2_350_050 },
   months,
-  funnel: EMPTY.funnel.map((item, i) => ({ ...item, value_cents: [9_000_000, 4_000_000, 3_000_000, 2_000_000, 10_000][i] })),
-  attention: [makeDeal({ id: 3, close_date: '2020-01-01', is_late: true }), makeDeal({ id: 4, name: 'Closing', close_date: today() })],
+  funnel: EMPTY.funnel.map((item, i) => ({
+    ...item,
+    value_cents: [9_000_000, 4_000_000, 3_000_000, 2_000_000, 10_000][i],
+  })),
+  attention: [
+    makeDeal({ id: 3, close_date: '2020-01-01', is_late: true }),
+    makeDeal({ id: 4, name: 'Closing', close_date: today() }),
+  ],
   follow_ups: [followUp],
-  recent: [{ ...followUp, id: 6, type: 'stage_change', description: 'Moved from New to Won', contact_id: null, contact_name: null, deal_id: 3, deal_name: 'Kitchen refit' }],
+  recent: [
+    {
+      ...followUp,
+      id: 6,
+      type: 'stage_change',
+      description: 'Moved from New to Won',
+      contact_id: null,
+      contact_name: null,
+      deal_id: 3,
+      deal_name: 'Kitchen refit',
+    },
+  ],
 }
 
 test('says when it is loading, and when that fails', async () => {
@@ -63,9 +98,17 @@ test('shows every figure, rounded once', async () => {
   renderAt(<DashboardPage />)
   const key = await screen.findByRole('region', { name: 'Key figures' })
   for (const text of ['$47,500', '$23,501', '$11,000', '11']) expect(within(key).getByText(text)).toBeVisible()
-  expect(within(key).getByRole('img')).toHaveAccessibleName(/New \$90,000, Qualified \$40,000, Proposal \$30,000, Negotiation \$20,000, Won \$100$/)
-  expect(within(screen.getByRole('table', { name: 'Revenue won each month' })).getByRole('row', { name: 'Dec 2026 $11,000' })).toBeInTheDocument()
-  expect(within(screen.getByRole('table', { name: 'Deals won each month' })).getByRole('row', { name: 'Feb 2026 1' })).toBeInTheDocument()
+  expect(within(key).getByRole('img')).toHaveAccessibleName(
+    /New \$90,000, Qualified \$40,000, Proposal \$30,000, Negotiation \$20,000, Won \$100$/,
+  )
+  expect(
+    within(screen.getByRole('table', { name: 'Revenue won each month' })).getByRole('row', {
+      name: 'Dec 2026 $11,000',
+    }),
+  ).toBeInTheDocument()
+  expect(
+    within(screen.getByRole('table', { name: 'Deals won each month' })).getByRole('row', { name: 'Feb 2026 1' }),
+  ).toBeInTheDocument()
 })
 
 test('a band too thin for its amount has it above', async () => {
@@ -101,7 +144,10 @@ test('every deal and activity links to its record, and late ones say so', async 
   const link = within(screen.getByRole('region', { name: 'Follow-ups' })).getByRole('link')
   expect(link).toHaveAttribute('href', '/contacts/7#activity-5')
   expect(link).toHaveTextContent(/Dana Reyes, Harbor Foods.*Overdue/)
-  expect(within(screen.getByRole('region', { name: 'Recent activity' })).getByRole('link')).toHaveAttribute('href', '/deals/3#activity-6')
+  expect(within(screen.getByRole('region', { name: 'Recent activity' })).getByRole('link')).toHaveAttribute(
+    'href',
+    '/deals/3#activity-6',
+  )
 })
 
 test('a follow-up can be marked done, and Undo brings it back', async () => {
@@ -114,11 +160,17 @@ test('a follow-up can be marked done, and Undo brings it back', async () => {
   await userEvent.click(await screen.findByRole('checkbox', { name: 'Follow-up done: Call about the quote' }))
   await userEvent.click(await screen.findByRole('button', { name: 'Undo' }))
   expect(await screen.findByRole('checkbox', { name: 'Follow-up done: Call about the quote' })).not.toBeChecked()
-  expect(calls.filter((call) => call.method === 'PATCH').map((call) => call.body)).toEqual([{ done: true }, { done: false }])
+  expect(calls.filter((call) => call.method === 'PATCH').map((call) => call.body)).toEqual([
+    { done: true },
+    { done: false },
+  ])
 })
 
 test('a follow-up that could not be saved stays, with a message', async () => {
-  mockApi({ 'GET /dashboard': FILLED, 'PATCH /activities/5': new Refused(500, 'Something went wrong and nothing was saved.') })
+  mockApi({
+    'GET /dashboard': FILLED,
+    'PATCH /activities/5': new Refused(500, 'Something went wrong and nothing was saved.'),
+  })
   renderAt(<DashboardPage />)
   const tick = await screen.findByRole('checkbox', { name: /Call about the quote/ })
   await userEvent.click(tick)
@@ -136,6 +188,8 @@ describe('chart axes', () => {
 
   test('the years shown can be one or two', () => {
     expect(monthRange(months)).toBe('2026')
-    expect(monthRange([...months.slice(1), { month: '2027-01', won_count: 0, won_cents: 0 }])).toBe('Feb 2026 to Jan 2027')
+    expect(monthRange([...months.slice(1), { month: '2027-01', won_count: 0, won_cents: 0 }])).toBe(
+      'Feb 2026 to Jan 2027',
+    )
   })
 })

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { useForm, type UseFormReturn } from 'react-hook-form'
+import { useForm, type UseFormReturn, useWatch } from 'react-hook-form'
 import { type Parent, useLogActivity, useUpdateActivity } from '../api/activities'
 import { type Activity, ACTIVITY_TYPES, type ActivityInput, type LoggedType } from '../api/types'
 import { Button } from '../components/Button'
@@ -37,16 +37,30 @@ function ActivityFields({ form, editing = false }: { form: UseFormReturn<Values>
       <fieldset className="flex w-fit gap-1 rounded-control bg-page p-1">
         <legend className="sr-only">Type</legend>
         {ACTIVITY_TYPES.map((type) => (
-          <label key={type} className="cursor-pointer rounded-[9px] px-4 py-1.5 text-sm font-medium has-checked:bg-white has-checked:font-semibold has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-cerulean">
+          <label
+            key={type}
+            className="cursor-pointer rounded-[9px] px-4 py-1.5 text-sm font-medium has-checked:bg-white has-checked:font-semibold has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-cerulean"
+          >
             <input type="radio" value={type} className="sr-only" {...register('type')} />
             {TYPE_NAMES[type]}
           </label>
         ))}
       </fieldset>
-      <TextArea label="Description" rows={3} error={formState.errors.description?.message} {...register('description', { ...LONG_RULES, validate: NAME_RULES.validate })} />
+      <TextArea
+        label="Description"
+        rows={3}
+        error={formState.errors.description?.message}
+        {...register('description', { ...LONG_RULES, validate: NAME_RULES.validate })}
+      />
       <div className="grid grid-cols-2 gap-4">
         {picking || problem ? (
-          <DateField label="When it happened" type="datetime-local" max={nowForInput()} error={problem} {...registerDate(register, 'occurred_at', checkWhen)} />
+          <DateField
+            label="When it happened"
+            type="datetime-local"
+            max={nowForInput()}
+            error={problem}
+            {...registerDate(register, 'occurred_at', checkWhen)}
+          />
         ) : (
           <div className="flex flex-col gap-1.5">
             <span className="text-sm font-semibold">When it happened</span>
@@ -63,7 +77,12 @@ function ActivityFields({ form, editing = false }: { form: UseFormReturn<Values>
             </button>
           </div>
         )}
-        <DateField label="Follow-up date" optional error={formState.errors.follow_up_date?.message} {...registerDate(register, 'follow_up_date')} />
+        <DateField
+          label="Follow-up date"
+          optional
+          error={formState.errors.follow_up_date?.message}
+          {...registerDate(register, 'follow_up_date')}
+        />
       </div>
       {formState.errors.root?.message && <FormError>{formState.errors.root.message}</FormError>}
     </>
@@ -76,6 +95,7 @@ const LOG_LABEL = { note: 'Add note', call: 'Log call', email: 'Log email' }
 export function LogActivity({ parent }: { parent: Parent }) {
   const save = useLogActivity(parent)
   const form = useForm({ defaultValues: EMPTY })
+  const type = useWatch({ control: form.control, name: 'type' })
   const [saved, setSaved] = useState(0)
   const { isDirty, isSubmitting, dirtyFields } = form.formState
   // Choosing a type isn't something to lose, so only the rest counts as a change.
@@ -93,13 +113,19 @@ export function LogActivity({ parent }: { parent: Parent }) {
     <form ref={element} noValidate onSubmit={submit} aria-label="Log an activity" className="grid gap-4">
       <ActivityFields key={saved} form={form} />
       <Button type="submit" className="justify-self-start" disabled={isSubmitting}>
-        {isSubmitting ? 'Saving' : LOG_LABEL[form.watch('type')]}
+        {isSubmitting ? 'Saving' : LOG_LABEL[type]}
       </Button>
     </form>
   )
 }
 
-export function EditActivity({ activity, onClose }: { activity: Activity & { type: LoggedType }; onClose: () => void }) {
+export function EditActivity({
+  activity,
+  onClose,
+}: {
+  activity: Activity & { type: LoggedType }
+  onClose: () => void
+}) {
   const save = useUpdateActivity(activity.id)
   const form = useForm<Values>({
     defaultValues: {
@@ -117,9 +143,17 @@ export function EditActivity({ activity, onClose }: { activity: Activity & { typ
   })
 
   // The fields show the message themselves, so the panel is given the form without it.
-  const panelForm = { formState: { isDirty: form.formState.isDirty, isSubmitting: form.formState.isSubmitting, errors: {} } }
+  const panelForm = {
+    formState: { isDirty: form.formState.isDirty, isSubmitting: form.formState.isSubmitting, errors: {} },
+  }
   return (
-    <FormPanel title={`Edit ${TYPE_NAMES[activity.type].toLowerCase()}`} submitLabel="Save changes" form={panelForm} onSubmit={submit} onClose={onClose}>
+    <FormPanel
+      title={`Edit ${TYPE_NAMES[activity.type].toLowerCase()}`}
+      submitLabel="Save changes"
+      form={panelForm}
+      onSubmit={submit}
+      onClose={onClose}
+    >
       <ActivityFields form={form} editing />
     </FormPanel>
   )

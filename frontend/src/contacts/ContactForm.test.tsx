@@ -16,7 +16,13 @@ test('a contact starts as a lead and can be saved with only a name and organizat
   await userEvent.click(screen.getByRole('button', { name: 'Add contact' }))
   await waitFor(() => expect(onClose).toHaveBeenCalled())
   expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
-    name: 'Mei Tanaka', status: 'Lead', email: null, phone: null, job_title: null, organization_id: 1, new_organization_name: null,
+    name: 'Mei Tanaka',
+    status: 'Lead',
+    email: null,
+    phone: null,
+    job_title: null,
+    organization_id: 1,
+    new_organization_name: null,
   })
 })
 
@@ -40,7 +46,10 @@ test('a save works while the browser says it is offline, and a failed one keeps 
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
   window.dispatchEvent(new Event('offline'))
   let working = false
-  mockApi({ ...LISTS, 'POST /contacts': () => (working ? makeContact() : new Refused(500, 'Something went wrong and nothing was saved.')) })
+  mockApi({
+    ...LISTS,
+    'POST /contacts': () => (working ? makeContact() : new Refused(500, 'Something went wrong and nothing was saved.')),
+  })
   const onClose = vi.fn()
   renderAt(<ContactForm onClose={onClose} organization={{ id: 1, name: 'Harbor Foods' }} />)
   await userEvent.type(screen.getByLabelText('Name'), 'Mei')

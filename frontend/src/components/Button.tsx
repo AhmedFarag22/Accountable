@@ -20,7 +20,11 @@ export function Button({
   )
 }
 
-export function IconButton({ label, children, ...props }: ComponentProps<'button'> & { label: string; children: ReactNode }) {
+export function IconButton({
+  label,
+  children,
+  ...props
+}: ComponentProps<'button'> & { label: string; children: ReactNode }) {
   return (
     <button
       type="button"

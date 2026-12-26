@@ -1,7 +1,7 @@
 from datetime import date
 
 from fastapi import APIRouter
-from sqlalchemy import Connection, bindparam, delete, insert, select, update
+from sqlalchemy import Connection, bindparam, delete, select, update
 
 from backend import clock
 from backend.crm import schemas
@@ -9,7 +9,7 @@ from backend.crm.activities import add_stage_entry, count_for_delete
 from backend.crm.contacts import find_or_create as find_or_create_contact
 from backend.crm.organizations import find_or_create as find_or_create_organization
 from backend.crm.stages import OPEN_STAGES, StageFields, StageResult, apply_stage
-from backend.db.database import Db
+from backend.db.database import Db, add_row
 from backend.db.tables import activities, contacts, deals, organizations
 from backend.errors import not_found
 
@@ -48,15 +48,13 @@ def _stage_fields(deal) -> StageFields:
 
 def _links(connection: Connection, body: schemas.DealIn, saved_pair: tuple) -> dict[str, int]:
     organization_id = find_or_create_organization(connection, body.organization_id, body.new_organization_name)
-    contact_id = find_or_create_contact(
-        connection, body.contact_id, body.new_contact_name, organization_id, saved_pair
-    )
+    contact_id = find_or_create_contact(connection, body.contact_id, body.new_contact_name, organization_id, saved_pair)
     return {"organization_id": organization_id, "contact_id": contact_id}
 
 
 def _record_stage_change(connection: Connection, deal_id: int, from_stage: str | None, result: StageResult) -> None:
     """The timeline entry, and a won deal's contact becoming a customer."""
-    if result.timeline_entry:
+    if result.timeline_entry and from_stage is not None:
         add_stage_entry(connection, deal_id, result.timeline_entry, from_stage, result.fields.stage)
     if result.contact_becomes_customer:
         contact_id = select(deals.c.contact_id).where(deals.c.id == deal_id).scalar_subquery()
@@ -99,10 +97,8 @@ def create_deal(body: schemas.DealIn, db: Db):
     with db.write() as connection:
         result = apply_stage(None, body.stage, clock.today(), body.probability, body.close_date)
         links = _links(connection, body, saved_pair=())
-        values = dict(name=body.name, value_cents=body.value_cents, position=0, created_at=clock.now())
-        deal_id = connection.execute(
-            insert(deals).values(**values, **links, **vars(result.fields))
-        ).inserted_primary_key[0]
+        values = {"name": body.name, "value_cents": body.value_cents, "position": 0, "created_at": clock.now()}
+        deal_id = add_row(connection, deals, values | links | vars(result.fields))
         _put_first(connection, deal_id, body.stage)
         _record_stage_change(connection, deal_id, None, result)
         saved = _get(connection, deal_id)
@@ -119,9 +115,7 @@ def get_deal(deal_id: int, db: Db):
 def update_deal(deal_id: int, body: schemas.DealIn, db: Db):
     with db.write() as connection:
         before = _get(connection, deal_id)
-        result = apply_stage(
-            _stage_fields(before), body.stage, clock.today(), body.probability, body.close_date
-        )
+        result = apply_stage(_stage_fields(before), body.stage, clock.today(), body.probability, body.close_date)
         links = _links(connection, body, saved_pair=(before["organization_id"], before["contact_id"]))
         connection.execute(
             update(deals)

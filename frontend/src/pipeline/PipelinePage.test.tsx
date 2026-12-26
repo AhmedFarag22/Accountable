@@ -20,7 +20,9 @@ test('an empty board says how to add the first deal', async () => {
 })
 
 test('every stage has a column with its figures, even with no deals', async () => {
-  mockApi({ 'GET /deals': [makeDeal({ value_cents: 1_000_050, probability: 10, close_date: '2020-01-01', is_late: true })] })
+  mockApi({
+    'GET /deals': [makeDeal({ value_cents: 1_000_050, probability: 10, close_date: '2020-01-01', is_late: true })],
+  })
   renderAt(<PipelinePage />)
   const column = await screen.findByRole('region', { name: 'New' })
   expect(within(column).getByLabelText('1 deal')).toBeVisible()

@@ -57,8 +57,15 @@ test('a deal can be saved with a new organization and contact', async () => {
   await submit()
   await waitFor(() => expect(onClose).toHaveBeenCalled())
   expect(saves()[0].body).toEqual({
-    name: 'Refit', organization_id: null, new_organization_name: 'Fern', contact_id: null, new_contact_name: 'Mei',
-    stage: 'New', value_cents: 125_050, probability: 10, close_date: '2030-02-01',
+    name: 'Refit',
+    organization_id: null,
+    new_organization_name: 'Fern',
+    contact_id: null,
+    new_contact_name: 'Mei',
+    stage: 'New',
+    value_cents: 125_050,
+    probability: 10,
+    close_date: '2030-02-01',
   })
 })
 
@@ -87,7 +94,10 @@ test("the contact list holds the organization's own contacts, and changing it cl
   show(SAVED)
   await waitFor(() => expect(combo('Main contact')).toHaveValue('Dana Reyes'))
   await user.click(combo('Main contact'))
-  expect((await screen.findAllByRole('option')).map((option) => option.textContent)).toEqual(['Dana Reyes', 'Omar Siddiqui'])
+  expect((await screen.findAllByRole('option')).map((option) => option.textContent)).toEqual([
+    'Dana Reyes',
+    'Omar Siddiqui',
+  ])
   await user.keyboard('{Escape}')
   await pick('Organization', 'Juniper', 'Juniper Hotels')
   expect(combo('Main contact')).toHaveValue('')
@@ -103,8 +113,14 @@ test('a contact who has moved stays on a deal saved with them', async () => {
 })
 
 test('a contact whose organization was deleted joins the one chosen for the deal', async () => {
-  const free = [makeContact({ id: 1, organization_id: null, organization_name: null }), ...LISTS['GET /contacts'].slice(1)]
-  const { onClose, saves } = show({ ...SAVED, organization_id: null, organization_name: null }, { 'GET /contacts': free })
+  const free = [
+    makeContact({ id: 1, organization_id: null, organization_name: null }),
+    ...LISTS['GET /contacts'].slice(1),
+  ]
+  const { onClose, saves } = show(
+    { ...SAVED, organization_id: null, organization_name: null },
+    { 'GET /contacts': free },
+  )
   await pick('Organization', 'Juniper', 'Juniper Hotels')
   expect(combo('Main contact')).toHaveValue('Dana Reyes')
   expect(screen.getByText('Dana Reyes has no organization, so they will join this one.')).toBeVisible()
@@ -162,7 +178,9 @@ test('a closed deal cannot have a future date, and probabilities are whole numbe
 })
 
 test('a refused save shows the problem beside its field and keeps what was typed', async () => {
-  const refused = new Refused(422, 'Check the highlighted fields.', { contact_id: 'This contact no longer exists. Choose another.' })
+  const refused = new Refused(422, 'Check the highlighted fields.', {
+    contact_id: 'This contact no longer exists. Choose another.',
+  })
   const { onClose } = show(SAVED, { 'PATCH /deals/9': refused })
   await user.type(field('Name'), ' 2')
   await submit('Save changes')

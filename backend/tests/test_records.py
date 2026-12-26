@@ -31,7 +31,9 @@ def test_required_fields(empty):
 def test_lengths(empty, org):
     post = empty.client.post
     assert "200 characters" in refused(post("/api/organizations", json={"name": LONG}), "name")
-    assert "10,000 characters" in refused(post("/api/organizations", json={"name": "A", "notes": "x" * 10_001}), "notes")
+    assert "10,000 characters" in refused(
+        post("/api/organizations", json={"name": "A", "notes": "x" * 10_001}), "notes"
+    )
     assert refused(post("/api/contacts", json={"name": "A", "new_organization_name": LONG}), "new_organization_name")
     empty.organization(name="x" * 200, notes="x" * 10_000)
 
@@ -74,11 +76,15 @@ def test_money_and_probability(empty, dana):
     assert empty.deal(dana, value_cents=4_800_050, probability=100)["value_cents"] == 4_800_050
     body = {"name": "D", "organization_id": dana["organization_id"], "contact_id": dana["id"], "stage": "New", "close_date": "2027-01-01"}  # fmt: skip
     for value in (-1, 10.5, "12", True, 10**16):
-        assert "$0 or more" in refused(empty.client.post("/api/deals", json=body | {"value_cents": value}), "value_cents")
+        assert "$0 or more" in refused(
+            empty.client.post("/api/deals", json=body | {"value_cents": value}), "value_cents"
+        )
     for probability in (-1, 101, 12.5, "50"):
         response = empty.client.post("/api/deals", json=body | {"value_cents": 1, "probability": probability})
         assert refused(response, "probability") == "Enter a whole number from 0 to 100."
-    assert refused(empty.client.post("/api/deals", json=body | {"value_cents": 1, "close_date": "2027-02-30"}), "close_date")
+    assert refused(
+        empty.client.post("/api/deals", json=body | {"value_cents": 1, "close_date": "2027-02-30"}), "close_date"
+    )
     short_year = empty.client.post("/api/deals", json=body | {"value_cents": 1, "close_date": "0027-01-05"})
     assert refused(short_year, "close_date") == "Enter the year in full, such as 2027."
 

@@ -29,6 +29,23 @@ export type StageResult =
   | { error: { close_date: string } }
   | { fields: StageFields; timelineEntry: string | null; contactBecomesCustomer: boolean }
 
+/** The close date to use when none is sent, and the one to go back to if the deal is reopened. */
+function closeDates(current: StageFields | null, stage: Stage, today: string) {
+  const saved = current?.close_date ?? null
+  const prior = current?.prior_close_date ?? null
+  if (current?.stage === stage) return { usual: saved, prior }
+  if (isOpen(stage)) return { usual: prior ?? saved, prior: null }
+  return { usual: today, prior: current && isOpen(current.stage) ? current.close_date : prior }
+}
+
+/** The open stage a lost deal was last in. */
+function lostFrom(current: StageFields | null, stage: Stage): Stage | null {
+  if (stage !== 'Lost') return null
+  if (!current) return 'New'
+  if (current.stage === 'Lost') return current.lost_from_stage
+  return isOpen(current.stage) ? current.stage : 'Negotiation'
+}
+
 /** The deal after it's saved at `stage`. `current` is null for a new deal. */
 export function applyStage(
   current: StageFields | null,
@@ -40,29 +57,19 @@ export function applyStage(
   let probability = USUAL_PROBABILITY[stage]
   if (isOpen(stage)) probability = sent.probability ?? (current && !changed ? current.probability : probability)
 
-  let prior = current?.prior_close_date ?? null
-  let defaultDate: string | null = current?.close_date ?? null
-  if (changed && !isOpen(stage)) {
-    defaultDate = today
-    if (current && isOpen(current.stage)) prior = current.close_date
-  } else if (changed) {
-    defaultDate = prior ?? defaultDate
-    prior = null
-  }
-
-  const closeDate = sent.close_date || defaultDate
+  const { usual, prior } = closeDates(current, stage, today)
+  const closeDate = sent.close_date || usual
   if (!closeDate) return { error: { close_date: 'This is required.' } }
   if (!isOpen(stage) && closeDate > today) return { error: { close_date: futureCloseMessage(stage) } }
 
-  let lostFrom: Stage | null = null
-  if (stage === 'Lost') {
-    if (!current) lostFrom = 'New'
-    else if (!changed) lostFrom = current.lost_from_stage
-    else lostFrom = isOpen(current.stage) ? current.stage : 'Negotiation'
-  }
-
   return {
-    fields: { stage, probability, close_date: closeDate, prior_close_date: prior, lost_from_stage: lostFrom },
+    fields: {
+      stage,
+      probability,
+      close_date: closeDate,
+      prior_close_date: prior,
+      lost_from_stage: lostFrom(current, stage),
+    },
     timelineEntry: changed && current ? `Moved from ${current.stage} to ${stage}` : null,
     contactBecomesCustomer: changed && stage === 'Won',
   }

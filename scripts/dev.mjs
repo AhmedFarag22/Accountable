@@ -34,7 +34,9 @@ function installIfChanged(name, lockfile, folder, run) {
   if (existsSync(stamp) && readFileSync(stamp, 'utf8') === wanted) return
   console.log(`Installing the ${name} libraries. This needs the internet and can take a few minutes.`)
   if (run().status !== 0) {
-    stop(`\nThe ${name} libraries could not be installed. The reason is shown above.\nTo fix it: check your internet connection, then run "npm run dev" again.\n`)
+    stop(
+      `\nThe ${name} libraries could not be installed. The reason is shown above.\nTo fix it: check your internet connection, then run "npm run dev" again.\n`,
+    )
   }
   writeFileSync(stamp, wanted)
 }

@@ -143,7 +143,16 @@ LOGGED = [
 ]
 
 ACTIVITY_COUNT = 200
-CLOCK_TIMES = [time(9, 5), time(9, 40), time(10, 25), time(11, 30), time(13, 50), time(14, 15), time(15, 45), time(16, 20)]
+CLOCK_TIMES = [
+    time(9, 5),
+    time(9, 40),
+    time(10, 25),
+    time(11, 30),
+    time(13, 50),
+    time(14, 15),
+    time(15, 45),
+    time(16, 20),
+]
 
 
 def _months_ago(today: date, months: int) -> tuple[int, int]:
@@ -177,18 +186,28 @@ class _Builder:
         for i, (name, industry, notes) in enumerate(ORGANIZATIONS):
             site = "".join(c for c in name.lower() if c.isalnum())
             self.organizations.append(
-                dict(id=i + 1, created_at=self.moment(self.days_ago(560 - i)), name=name, industry=industry,
-                     website=f"https://{site}.example.com", notes=notes)
-            )  # fmt: skip
+                {
+                    "id": i + 1,
+                    "created_at": self.moment(self.days_ago(560 - i)),
+                    "name": name,
+                    "industry": industry,
+                    "website": f"https://{site}.example.com",
+                    "notes": notes,
+                }
+            )
         for i, name in enumerate(PEOPLE):
             organization = self.organizations[i % len(self.organizations)]
             first, last = name.lower().split()
-            contact = dict(
-                id=i + 1, created_at=self.moment(self.days_ago(530 - i)), name=name,
-                email=f"{first}.{last}@example.com", phone=f"(555) 555-01{i:02}",
-                job_title=JOB_TITLES[(i * 3 + i // 25) % len(JOB_TITLES)],
-                status="Qualified" if i % 5 in (1, 3) else "Lead", organization_id=organization["id"],
-            )  # fmt: skip
+            contact = {
+                "id": i + 1,
+                "created_at": self.moment(self.days_ago(530 - i)),
+                "name": name,
+                "email": f"{first}.{last}@example.com",
+                "phone": f"(555) 555-01{i:02}",
+                "job_title": JOB_TITLES[(i * 3 + i // 25) % len(JOB_TITLES)],
+                "status": "Qualified" if i % 5 in (1, 3) else "Lead",
+                "organization_id": organization["id"],
+            }
             self.contacts.append(contact)
             self.contacts_of[organization["name"]].append(contact)
 
@@ -199,10 +218,17 @@ class _Builder:
 
     def add_activity(self, day: date, **values) -> None:
         moment = self.moment(day)
-        self.activities.append(
-            dict(created_at=moment, occurred_at=moment, follow_up_date=None, done=False, contact_id=None,
-                 deal_id=None, from_stage=None, to_stage=None) | values
-        )  # fmt: skip
+        blank = {
+            "created_at": moment,
+            "occurred_at": moment,
+            "follow_up_date": None,
+            "done": False,
+            "contact_id": None,
+            "deal_id": None,
+            "from_stage": None,
+            "to_stage": None,
+        }
+        self.activities.append(blank | values)
 
     def add_deal(self, name: str, organization: str, dollars: int, contact: dict, added_at: str,
                  moves: list[tuple[str, date]], added_on: date, close_date: date, probability: int | None = None) -> None:  # fmt: skip
@@ -275,8 +301,8 @@ class _Builder:
             deal = open_deals[(i * 7) % len(open_deals)] if i % 3 == 0 else None
             days = i // 3 if deal is None else i // 3 % 30
             day = self.days_ago(days if deal else days * 6)
-            follow_up = dict(follow_up_date=min(day + timedelta(days=5), self.today), done=True) if i % 6 == 4 else {}
-            parent = dict(deal_id=deal["id"]) if deal else dict(contact_id=self.contacts[(i * 11) % 60]["id"])
+            follow_up = {"follow_up_date": min(day + timedelta(days=5), self.today), "done": True} if i % 6 == 4 else {}
+            parent = {"deal_id": deal["id"]} if deal else {"contact_id": self.contacts[(i * 11) % 60]["id"]}
             self.add_activity(day, type=kind, description=text, **parent, **follow_up)
 
 

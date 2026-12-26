@@ -1,10 +1,10 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, func, insert, select, update
+from sqlalchemy import Connection, delete, func, select, update
 
 from backend import clock
 from backend.crm import schemas
 from backend.crm.stages import OPEN_STAGES
-from backend.db.database import Db
+from backend.db.database import Db, add_row
 from backend.db.tables import contacts, deals, organizations
 from backend.errors import field_error, not_found
 
@@ -65,9 +65,7 @@ def find_or_create(connection: Connection, organization_id: int | None, new_name
     for row in connection.execute(select(organizations.c.id, organizations.c.name).order_by(organizations.c.id)):
         if row.name.casefold() == new_name.casefold():
             return row.id
-    return connection.execute(
-        insert(organizations).values(name=new_name, created_at=clock.now())
-    ).inserted_primary_key[0]
+    return add_row(connection, organizations, {"name": new_name, "created_at": clock.now()})
 
 
 @router.get("", response_model=list[schemas.Organization])
@@ -80,7 +78,7 @@ def list_organizations(db: Db):
 def create_organization(body: schemas.OrganizationIn, db: Db):
     with db.write() as connection:
         values = body.model_dump() | {"created_at": clock.now()}
-        new_id = connection.execute(insert(organizations).values(values)).inserted_primary_key[0]
+        new_id = add_row(connection, organizations, values)
         saved = _get(connection, new_id)
     return saved
 
@@ -95,9 +93,7 @@ def get_organization(organization_id: int, db: Db):
 def update_organization(organization_id: int, body: schemas.OrganizationIn, db: Db):
     with db.write() as connection:
         _get(connection, organization_id)
-        connection.execute(
-            update(organizations).where(organizations.c.id == organization_id).values(body.model_dump())
-        )
+        connection.execute(update(organizations).where(organizations.c.id == organization_id).values(body.model_dump()))
         saved = _get(connection, organization_id)
     return saved
 

@@ -3,8 +3,14 @@ import { makeDeal } from '../testing'
 import { buildBoard, type Columns, figures, type Move, moveTo, openFigures, placeOf, step } from './board'
 
 const TODAY = '2026-12-25'
-const deal = (id: number, stage: Move['stage'], position: number, dollars: number, probability: number, close_date = '2027-02-01') =>
-  makeDeal({ id, name: `Deal ${id}`, stage, position, value_cents: dollars * 100, probability, close_date })
+const deal = (
+  id: number,
+  stage: Move['stage'],
+  position: number,
+  dollars: number,
+  probability: number,
+  close_date = '2027-02-01',
+) => makeDeal({ id, name: `Deal ${id}`, stage, position, value_cents: dollars * 100, probability, close_date })
 const DEALS = [
   deal(3, 'New', 2, 300, 10),
   deal(1, 'New', 0, 100, 10),
@@ -13,9 +19,15 @@ const DEALS = [
   { ...deal(5, 'Won', 0, 5000, 100, '2026-11-01'), prior_close_date: '2026-12-01' },
 ]
 const board = (...moves: Move[]) => buildBoard(DEALS, moves, TODAY)
-const ids = (columns: Columns) => 
-  Object.fromEntries(Object.entries(columns).flatMap(([stage, deals]) => (deals.length ? [[stage, deals.map((deal) => deal.id)]] : [])))
-const move = (id: number, stage: Move['stage'], before_deal_id: number | null = null): Move => ({ id, stage, before_deal_id })
+const ids = (columns: Columns) =>
+  Object.fromEntries(
+    Object.entries(columns).flatMap(([stage, deals]) => (deals.length ? [[stage, deals.map((deal) => deal.id)]] : [])),
+  )
+const move = (id: number, stage: Move['stage'], before_deal_id: number | null = null): Move => ({
+  id,
+  stage,
+  before_deal_id,
+})
 
 test('the saved deals in order, with their figures', () => {
   const columns = board()
@@ -65,7 +77,9 @@ test('several moves waiting apply in turn, and one that fails drops out', () => 
 })
 
 test('a move that is saved but still listed as waiting changes nothing more', () => {
-  const saved = Object.values(board(move(2, 'Won'))).flatMap((list) => list.map((item, position) => ({ ...item, position })))
+  const saved = Object.values(board(move(2, 'Won'))).flatMap((list) =>
+    list.map((item, position) => ({ ...item, position })),
+  )
   expect(buildBoard(saved, [move(2, 'Won')], TODAY)).toEqual(buildBoard(saved, [], TODAY))
 })
 
@@ -90,7 +104,12 @@ test.each([
   ['Down stops at the end', { stage: 'New', index: 2 }, { x: 0, y: 10 }, { stage: 'New', index: 2 }],
   ['Up stops at the top', { stage: 'New', index: 0 }, { x: 0, y: -10 }, { stage: 'New', index: 0 }],
   ['Right keeps the height if it can', { stage: 'New', index: 2 }, { x: 10, y: 0 }, { stage: 'Qualified', index: 0 }],
-  ['Right never skips an empty column', { stage: 'Proposal', index: 1 }, { x: 10, y: 0 }, { stage: 'Negotiation', index: 0 }],
+  [
+    'Right never skips an empty column',
+    { stage: 'Proposal', index: 1 },
+    { x: 10, y: 0 },
+    { stage: 'Negotiation', index: 0 },
+  ],
   ['Left stops at the first column', { stage: 'New', index: 1 }, { x: -10, y: 0 }, { stage: 'New', index: 1 }],
   ['Right stops at the last column', { stage: 'Lost', index: 0 }, { x: 10, y: 0 }, { stage: 'Lost', index: 0 }],
 ] as const)('%s', (_, from, by, expected) => expect(step(board(), 1, from, by)).toEqual(expected))

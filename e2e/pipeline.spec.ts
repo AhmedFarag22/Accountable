@@ -4,7 +4,9 @@ import { type App, expect, test } from './fixtures'
 const column = (page: Page, stage: string) => page.getByRole('region', { name: stage, exact: true })
 const card = (page: Page, name: string) => page.locator('[data-deal]').filter({ hasText: name })
 const cards = (page: Page, stage: string) =>
-  column(page, stage).locator('[data-deal]').evaluateAll((all) => all.map((item) => item.firstElementChild!.textContent))
+  column(page, stage)
+    .locator('[data-deal]')
+    .evaluateAll((all) => all.map((item) => item.firstElementChild!.textContent))
 const figures = (page: Page, stage: string) => column(page, stage).locator('header').innerText()
 const openTotals = (page: Page) => page.locator('dl[aria-label="Open deals"] dd').allInnerTexts()
 const dollars = (text: string) => Number(text.replace(/[$,]/g, ''))
@@ -30,7 +32,9 @@ async function drag(page: Page, name: string, to: { stage: string; card?: string
   await page.mouse.move(from.x + from.width / 2, from.y + 15)
   await page.mouse.down()
   await page.mouse.move(from.x + from.width / 2 + 10, from.y + 25, { steps: 3 })
-  await page.mouse.move(end.x + end.width / 2, end.y + (to.card ? end.height / 2 : Math.min(end.height / 2, 200)), { steps: 12 })
+  await page.mouse.move(end.x + end.width / 2, end.y + (to.card ? end.height / 2 : Math.min(end.height / 2, 200)), {
+    steps: 12,
+  })
   await gapIn(page, to.stage)
   await page.mouse.up()
 }
@@ -67,7 +71,9 @@ test('a card can be dragged to another column and within one, and stays there', 
   let reply = saved(page)
   await drag(page, first, { stage: 'Qualified', card: target })
   // It lands at once. If it slid into place, picking it up again straight away could miss it.
-  const moving = await card(page, first).evaluate((element) => element.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty))
+  const moving = await card(page, first).evaluate((element) =>
+    element.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty),
+  )
   expect(moving).not.toContain('translate')
   await reply
   const qualified = await cards(page, 'Qualified')
@@ -151,7 +157,11 @@ test('a quick drag on a busy computer lands where the pointer lets go', async ({
   const browser = await page.context().newCDPSession(page)
   await browser.send('Emulation.setCPUThrottlingRate', { rate: 4 })
   const [first, second] = (await cards(page, 'New')) as string[]
-  for (const [name, stage] of [[first, 'Lost'], [second, 'Proposal'], [first, 'Qualified']]) {
+  for (const [name, stage] of [
+    [first, 'Lost'],
+    [second, 'Proposal'],
+    [first, 'Qualified'],
+  ]) {
     const from = (await card(page, name).boundingBox())!
     const to = (await column(page, stage).boundingBox())!
     const reply = saved(page)
@@ -217,7 +227,9 @@ test('the figures match the cards, and change before the save finishes', async (
   await drag(page, second, { stage: 'Lost' })
   await expect(card(page, second)).toContainText('0%')
   const after = [await figures(page, 'New'), await figures(page, 'Won'), await figures(page, 'Lost')]
-  const both = page.waitForResponse((reply) => reply.url().endsWith(`/move`) && reply.request().postDataJSON().stage === 'Lost')
+  const both = page.waitForResponse(
+    (reply) => reply.url().endsWith(`/move`) && reply.request().postDataJSON().stage === 'Lost',
+  )
   release()
   await both
   await page.unroute('**/move')
@@ -231,12 +243,22 @@ test.describe('when a save fails', () => {
 
   test('the card and figures go back, and a message says so', async ({ page }) => {
     await open(page)
-    const look = async () => [await cards(page, 'New'), await cards(page, 'Won'), await figures(page, 'New'), await figures(page, 'Won'), await openTotals(page)]
+    const look = async () => [
+      await cards(page, 'New'),
+      await cards(page, 'Won'),
+      await figures(page, 'New'),
+      await figures(page, 'Won'),
+      await openTotals(page),
+    ]
     const before = await look()
-    await page.route('**/move', (route) => route.fulfill({ status: 500, json: { message: 'Something went wrong and nothing was saved.', fields: {} } }))
+    await page.route('**/move', (route) =>
+      route.fulfill({ status: 500, json: { message: 'Something went wrong and nothing was saved.', fields: {} } }),
+    )
     const [first] = (await cards(page, 'New')) as string[]
     await drag(page, first, { stage: 'Won' })
-    await expect(page.getByRole('alert')).toHaveText(`${first} wasn't moved. Something went wrong and nothing was saved.`)
+    await expect(page.getByRole('alert')).toHaveText(
+      `${first} wasn't moved. Something went wrong and nothing was saved.`,
+    )
     await expect.poll(look).toEqual(before)
   })
 })

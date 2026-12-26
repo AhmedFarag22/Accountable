@@ -8,7 +8,10 @@ import { DeleteQuestion } from './DeleteQuestion'
 import { Empty, Loading, LoadError } from './messages'
 import { Page, PageTitle } from './Page'
 
-type Props<Row extends { id: number; name: string }> = Omit<ComponentProps<typeof DataTable<Row>>, 'rows' | 'actions'> & {
+type Props<Row extends { id: number; name: string }> = Omit<
+  ComponentProps<typeof DataTable<Row>>,
+  'rows' | 'actions'
+> & {
   kind: Kind
   title: string
   query: UseQueryResult<Row[]>
@@ -18,7 +21,14 @@ type Props<Row extends { id: number; name: string }> = Omit<ComponentProps<typeo
 }
 
 /** The screen for one kind of record: its table, with adding, editing and deleting. */
-export function RecordsPage<Row extends { id: number; name: string }>({ kind, title, query, whyAdd, form, ...table }: Props<Row>) {
+export function RecordsPage<Row extends { id: number; name: string }>({
+  kind,
+  title,
+  query,
+  whyAdd,
+  form,
+  ...table
+}: Props<Row>) {
   const [open, setOpen] = useState<{ form: 'add' | 'edit' | 'delete'; record?: Row } | null>(null)
   const close = () => setOpen(null)
   const add = (

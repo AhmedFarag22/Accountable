@@ -44,5 +44,14 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['src/test-setup.ts'],
     restoreMocks: true,
+    coverage: {
+      enabled: true,
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/testing.tsx', 'src/test-setup.ts'],
+      reporter: ['text-summary', 'html'],
+      // Not in frontend/, where npm run dev would take a new report for a change to the app.
+      reportsDirectory: '../node_modules/.vitest-coverage',
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 })

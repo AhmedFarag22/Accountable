@@ -111,5 +111,3 @@ def test_a_migration_that_fails_partway_changes_nothing(path, next_migration):
         assert "region" not in {column["name"] for column in inspect(connection).get_columns("organizations")}
         assert connection.scalar(select(contacts.c.organization_id)) == 1
     database.close()
-
-

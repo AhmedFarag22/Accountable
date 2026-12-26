@@ -2,13 +2,13 @@
 
 import sqlite3
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, Request
-from sqlalchemy import Connection, Engine, create_engine, event
+from sqlalchemy import Connection, Engine, Table, create_engine, event, insert
 
 BUSY_SECONDS = 15
 
@@ -35,12 +35,12 @@ class Database:
         self._writing = threading.Lock()
 
     @contextmanager
-    def read(self) -> Iterator[Connection]:
+    def read(self) -> Generator[Connection]:
         with self.engine.connect() as connection:
             yield connection
 
     @contextmanager
-    def write(self) -> Iterator[Connection]:
+    def write(self) -> Generator[Connection]:
         """One transaction, saved when the block ends and undone if it fails.
 
         Leave the block before replying, so a failed save is reported. One
@@ -51,6 +51,11 @@ class Database:
 
     def close(self) -> None:
         self.engine.dispose()
+
+
+def add_row(connection: Connection, table: Table, values: dict[str, Any]) -> int:
+    """Returns the new row's id."""
+    return connection.execute(insert(table).values(values).returning(table.c.id)).scalar_one()
 
 
 def _of_this_app(request: Request) -> Database:

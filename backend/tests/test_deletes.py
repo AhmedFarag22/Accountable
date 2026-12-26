@@ -46,7 +46,7 @@ def test_deleting_something_already_gone_says_so(empty):
 
 def test_deleting_a_contact_removes_only_their_own_activities(linked):
     records, _, dana, _, deals = linked
-    log = lambda **values: records.add("activities", type="call", description="Hi", **values)  # noqa: E731
+    log = lambda **values: records.add("activities", type="call", description="Hi", **values)
     log(contact_id=dana["id"])
     waiting = log(contact_id=dana["id"], follow_up_date="2026-12-30")
     done = log(contact_id=dana["id"], follow_up_date="2026-12-20")
@@ -59,7 +59,9 @@ def test_deleting_a_contact_removes_only_their_own_activities(linked):
 
 def test_deleting_a_deal_removes_its_activities(linked):
     records, _, dana, _, deals = linked
-    records.add("activities", type="note", description="On the deal", deal_id=deals[0]["id"], follow_up_date="2026-12-30")
+    records.add(
+        "activities", type="note", description="On the deal", deal_id=deals[0]["id"], follow_up_date="2026-12-30"
+    )
     records.add("activities", type="note", description="On Dana", contact_id=dana["id"])
     records.edit("deals", deals[0], stage="Won", probability=None, close_date=None)
     assert remove(records, f"deals/{deals[0]['id']}") == {"activities": 1, "follow_ups": 1, "stage_entries": 1}

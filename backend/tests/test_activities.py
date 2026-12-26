@@ -43,7 +43,7 @@ def test_the_longest_description_is_kept(empty, dana):
 
 def test_an_activity_belongs_to_one_contact_or_one_deal(empty, dana):
     deal = empty.deal(dana)
-    post = lambda **links: empty.client.post("/api/activities", json={"type": "note", "description": "Hi"} | links)  # noqa: E731
+    post = lambda **links: empty.client.post("/api/activities", json={"type": "note", "description": "Hi"} | links)
     assert post().status_code == 422
     assert post(contact_id=dana["id"], deal_id=deal["id"]).status_code == 422
     assert post(contact_id=99).status_code == 404
@@ -72,7 +72,7 @@ def test_an_edit_cannot_blank_the_time(empty, dana):
 
 def test_a_done_follow_up_given_a_new_date_is_to_do_again(empty, dana):
     saved = log(empty, contact_id=dana["id"], follow_up_date="2026-12-20")
-    patch = lambda **changes: empty.client.patch(f"/api/activities/{saved['id']}", json=changes).json()  # noqa: E731
+    patch = lambda **changes: empty.client.patch(f"/api/activities/{saved['id']}", json=changes).json()
     patch(done=True)
     assert patch(follow_up_date="2026-12-20", description="Same date")["done"] is True
     assert empty.get("dashboard")["follow_ups"] == []

@@ -1,14 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { request } from './client'
-import type {
-  Contact,
-  ContactInput,
-  Deal,
-  DealInput,
-  DeleteImpact,
-  Organization,
-  OrganizationInput,
-} from './types'
+import type { Contact, ContactInput, Deal, DealInput, DeleteImpact, Organization, OrganizationInput } from './types'
 
 export type Kind = 'organizations' | 'contacts' | 'deals'
 type Records = { organizations: Organization; contacts: Contact; deals: Deal }
@@ -53,7 +45,8 @@ export function useDelete(path: string, onDeleted: () => void) {
     onSuccess: () => {
       onDeleted()
       return client.invalidateQueries({
-        predicate: ({ queryKey: [name, ...rest] }) => name !== 'delete-impact' && !(name === 'timeline' && rest.join('/') === path),
+        predicate: ({ queryKey: [name, ...rest] }) =>
+          name !== 'delete-impact' && !(name === 'timeline' && rest.join('/') === path),
       })
     },
   })

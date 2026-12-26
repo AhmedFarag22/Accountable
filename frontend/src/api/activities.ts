@@ -25,6 +25,7 @@ export const useUpdateActivity = (id: number) =>
 
 export const useMarkDone = () =>
   useMutation({
-    mutationFn: ({ id, done }: { id: number; done: boolean }) => request<Activity>('PATCH', `/activities/${id}`, { done }),
+    mutationFn: ({ id, done }: { id: number; done: boolean }) =>
+      request<Activity>('PATCH', `/activities/${id}`, { done }),
     onSuccess: useReloadAll(),
   })

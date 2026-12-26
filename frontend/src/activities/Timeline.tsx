@@ -37,7 +37,13 @@ export function Timeline({ parent }: { parent: Parent }) {
           ) : (
             <ol className="flex flex-col gap-1">
               {timeline.data.map((activity) => (
-                <Entry key={activity.id} activity={activity} showDeal={parent.kind === 'contacts'} onEdit={setEditing} onDelete={setDeleting} />
+                <Entry
+                  key={activity.id}
+                  activity={activity}
+                  showDeal={parent.kind === 'contacts'}
+                  onEdit={setEditing}
+                  onDelete={setDeleting}
+                />
               ))}
             </ol>
           )
@@ -53,7 +59,12 @@ export function Timeline({ parent }: { parent: Parent }) {
   )
 }
 
-type EntryProps = { activity: Activity; showDeal: boolean; onEdit: (activity: Logged) => void; onDelete: (activity: Logged) => void }
+type EntryProps = {
+  activity: Activity
+  showDeal: boolean
+  onEdit: (activity: Logged) => void
+  onDelete: (activity: Logged) => void
+}
 
 function Entry({ activity, showDeal, onEdit, onDelete }: EntryProps) {
   // A link from the dashboard names one entry, which may load after the page opens.
@@ -63,7 +74,11 @@ function Entry({ activity, showDeal, onEdit, onDelete }: EntryProps) {
     if (wanted) item.current?.scrollIntoView({ block: 'center' })
   }, [wanted])
   return (
-    <li ref={item} aria-current={wanted || undefined} className={`flex gap-3 rounded-control p-2 ${wanted ? 'bg-green-tint' : ''}`}>
+    <li
+      ref={item}
+      aria-current={wanted || undefined}
+      className={`flex gap-3 rounded-control p-2 ${wanted ? 'bg-green-tint' : ''}`}
+    >
       <ActivityIcon type={activity.type} />
       <div className="min-w-0 flex-1 pt-1">
         <p className="break-words whitespace-pre-wrap">{activity.description}</p>
@@ -72,7 +87,10 @@ function Entry({ activity, showDeal, onEdit, onDelete }: EntryProps) {
           {showDeal && activity.deal_id !== null && (
             <>
               {' on '}
-              <Link to={`/deals/${activity.deal_id}`} className="rounded font-semibold underline-offset-2 hover:underline">
+              <Link
+                to={`/deals/${activity.deal_id}`}
+                className="rounded font-semibold underline-offset-2 hover:underline"
+              >
                 {activity.deal_name}
               </Link>
             </>
@@ -82,10 +100,16 @@ function Entry({ activity, showDeal, onEdit, onDelete }: EntryProps) {
       </div>
       {isLogged(activity) && (
         <div className="flex gap-1">
-          <IconButton label={`Edit ${TYPE_NAMES[activity.type].toLowerCase()}: ${activity.description.slice(0, 60)}`} onClick={() => onEdit(activity)}>
+          <IconButton
+            label={`Edit ${TYPE_NAMES[activity.type].toLowerCase()}: ${activity.description.slice(0, 60)}`}
+            onClick={() => onEdit(activity)}
+          >
             <Pencil size={16} aria-hidden="true" />
           </IconButton>
-          <IconButton label={`Delete ${TYPE_NAMES[activity.type].toLowerCase()}: ${activity.description.slice(0, 60)}`} onClick={() => onDelete(activity)}>
+          <IconButton
+            label={`Delete ${TYPE_NAMES[activity.type].toLowerCase()}: ${activity.description.slice(0, 60)}`}
+            onClick={() => onDelete(activity)}
+          >
             <Trash2 size={16} aria-hidden="true" />
           </IconButton>
         </div>
@@ -98,7 +122,10 @@ function FollowUp({ activity, date }: { activity: Activity; date: string }) {
   const update = useUpdateActivity(activity.id)
   const notice = useNotice()
   const toggle = () =>
-    update.mutate({ done: !activity.done }, { onError: (error) => notice({ text: errorMessage(error), isError: true }) })
+    update.mutate(
+      { done: !activity.done },
+      { onError: (error) => notice({ text: errorMessage(error), isError: true }) },
+    )
 
   return (
     <div className="mt-2 flex items-center gap-2 text-[13px]">
@@ -114,7 +141,17 @@ function FollowUp({ activity, date }: { activity: Activity; date: string }) {
   )
 }
 
-export function Tick({ done, label, onToggle, disabled }: { done: boolean; label: string; onToggle: () => void; disabled?: boolean }) {
+export function Tick({
+  done,
+  label,
+  onToggle,
+  disabled,
+}: {
+  done: boolean
+  label: string
+  onToggle: () => void
+  disabled?: boolean
+}) {
   return (
     <button
       type="button"
@@ -154,7 +191,11 @@ function DeleteActivity({ activity, onClose }: { activity: Logged; onClose: () =
       ) : (
         <>
           <p className="line-clamp-3 break-words">"{activity.description}"</p>
-          <p className="mt-2">{activity.follow_up_date ? "Its follow-up will be deleted too. This can't be undone." : "This can't be undone."}</p>
+          <p className="mt-2">
+            {activity.follow_up_date
+              ? "Its follow-up will be deleted too. This can't be undone."
+              : "This can't be undone."}
+          </p>
         </>
       )}
     </Question>

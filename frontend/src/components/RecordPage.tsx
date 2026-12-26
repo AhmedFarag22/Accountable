@@ -19,7 +19,15 @@ type Props<Row> = {
 }
 
 /** One record's page: its name, with edit and delete, and what it's linked to. */
-export function RecordPage<Row extends { id: number; name: string }>({ kind, noun, id, query, labels, form, children }: Props<Row>) {
+export function RecordPage<Row extends { id: number; name: string }>({
+  kind,
+  noun,
+  id,
+  query,
+  labels,
+  form,
+  children,
+}: Props<Row>) {
   const [open, setOpen] = useState<'edit' | 'delete' | null>(null)
   const navigate = useNavigate()
   const forgetChanges = useForgetChanges()
@@ -30,7 +38,10 @@ export function RecordPage<Row extends { id: number; name: string }>({ kind, nou
   const title = kind[0].toUpperCase() + kind.slice(1)
   const record = query.data?.find((candidate) => String(candidate.id) === id)
   const back = (
-    <Link to={`/${kind}`} className="mb-1 inline-flex items-center gap-1 rounded text-sm font-medium text-slate hover:text-midnight">
+    <Link
+      to={`/${kind}`}
+      className="mb-1 inline-flex items-center gap-1 rounded text-sm font-medium text-slate hover:text-midnight"
+    >
       <ChevronLeft size={16} aria-hidden="true" />
       {title}
     </Link>
@@ -52,7 +63,11 @@ export function RecordPage<Row extends { id: number; name: string }>({ kind, nou
             </p>
           ) : (
             <section className="mt-[18px] rounded-panel bg-white px-6 py-[22px]">
-              {query.isError ? <LoadError what={`${noun}s`} error={query.error} onRetry={query.refetch} /> : <Loading what={`the ${noun}`} />}
+              {query.isError ? (
+                <LoadError what={`${noun}s`} error={query.error} onRetry={query.refetch} />
+              ) : (
+                <Loading what={`the ${noun}`} />
+              )}
             </section>
           )}
         </Page>
@@ -87,7 +102,9 @@ export function RecordPage<Row extends { id: number; name: string }>({ kind, nou
         <div className="mt-[18px]">{children(record)}</div>
       </Page>
       {open === 'edit' && form(record, () => setOpen(null))}
-      {open === 'delete' && <DeleteQuestion kind={kind} record={record} onClose={() => setOpen(null)} onDeleted={leaveDeleted} />}
+      {open === 'delete' && (
+        <DeleteQuestion kind={kind} record={record} onClose={() => setOpen(null)} onDeleted={leaveDeleted} />
+      )}
     </>
   )
 }

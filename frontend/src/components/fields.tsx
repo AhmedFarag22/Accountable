@@ -7,7 +7,13 @@ export const INPUT =
 type FieldText = { label: string; error?: string; hint?: string; optional?: boolean }
 
 /** A label, a control, and its hint or problem, tied together for screen readers. */
-function Field({ label, error, hint, optional, children }: FieldText & { children: (props: { id: string; 'aria-describedby'?: string; 'aria-invalid'?: true }) => ReactNode }) {
+function Field({
+  label,
+  error,
+  hint,
+  optional,
+  children,
+}: FieldText & { children: (props: { id: string; 'aria-describedby'?: string; 'aria-invalid'?: true }) => ReactNode }) {
   const id = useId()
   const note = error ?? hint
   return (
@@ -37,21 +43,49 @@ export function FieldNote({ id, error, hint }: { id: string; error?: string; hin
   ) : null
 }
 
-export function TextField({ label, error, hint, optional, className = '', ...props }: FieldText & ComponentProps<'input'>) {
+export function TextField({
+  label,
+  error,
+  hint,
+  optional,
+  className = '',
+  ...props
+}: FieldText & ComponentProps<'input'>) {
   return (
     <Field {...{ label, error, hint, optional }}>
-      {(field) => <input type="text" autoComplete="off" {...props} {...field} className={`${INPUT} read-only:text-slate ${className}`} />}
+      {(field) => (
+        <input
+          type="text"
+          autoComplete="off"
+          {...props}
+          {...field}
+          className={`${INPUT} read-only:text-slate ${className}`}
+        />
+      )}
     </Field>
   )
 }
 
-export const DateField = (props: FieldText & ComponentProps<'input'>) => <TextField type="date" className="font-mono text-sm" {...props} />
+/** The first field in a record's form. */
+export const NameField = (props: Omit<FieldText, 'label'> & ComponentProps<'input'>) => (
+  // The form opens in a dialog, and focus should move into a dialog when it opens.
+  // eslint-disable-next-line jsx-a11y-x/no-autofocus
+  <TextField label="Name" autoFocus {...props} />
+)
+
+export const DateField = (props: FieldText & ComponentProps<'input'>) => (
+  <TextField type="date" className="font-mono text-sm" {...props} />
+)
 
 /**
  * Registers a date field. The browser reports a half-typed date as blank, so
  * without this it would be saved as if nothing had been typed.
  */
-export function registerDate<Values extends FieldValues>(register: UseFormRegister<Values>, name: Path<Values>, check: (value: string, values: Values) => true | string = () => true) {
+export function registerDate<Values extends FieldValues>(
+  register: UseFormRegister<Values>,
+  name: Path<Values>,
+  check: (value: string, values: Values) => true | string = () => true,
+) {
   let input: HTMLInputElement | null = null
   const field = register(name, {
     validate: (value: string, values) => {
@@ -78,7 +112,13 @@ export function TextArea({ label, error, hint, optional, ...props }: FieldText &
   )
 }
 
-export function SelectField({ label, error, hint, options, ...props }: FieldText & ComponentProps<'select'> & { options: readonly string[] }) {
+export function SelectField({
+  label,
+  error,
+  hint,
+  options,
+  ...props
+}: FieldText & ComponentProps<'select'> & { options: readonly string[] }) {
   return (
     <Field {...{ label, error, hint }}>
       {(field) => (

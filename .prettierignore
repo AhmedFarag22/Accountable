@@ -1,0 +1,6 @@
+# The course's own material, other people's projects and the documents aren't part of the app's code.
+course/
+community_contributions/
+docs/
+.claude/
+*.md

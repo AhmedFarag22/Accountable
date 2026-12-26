@@ -1,6 +1,10 @@
 import { expect, test } from './fixtures'
 
-test('organizations can be added, found, sorted, edited and deleted, and changes are kept', async ({ page, app, servers }) => {
+test('organizations can be added, found, sorted, edited and deleted, and changes are kept', async ({
+  page,
+  app,
+  servers,
+}) => {
   await page.goto('/organizations')
   await app.button('Add organization').click()
   await page.getByLabel('Name', { exact: true }).fill('Zephyr Kites')
@@ -8,7 +12,10 @@ test('organizations can be added, found, sorted, edited and deleted, and changes
   await page.getByLabel('Industry').fill('Toys')
   await app.submit('Add organization')
   await expect(app.row('Zephyr Kites')).toContainText('Toys')
-  await expect(page.getByRole('link', { name: 'zephyrkites.example.com' })).toHaveAttribute('href', 'https://zephyrkites.example.com')
+  await expect(page.getByRole('link', { name: 'zephyrkites.example.com' })).toHaveAttribute(
+    'href',
+    'https://zephyrkites.example.com',
+  )
 
   await app.search('organizations', 'zEPhyr')
   await expect(page.getByRole('status')).toHaveText('1 of 26 organizations')
@@ -36,7 +43,11 @@ test('organizations can be added, found, sorted, edited and deleted, and changes
   await expect(page.getByRole('status')).toHaveText('25 organizations')
 })
 
-test('contacts can be added with a new organization, found, sorted, edited and deleted', async ({ page, app, servers }) => {
+test('contacts can be added with a new organization, found, sorted, edited and deleted', async ({
+  page,
+  app,
+  servers,
+}) => {
   await page.goto('/contacts')
   await app.button('Add contact').click()
   await page.getByLabel('Name', { exact: true }).fill('Aaron Aardvark')

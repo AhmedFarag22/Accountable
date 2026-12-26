@@ -93,7 +93,7 @@ def main(arguments: list[str]) -> int:
             case _:
                 print("Use one of: npm run seed, npm run clear, npm run restore, npm run restore <file>")
                 return 2
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001 - whatever goes wrong, say in plain words that the data is safe
         reason = str(error) if isinstance(error, CopyError) else f"Something went wrong ({error})."
         print(f"{reason}\nNothing was changed. Your data is as it was.", file=sys.stderr)
         return 1

@@ -1,6 +1,6 @@
 """The API. Run from the project root as backend.main:app."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -14,7 +14,7 @@ LOCAL_HOSTS = {"127.0.0.1", "localhost"}
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     app.state.database = Database(config.database_path())
     startup.prepare(app.state.database)
     yield

@@ -10,7 +10,7 @@ import { Notices } from './components/Notices'
 import { UnsavedChangesGuard } from './components/UnsavedChanges'
 import { today } from './lib/dates'
 
-export type Call = { method: string; path: string; body?: any }
+export type Call = { method: string; path: string; body?: Record<string, unknown> }
 type Reply = unknown | ((call: Call) => unknown)
 
 export class Refused {
@@ -54,7 +54,14 @@ export const renderAt = (element: ReactNode, path = '/') =>
   renderRoutes(
     [
       { path: '/elsewhere', element: <p>Another page</p> },
-      { path: '*', element: <Notices><UnsavedChangesGuard>{element}</UnsavedChangesGuard></Notices> },
+      {
+        path: '*',
+        element: (
+          <Notices>
+            <UnsavedChangesGuard>{element}</UnsavedChangesGuard>
+          </Notices>
+        ),
+      },
     ],
     path,
   )
@@ -63,17 +70,44 @@ let nextId = 1000
 const base = () => ({ id: nextId++, created_at: '2026-01-01T09:00:00' })
 
 export const makeOrganization = (values: Partial<Organization> = {}): Organization => ({
-  ...base(), name: 'Harbor Foods', website: null, industry: null, notes: null,
-  contact_count: 0, open_deal_count: 0, open_value_cents: 0, won_value_cents: 0, ...values,
+  ...base(),
+  name: 'Harbor Foods',
+  website: null,
+  industry: null,
+  notes: null,
+  contact_count: 0,
+  open_deal_count: 0,
+  open_value_cents: 0,
+  won_value_cents: 0,
+  ...values,
 })
 
 export const makeContact = (values: Partial<Contact> = {}): Contact => ({
-  ...base(), name: 'Dana Reyes', email: null, phone: null, job_title: null, status: 'Lead',
-  organization_id: 1, organization_name: 'Harbor Foods', ...values,
+  ...base(),
+  name: 'Dana Reyes',
+  email: null,
+  phone: null,
+  job_title: null,
+  status: 'Lead',
+  organization_id: 1,
+  organization_name: 'Harbor Foods',
+  ...values,
 })
 
 export const makeDeal = (values: Partial<Deal> = {}): Deal => ({
-  ...base(), name: 'Kitchen refit', organization_id: 1, organization_name: 'Harbor Foods', contact_id: 1, contact_name: 'Dana Reyes',
-  stage: 'New', position: 0, value_cents: 4_650_000, probability: 10, close_date: today(), prior_close_date: null, lost_from_stage: null,
-  is_late: false, ...values,
+  ...base(),
+  name: 'Kitchen refit',
+  organization_id: 1,
+  organization_name: 'Harbor Foods',
+  contact_id: 1,
+  contact_name: 'Dana Reyes',
+  stage: 'New',
+  position: 0,
+  value_cents: 4_650_000,
+  probability: 10,
+  close_date: today(),
+  prior_close_date: null,
+  lost_from_stage: null,
+  is_late: false,
+  ...values,
 })

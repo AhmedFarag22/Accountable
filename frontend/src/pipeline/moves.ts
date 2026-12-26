@@ -14,7 +14,8 @@ export function useMoveDeal() {
   return useMutation({
     mutationKey: MOVES,
     scope: { id: 'move-deal' },
-    mutationFn: ({ move: { id, ...place } }: { move: Move; name: string }) => request<Deal>('POST', `/deals/${id}/move`, place),
+    mutationFn: ({ move: { id, ...place } }: { move: Move; name: string }) =>
+      request<Deal>('POST', `/deals/${id}/move`, place),
     onError: (error, { name }) => notice({ text: `${name} wasn't moved. ${errorMessage(error)}`, isError: true }),
     // The move counts as waiting until the saved deals have loaded, so the card never jumps back.
     onSettled: reloadAll,

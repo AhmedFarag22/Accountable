@@ -5,7 +5,7 @@ from sqlalchemy import Connection, delete, func, insert, or_, select, update
 
 from backend import clock
 from backend.crm import schemas
-from backend.db.database import Db
+from backend.db.database import Db, add_row
 from backend.db.tables import activities, contacts, deals, organizations
 from backend.errors import AppError, field_error, not_found
 
@@ -59,9 +59,14 @@ def add_stage_entry(connection: Connection, deal_id: int, text: str, from_stage:
     now = clock.now()
     connection.execute(
         insert(activities).values(
-            type="stage_change", deal_id=deal_id, description=text, from_stage=from_stage, to_stage=to_stage,
-            occurred_at=now, created_at=now,
-        )  # fmt: skip
+            type="stage_change",
+            deal_id=deal_id,
+            description=text,
+            from_stage=from_stage,
+            to_stage=to_stage,
+            occurred_at=now,
+            created_at=now,
+        )
     )
 
 
@@ -104,11 +109,11 @@ def create_activity(body: schemas.ActivityIn, db: Db):
     with db.write() as connection:
         if body.contact_id is not None:
             _check_exists(connection, contacts, body.contact_id, "contact")
-        else:
+        if body.deal_id is not None:
             _check_exists(connection, deals, body.deal_id, "deal")
         now = clock.now()
         values = body.model_dump() | {"occurred_at": _not_in_the_future(body.occurred_at or now), "created_at": now}
-        new_id = connection.execute(insert(activities).values(values)).inserted_primary_key[0]
+        new_id = add_row(connection, activities, values)
         saved = _get(connection, new_id)
     return saved
 

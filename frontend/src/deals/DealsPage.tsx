@@ -10,12 +10,48 @@ import { STAGES } from '../lib/stages'
 import { DealForm } from './DealForm'
 
 const COLUMNS: Column<Deal>[] = [
-  { id: 'name', header: 'Name', width: '17%', value: (row) => row.name, cell: (row) => <RecordLink kind="deals" id={row.id} name={row.name} strong /> },
-  { id: 'organization', header: 'Organization', value: (row) => row.organization_name, cell: (row) => <RecordLink kind="organizations" id={row.organization_id} name={row.organization_name} /> },
-  { id: 'contact', header: 'Main contact', value: (row) => row.contact_name, cell: (row) => <RecordLink kind="contacts" id={row.contact_id} name={row.contact_name} /> },
-  { id: 'stage', header: 'Stage', width: '13.5%', value: (row) => STAGES.indexOf(row.stage), cell: (row) => <StageLabel stage={row.stage} /> },
-  { id: 'value', header: 'Value', width: '11%', value: (row) => row.value_cents, cell: (row) => formatValue(row.value_cents), numeric: true },
-  { id: 'probability', header: 'Probability', width: '11.5%', value: (row) => row.probability, cell: (row) => `${row.probability}%`, numeric: true },
+  {
+    id: 'name',
+    header: 'Name',
+    width: '17%',
+    value: (row) => row.name,
+    cell: (row) => <RecordLink kind="deals" id={row.id} name={row.name} strong />,
+  },
+  {
+    id: 'organization',
+    header: 'Organization',
+    value: (row) => row.organization_name,
+    cell: (row) => <RecordLink kind="organizations" id={row.organization_id} name={row.organization_name} />,
+  },
+  {
+    id: 'contact',
+    header: 'Main contact',
+    value: (row) => row.contact_name,
+    cell: (row) => <RecordLink kind="contacts" id={row.contact_id} name={row.contact_name} />,
+  },
+  {
+    id: 'stage',
+    header: 'Stage',
+    width: '13.5%',
+    value: (row) => STAGES.indexOf(row.stage),
+    cell: (row) => <StageLabel stage={row.stage} />,
+  },
+  {
+    id: 'value',
+    header: 'Value',
+    width: '11%',
+    value: (row) => row.value_cents,
+    cell: (row) => formatValue(row.value_cents),
+    numeric: true,
+  },
+  {
+    id: 'probability',
+    header: 'Probability',
+    width: '11.5%',
+    value: (row) => row.probability,
+    cell: (row) => `${row.probability}%`,
+    numeric: true,
+  },
   {
     id: 'close-date',
     header: 'Close date',

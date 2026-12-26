@@ -27,9 +27,23 @@ export function SidePanel({ title, onClose, children }: { title: string; onClose
 }
 
 /** A question that needs an answer before anything else happens. */
-export function Question({ title, onClose, children, actions }: { title: string; onClose: () => void; children: ReactNode; actions: ReactNode }) {
+export function Question({
+  title,
+  onClose,
+  children,
+  actions,
+}: {
+  title: string
+  onClose: () => void
+  children: ReactNode
+  actions: ReactNode
+}) {
   return (
-    <ModalOverlay isOpen onOpenChange={(open) => !open && onClose()} className={`${OVERLAY} z-30 grid place-items-center`}>
+    <ModalOverlay
+      isOpen
+      onOpenChange={(open) => !open && onClose()}
+      className={`${OVERLAY} z-30 grid place-items-center`}
+    >
       <Modal className="w-[440px] rounded-panel bg-white p-6 shadow-panel">
         <Dialog role="alertdialog" className="outline-none">
           <Heading slot="title" className="text-lg font-semibold tracking-[-0.01em] break-words">

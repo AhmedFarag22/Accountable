@@ -23,7 +23,9 @@ export const Card = memo(function Card({ deal }: { deal: Deal }) {
       className={`block flex-none cursor-grab rounded-control px-3 py-[11px] leading-[1.3] outline-offset-0 select-none ${deal.is_late ? 'bg-raspberry-tint' : 'bg-page'} ${isDragging ? 'shadow-panel' : 'motion-safe:transition-[transform] motion-safe:hover:[transform:translateY(-2px)]'}`}
     >
       <span className="block text-sm font-semibold break-words">{deal.name}</span>
-      <span className="block truncate text-[13px] text-slate">{deal.organization_name ?? <MissingLink kind="organization" />}</span>
+      <span className="block truncate text-[13px] text-slate">
+        {deal.organization_name ?? <MissingLink kind="organization" />}
+      </span>
       <span className="mt-2 flex items-baseline justify-between font-mono">
         <span className="text-sm font-semibold">{formatValue(deal.value_cents)}</span>
         <span className="text-xs text-slate">{deal.probability}%</span>

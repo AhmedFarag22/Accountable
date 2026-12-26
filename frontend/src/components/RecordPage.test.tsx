@@ -50,7 +50,9 @@ test('a late deal says so on its page and in lists of deals', async () => {
 test('missing links are shown on a deal and a contact', async () => {
   mockApi({
     ...RECORDS,
-    'GET /deals': [makeDeal({ id: 1, organization_id: null, organization_name: null, contact_id: null, contact_name: null })],
+    'GET /deals': [
+      makeDeal({ id: 1, organization_id: null, organization_name: null, contact_id: null, contact_name: null }),
+    ],
     'GET /contacts': [makeContact({ id: 1, organization_id: null, organization_name: null })],
   })
   const { router } = renderRoutes(routes, '/deals/1')

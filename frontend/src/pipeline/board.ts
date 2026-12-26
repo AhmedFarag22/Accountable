@@ -9,7 +9,8 @@ export type Move = { id: number; stage: Stage; before_deal_id: number | null }
 
 export type Columns = Record<Stage, Deal[]>
 
-const eachStage = <T>(make: (stage: Stage) => T) => Object.fromEntries(STAGES.map((stage) => [stage, make(stage)])) as Record<Stage, T>
+const eachStage = <T>(make: (stage: Stage) => T) =>
+  Object.fromEntries(STAGES.map((stage) => [stage, make(stage)])) as Record<Stage, T>
 
 export function buildBoard(deals: Deal[], moves: Move[], today: string): Columns {
   const columns = eachStage<Deal[]>(() => [])

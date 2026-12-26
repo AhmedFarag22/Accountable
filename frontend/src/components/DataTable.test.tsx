@@ -23,12 +23,23 @@ const FILTER = { name: 'stage', label: 'Stage', options: STAGES, value: (row: Ro
 
 const show = (rows = ROWS, path = '/things') =>
   renderAt(
-    <DataTable noun="thing" rows={rows} columns={COLUMNS} searchIn={searchIn} defaultSort="name" filter={FILTER} actions={() => null} />,
+    <DataTable
+      noun="thing"
+      rows={rows}
+      columns={COLUMNS}
+      searchIn={searchIn}
+      defaultSort="name"
+      filter={FILTER}
+      actions={() => null}
+    />,
     path,
   )
 
 const column = (index: number) =>
-  screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[index].textContent)
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[index].textContent)
 const sortBy = (name: string) => userEvent.click(screen.getByRole('button', { name }))
 
 test('sorts by the default column, ignoring case', () => {
@@ -88,7 +99,13 @@ test('the filter shows one group', async () => {
   expect(screen.getByRole('button', { name: 'Won 1' })).toHaveAttribute('aria-pressed', 'true')
 })
 
-const MANY = Array.from({ length: 120 }, (_, i): Row => ({ id: i + 1, name: `Row ${i + 1}`, city: i < 60 ? 'Oslo' : 'Bergen', stage: 'New', size: i }))
+const MANY = Array.from({ length: 120 }, (_, i): Row => ({
+  id: i + 1,
+  name: `Row ${i + 1}`,
+  city: i < 60 ? 'Oslo' : 'Bergen',
+  stage: 'New',
+  size: i,
+}))
 
 test('shows 50 rows a page, and a new search starts at page 1', async () => {
   const { router } = show(MANY)
@@ -134,6 +151,8 @@ test('two changes made before the page catches up are both kept', async () => {
     screen.getByRole('button', { name: 'Name' }).click()
   })
   expect(await screen.findByRole('searchbox')).toHaveValue('a')
-  await waitFor(() => expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveAttribute('aria-sort', 'descending'))
+  await waitFor(() =>
+    expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveAttribute('aria-sort', 'descending'),
+  )
   expect(screen.getByRole('searchbox')).toHaveValue('a')
 })

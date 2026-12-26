@@ -42,7 +42,10 @@ export function Empty({ title, children, action }: { title: string; children: Re
 /** A failed save, shown in the form with everything typed still there. */
 export function FormError({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="flex items-start gap-2 rounded-control bg-raspberry-tint px-4 py-3 font-medium text-raspberry-ink">
+    <p
+      role="alert"
+      className="flex items-start gap-2 rounded-control bg-raspberry-tint px-4 py-3 font-medium text-raspberry-ink"
+    >
       <CircleAlert size={18} className="mt-px shrink-0" aria-hidden="true" />
       <span>{children}</span>
     </p>

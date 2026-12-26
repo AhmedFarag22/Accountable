@@ -13,18 +13,35 @@
     "seed": "uv run -m backend.commands seed",
     "clear": "uv run -m backend.commands clear",
     "restore": "uv run -m backend.commands restore",
+    "check": "npm run check:quick && npm run test:e2e",
+    "check:quick": "concurrently --group \"npm:lint:*\" \"npm:test:quick\"",
+    "format": "prettier --write --log-level warn . && uv run ruff format .",
+    "lint:prettier": "prettier --check --log-level warn .",
+    "lint:eslint": "eslint . --max-warnings 0",
+    "lint:ruff-format": "uv run ruff format --check .",
+    "lint:ruff": "uv run ruff check .",
+    "lint:ty": "uv run ty check backend e2e --error-on-warning",
+    "lint:secrets": "gitleaks git . --redact --no-banner && gitleaks dir . --config scripts/gitleaks-files.toml --redact --no-banner",
     "test": "npm run test:quick && npm run test:e2e",
     "test:quick": "concurrently --group --names types,scripts,backend,frontend \"npm:typecheck\" \"npm:test:scripts\" \"npm:test:backend\" \"npm:test:frontend\"",
     "typecheck": "tsc --noEmit -p frontend && tsc --noEmit -p e2e",
-    "test:scripts": "node --test \"scripts/*.test.mjs\"",
-    "test:backend": "uv run pytest -q",
+    "test:scripts": "node --test --experimental-test-coverage --test-coverage-exclude=\"scripts/*.test.mjs\" --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 \"scripts/*.test.mjs\"",
+    "test:backend": "uv run pytest -q --cov",
     "test:frontend": "npm run test --workspace frontend",
     "test:e2e": "playwright test --forbid-only"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "concurrently": "^10.1.0",
-    "typescript": "^7.1.2"
+    "eslint": "^10.17.0",
+    "eslint-plugin-jsx-a11y-x": "^0.2.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.77.0"
   }
 }

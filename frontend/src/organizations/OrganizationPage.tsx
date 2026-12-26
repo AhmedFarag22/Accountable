@@ -63,7 +63,10 @@ function Contacts({ organization }: { organization: Organization }) {
         people.length ? (
           <ul className="-mx-3 flex flex-col">
             {people.map((contact) => (
-              <li key={contact.id} className="grid grid-cols-[1fr_1fr_1.4fr_110px] items-center gap-3 rounded-control px-3 py-2 odd:bg-page/70">
+              <li
+                key={contact.id}
+                className="grid grid-cols-[1fr_1fr_1.4fr_110px] items-center gap-3 rounded-control px-3 py-2 odd:bg-page/70"
+              >
                 <span className="truncate">
                   <RecordLink kind="contacts" id={contact.id} name={contact.name} strong />
                 </span>
@@ -95,7 +98,11 @@ function Deals({ organization }: { organization: Organization }) {
   return (
     <Panel title="Deals" action={<AddButton label="Add deal" onClick={() => setAdding(true)} />}>
       {linked ? (
-        linked.length ? <DealList deals={linked} /> : <p className="text-slate">No deals with {organization.name} yet.</p>
+        linked.length ? (
+          <DealList deals={linked} />
+        ) : (
+          <p className="text-slate">No deals with {organization.name} yet.</p>
+        )
       ) : deals.isError ? (
         <LoadError what="deals" error={deals.error} onRetry={() => deals.refetch()} />
       ) : (

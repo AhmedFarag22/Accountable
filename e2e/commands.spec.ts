@@ -2,7 +2,11 @@ import { readdirSync } from 'node:fs'
 import path from 'node:path'
 import { expect, test } from './fixtures'
 
-test('clear, start with your own data, restore the copy, then reset, all with the app open', async ({ page, app, servers }) => {
+test('clear, start with your own data, restore the copy, then reset, all with the app open', async ({
+  page,
+  app,
+  servers,
+}) => {
   await page.goto('/organizations')
   await app.button('Edit Harbor Foods').click()
   await page.getByLabel('Industry').fill('My own change')

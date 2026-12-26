@@ -5,7 +5,14 @@ import { afterEach, beforeEach, expect, vi } from 'vitest'
 // jsdom has no scrolling and no layout.
 vi.stubGlobal('scrollTo', () => {})
 Element.prototype.scrollIntoView = () => {}
-vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+)
 
 afterEach(cleanup)
 

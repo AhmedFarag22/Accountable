@@ -119,14 +119,14 @@ def test_deals_needing_attention(add, show):
 
 def test_follow_ups_stay_until_they_are_done(empty, dana, add, show):
     deal = add("Refit", "New", 1, "2027-02-01")
-    log = lambda text, due, **parent: empty.add(  # noqa: E731
+    log = lambda text, due, **parent: empty.add(
         "activities", type="call", description=text, follow_up_date=due, **parent
     )
     log("Later", "2027-03-01", contact_id=dana["id"])
     overdue = log("Overdue", "2026-12-20", contact_id=dana["id"])
     log("Today", "2026-12-25", deal_id=deal["id"])
     log("No follow-up", None, contact_id=dana["id"])
-    names = lambda: [item["description"] for item in show()["follow_ups"]]  # noqa: E731
+    names = lambda: [item["description"] for item in show()["follow_ups"]]
     assert names() == ["Overdue", "Today", "Later"]
     first, second, _ = show()["follow_ups"]
     assert (first["contact_name"], first["organization_name"]) == ("Dana Reyes", "Harbor Foods")

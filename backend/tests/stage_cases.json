@@ -7,7 +7,13 @@
       "current": null,
       "stage": "Qualified",
       "close_date": "2027-02-01",
-      "expected": { "stage": "Qualified", "probability": 25, "close_date": "2027-02-01", "prior_close_date": null, "lost_from_stage": null },
+      "expected": {
+        "stage": "Qualified",
+        "probability": 25,
+        "close_date": "2027-02-01",
+        "prior_close_date": null,
+        "lost_from_stage": null
+      },
       "timeline_entry": null,
       "contact_becomes_customer": false
     },
@@ -17,7 +23,13 @@
       "stage": "New",
       "probability": 0,
       "close_date": "2027-02-01",
-      "expected": { "stage": "New", "probability": 0, "close_date": "2027-02-01", "prior_close_date": null, "lost_from_stage": null },
+      "expected": {
+        "stage": "New",
+        "probability": 0,
+        "close_date": "2027-02-01",
+        "prior_close_date": null,
+        "lost_from_stage": null
+      },
       "timeline_entry": null,
       "contact_becomes_customer": false
     },
@@ -31,7 +43,13 @@
       "name": "a deal created as Won closes today and makes its contact a customer",
       "current": null,
       "stage": "Won",
-      "expected": { "stage": "Won", "probability": 100, "close_date": "2026-12-25", "prior_close_date": null, "lost_from_stage": null },
+      "expected": {
+        "stage": "Won",
+        "probability": 100,
+        "close_date": "2026-12-25",
+        "prior_close_date": null,
+        "lost_from_stage": null
+      },
       "timeline_entry": null,
       "contact_becomes_customer": true
     },
@@ -40,7 +58,13 @@
       "current": null,
       "stage": "Lost",
       "close_date": "2026-12-01",
-      "expected": { "stage": "Lost", "probability": 0, "close_date": "2026-12-01", "prior_close_date": null, "lost_from_stage": "New" },
+      "expected": {
+        "stage": "Lost",
+        "probability": 0,
+        "close_date": "2026-12-01",
+        "prior_close_date": null,
+        "lost_from_stage": "New"
+      },
       "timeline_entry": null,
       "contact_becomes_customer": false
     },
@@ -53,109 +77,259 @@
     },
     {
       "name": "moving between open stages takes the usual probability and keeps the close date",
-      "current": { "stage": "Proposal", "probability": 60, "close_date": "2027-01-14", "prior_close_date": null, "lost_from_stage": null },
+      "current": {
+        "stage": "Proposal",
+        "probability": 60,
+        "close_date": "2027-01-14",
+        "prior_close_date": null,
+        "lost_from_stage": null
+      },
       "stage": "Negotiation",
-      "expected": { "stage": "Negotiation", "probability": 75, "close_date": "2027-01-14", "prior_close_date": null, "lost_from_stage": null },
+      "expected": {
+        "stage": "Negotiation",
+        "probability": 75,
+        "close_date": "2027-01-14",
+        "prior_close_date": null,
+        "lost_from_stage": null
+      },
       "timeline_entry": "Moved from Proposal to Negotiation",
       "contact_becomes_customer": false
     },
     {
       "name": "moving back takes the earlier stage's probability",
-      "current": { "stage": "Negotiation", "probability": 80, "close_date": "2027-01-14", "prior_close_date": null, "lost_from_stage": null },
+      "current": {
+        "stage": "Negotiation",
+        "probability": 80,
+        "close_date": "2027-01-14",
+        "prior_close_date": null,
+        "lost_from_stage": null
+      },
       "stage": "New",
-      "expected": { "stage": "New", "probability": 10, "close_date": "2027-01-14", "prior_close_date": null, "lost_from_stage": null },
+      "expected": {
+        "stage": "New",
+        "probability": 10,
+        "close_date": "2027-01-14",
+        "prior_close_date": null,
+        "lost_from_stage": null
+      },
       "timeline_entry": "Moved from Negotiation to New",
       "contact_becomes_customer": false
     },
     {
       "name": "a probability and close date sent with a stage change are used",
-      "current": { "stage": "New", "probability": 10, "close_date": "2027-01-14", "prior_close_date": null, "lost_from_stage": null },
+      "current": {
+        "stage": "New",
+        "probability": 10,
+        "close_date": "2027-01-14",
+        "prior_close_date": null,
+        "lost_from_stage": null
+      },
       "stage": "Proposal",
       "probability": 65,
       "close_date": "2027-03-01",
-      "expected": { "stage": "Proposal", "probability": 65, "close_date": "2027-03-01", "prior_close_date": null, "lost_from_stage": null },
+      "expected": {
+        "stage": "Proposal",
+        "probability": 65,
+        "close_date": "2027-03-01",
+        "prior_close_date": null,
+        "lost_from_stage": null
+      },
       "timeline_entry": "Moved from New to Proposal",
       "contact_becomes_customer": false
     },
     {
       "name": "a probability set by hand stays while the stage does",
-      "current": { "stage": "Proposal", "probability": 60, "close_date": "2027-01-14", "prior_close_date": null, "lost_from_stage": null },
+      "current": {
+        "stage": "Proposal",
+        "probability": 60,
+        "close_date": "2027-01-14",
+        "prior_close_date": null,
+        "lost_from_stage": null
+      },
       "stage": "Proposal",
-      "expected": { "stage": "Proposal", "probability": 60, "close_date": "2027-01-14", "prior_close_date": null, "lost_from_stage": null },
+      "expected": {
+        "stage": "Proposal",
+        "probability": 60,
+        "close_date": "2027-01-14",
+        "prior_close_date": null,
+        "lost_from_stage": null
+      },
       "timeline_entry": null,
       "contact_becomes_customer": false
     },
     {
       "name": "winning closes the deal today and remembers its open close date",
-      "current": { "stage": "Negotiation", "probability": 75, "close_date": "2027-01-14", "prior_close_date": null, "lost_from_stage": null },
+      "current": {
+        "stage": "Negotiation",
+        "probability": 75,
+        "close_date": "2027-01-14",
+        "prior_close_date": null,
+        "lost_from_stage": null
+      },
       "stage": "Won",
-      "expected": { "stage": "Won", "probability": 100, "close_date": "2026-12-25", "prior_close_date": "2027-01-14", "lost_from_stage": null },
+      "expected": {
+        "stage": "Won",
+        "probability": 100,
+        "close_date": "2026-12-25",
+        "prior_close_date": "2027-01-14",
+        "lost_from_stage": null
+      },
       "timeline_entry": "Moved from Negotiation to Won",
       "contact_becomes_customer": true
     },
     {
       "name": "a won deal is always 100%",
-      "current": { "stage": "Won", "probability": 100, "close_date": "2026-12-20", "prior_close_date": "2027-01-14", "lost_from_stage": null },
+      "current": {
+        "stage": "Won",
+        "probability": 100,
+        "close_date": "2026-12-20",
+        "prior_close_date": "2027-01-14",
+        "lost_from_stage": null
+      },
       "stage": "Won",
       "probability": 40,
-      "expected": { "stage": "Won", "probability": 100, "close_date": "2026-12-20", "prior_close_date": "2027-01-14", "lost_from_stage": null },
+      "expected": {
+        "stage": "Won",
+        "probability": 100,
+        "close_date": "2026-12-20",
+        "prior_close_date": "2027-01-14",
+        "lost_from_stage": null
+      },
       "timeline_entry": null,
       "contact_becomes_customer": false
     },
     {
       "name": "a closed deal's close date can be edited to an earlier day",
-      "current": { "stage": "Won", "probability": 100, "close_date": "2026-12-20", "prior_close_date": "2027-01-14", "lost_from_stage": null },
+      "current": {
+        "stage": "Won",
+        "probability": 100,
+        "close_date": "2026-12-20",
+        "prior_close_date": "2027-01-14",
+        "lost_from_stage": null
+      },
       "stage": "Won",
       "close_date": "2026-12-18",
-      "expected": { "stage": "Won", "probability": 100, "close_date": "2026-12-18", "prior_close_date": "2027-01-14", "lost_from_stage": null },
+      "expected": {
+        "stage": "Won",
+        "probability": 100,
+        "close_date": "2026-12-18",
+        "prior_close_date": "2027-01-14",
+        "lost_from_stage": null
+      },
       "timeline_entry": null,
       "contact_becomes_customer": false
     },
     {
       "name": "a closed deal's close date can't be edited to a future day",
-      "current": { "stage": "Lost", "probability": 0, "close_date": "2026-12-20", "prior_close_date": "2027-01-14", "lost_from_stage": "New" },
+      "current": {
+        "stage": "Lost",
+        "probability": 0,
+        "close_date": "2026-12-20",
+        "prior_close_date": "2027-01-14",
+        "lost_from_stage": "New"
+      },
       "stage": "Lost",
       "close_date": "2026-12-26",
       "error": { "close_date": "A lost deal can't close in the future." }
     },
     {
       "name": "losing sets 0% and remembers the stage it was lost from",
-      "current": { "stage": "Qualified", "probability": 30, "close_date": "2027-01-14", "prior_close_date": null, "lost_from_stage": null },
+      "current": {
+        "stage": "Qualified",
+        "probability": 30,
+        "close_date": "2027-01-14",
+        "prior_close_date": null,
+        "lost_from_stage": null
+      },
       "stage": "Lost",
       "probability": 30,
-      "expected": { "stage": "Lost", "probability": 0, "close_date": "2026-12-25", "prior_close_date": "2027-01-14", "lost_from_stage": "Qualified" },
+      "expected": {
+        "stage": "Lost",
+        "probability": 0,
+        "close_date": "2026-12-25",
+        "prior_close_date": "2027-01-14",
+        "lost_from_stage": "Qualified"
+      },
       "timeline_entry": "Moved from Qualified to Lost",
       "contact_becomes_customer": false
     },
     {
       "name": "reopening brings back the earlier close date",
-      "current": { "stage": "Won", "probability": 100, "close_date": "2026-12-20", "prior_close_date": "2027-01-14", "lost_from_stage": null },
+      "current": {
+        "stage": "Won",
+        "probability": 100,
+        "close_date": "2026-12-20",
+        "prior_close_date": "2027-01-14",
+        "lost_from_stage": null
+      },
       "stage": "Negotiation",
-      "expected": { "stage": "Negotiation", "probability": 75, "close_date": "2027-01-14", "prior_close_date": null, "lost_from_stage": null },
+      "expected": {
+        "stage": "Negotiation",
+        "probability": 75,
+        "close_date": "2027-01-14",
+        "prior_close_date": null,
+        "lost_from_stage": null
+      },
       "timeline_entry": "Moved from Won to Negotiation",
       "contact_becomes_customer": false
     },
     {
       "name": "reopening a deal that was never open keeps its close date",
-      "current": { "stage": "Lost", "probability": 0, "close_date": "2026-12-20", "prior_close_date": null, "lost_from_stage": "New" },
+      "current": {
+        "stage": "Lost",
+        "probability": 0,
+        "close_date": "2026-12-20",
+        "prior_close_date": null,
+        "lost_from_stage": "New"
+      },
       "stage": "New",
-      "expected": { "stage": "New", "probability": 10, "close_date": "2026-12-20", "prior_close_date": null, "lost_from_stage": null },
+      "expected": {
+        "stage": "New",
+        "probability": 10,
+        "close_date": "2026-12-20",
+        "prior_close_date": null,
+        "lost_from_stage": null
+      },
       "timeline_entry": "Moved from Lost to New",
       "contact_becomes_customer": false
     },
     {
       "name": "Won to Lost closes today, counts as lost from Negotiation and keeps the open close date",
-      "current": { "stage": "Won", "probability": 100, "close_date": "2026-11-30", "prior_close_date": "2027-01-14", "lost_from_stage": null },
+      "current": {
+        "stage": "Won",
+        "probability": 100,
+        "close_date": "2026-11-30",
+        "prior_close_date": "2027-01-14",
+        "lost_from_stage": null
+      },
       "stage": "Lost",
-      "expected": { "stage": "Lost", "probability": 0, "close_date": "2026-12-25", "prior_close_date": "2027-01-14", "lost_from_stage": "Negotiation" },
+      "expected": {
+        "stage": "Lost",
+        "probability": 0,
+        "close_date": "2026-12-25",
+        "prior_close_date": "2027-01-14",
+        "lost_from_stage": "Negotiation"
+      },
       "timeline_entry": "Moved from Won to Lost",
       "contact_becomes_customer": false
     },
     {
       "name": "Lost to Won makes the contact a customer and keeps the open close date",
-      "current": { "stage": "Lost", "probability": 0, "close_date": "2026-11-30", "prior_close_date": "2027-01-14", "lost_from_stage": "Negotiation" },
+      "current": {
+        "stage": "Lost",
+        "probability": 0,
+        "close_date": "2026-11-30",
+        "prior_close_date": "2027-01-14",
+        "lost_from_stage": "Negotiation"
+      },
       "stage": "Won",
-      "expected": { "stage": "Won", "probability": 100, "close_date": "2026-12-25", "prior_close_date": "2027-01-14", "lost_from_stage": null },
+      "expected": {
+        "stage": "Won",
+        "probability": 100,
+        "close_date": "2026-12-25",
+        "prior_close_date": "2027-01-14",
+        "lost_from_stage": null
+      },
       "timeline_entry": "Moved from Lost to Won",
       "contact_becomes_customer": true
     }

@@ -39,7 +39,17 @@ export function impactText(kind: Kind, impact: DeleteImpact): string {
   return removed.length ? `Its ${joined(removed)} will be deleted too.` : 'It has no activities.'
 }
 
-export function DeleteQuestion({ kind, record, onClose, onDeleted = onClose }: { kind: Kind; record: { id: number; name: string }; onClose: () => void; onDeleted?: () => void }) {
+export function DeleteQuestion({
+  kind,
+  record,
+  onClose,
+  onDeleted = onClose,
+}: {
+  kind: Kind
+  record: { id: number; name: string }
+  onClose: () => void
+  onDeleted?: () => void
+}) {
   const path = `${kind}/${record.id}`
   const impact = useDeleteImpact(path)
   const remove = useDelete(path, onDeleted)

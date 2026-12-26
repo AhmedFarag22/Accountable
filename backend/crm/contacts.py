@@ -1,11 +1,11 @@
 from fastapi import APIRouter
-from sqlalchemy import Connection, delete, func, insert, select, update
+from sqlalchemy import Connection, delete, func, select, update
 
 from backend import clock
 from backend.crm import schemas
 from backend.crm.activities import count_for_delete
 from backend.crm.organizations import find_or_create as find_or_create_organization
-from backend.db.database import Db
+from backend.db.database import Db, add_row
 from backend.db.tables import activities, contacts, deals, organizations
 from backend.errors import field_error, not_found
 
@@ -60,11 +60,8 @@ def find_or_create(
     for row in connection.execute(colleagues.order_by(contacts.c.id)):
         if row.name.casefold() == new_name.casefold():
             return row.id
-    return connection.execute(
-        insert(contacts).values(
-            name=new_name, status="Lead", organization_id=organization_id, created_at=clock.now()
-        )
-    ).inserted_primary_key[0]
+    values = {"name": new_name, "status": "Lead", "organization_id": organization_id, "created_at": clock.now()}
+    return add_row(connection, contacts, values)
 
 
 @router.get("", response_model=list[schemas.Contact])
@@ -77,7 +74,7 @@ def list_contacts(db: Db):
 def create_contact(body: schemas.ContactIn, db: Db):
     with db.write() as connection:
         values = _values(connection, body) | {"created_at": clock.now()}
-        new_id = connection.execute(insert(contacts).values(values)).inserted_primary_key[0]
+        new_id = add_row(connection, contacts, values)
         saved = _get(connection, new_id)
     return saved
 
@@ -103,9 +100,7 @@ def contact_delete_impact(contact_id: int, db: Db):
     with db.read() as connection:
         _get(connection, contact_id)
         count = select(func.count()).select_from(deals).where(deals.c.contact_id == contact_id)
-        return count_for_delete(connection, activities.c.contact_id == contact_id) | {
-            "deals": connection.scalar(count)
-        }
+        return count_for_delete(connection, activities.c.contact_id == contact_id) | {"deals": connection.scalar(count)}
 
 
 @router.delete("/{contact_id}", status_code=204)

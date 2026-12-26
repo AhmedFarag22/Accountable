@@ -32,7 +32,10 @@ export function ContactPage() {
                   <Detail name="Job title">{contact.job_title}</Detail>
                   <Detail name="Email">
                     {contact.email && (
-                      <a href={`mailto:${contact.email}`} className="rounded text-cerulean-ink underline-offset-2 hover:underline">
+                      <a
+                        href={`mailto:${contact.email}`}
+                        className="rounded text-cerulean-ink underline-offset-2 hover:underline"
+                      >
                         {contact.email}
                       </a>
                     )}
@@ -44,7 +47,11 @@ export function ContactPage() {
               </Panel>
               <Panel title="Deals">
                 {theirs ? (
-                  theirs.length ? <DealList deals={theirs} /> : <p className="text-slate">No deals with {contact.name} yet.</p>
+                  theirs.length ? (
+                    <DealList deals={theirs} />
+                  ) : (
+                    <p className="text-slate">No deals with {contact.name} yet.</p>
+                  )
                 ) : deals.isError ? (
                   <LoadError what="deals" error={deals.error} onRetry={() => deals.refetch()} />
                 ) : (

@@ -14,7 +14,16 @@ export function Sidebar() {
     <aside className="w-28 shrink-0 bg-white px-2.5 py-[22px]">
       <div className="sticky top-[22px]">
         <div className="mx-auto mb-[26px] grid size-[52px] place-items-center rounded-2xl bg-midnight text-white">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <svg
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
             <path d="M3 5c7 0 11 4 18 5M3 19c7 0 11-4 18-5" />
           </svg>
         </div>

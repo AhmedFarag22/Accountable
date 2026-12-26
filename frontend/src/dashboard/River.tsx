@@ -27,7 +27,13 @@ export function River({ funnel }: { funnel: Dashboard['funnel'] }) {
   const step = width / funnel.length
   return (
     <div ref={box}>
-      <svg width={width} height={HEIGHT} className="block" role="img" aria-label={`Sales funnel, value that reached each stage: ${funnel.map((item) => `${item.stage} ${formatTotal(item.value_cents)}`).join(', ')}`}>
+      <svg
+        width={width}
+        height={HEIGHT}
+        className="block"
+        role="img"
+        aria-label={`Sales funnel, value that reached each stage: ${funnel.map((item) => `${item.stage} ${formatTotal(item.value_cents)}`).join(', ')}`}
+      >
         {funnel.map(({ stage, value_cents }, i) => {
           const next = funnel[i + 1]
           const [here, there] = [half(value_cents), half((next ?? funnel[i]).value_cents)]

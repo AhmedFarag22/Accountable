@@ -15,7 +15,10 @@ export function DealList({ deals }: { deals: Deal[] }) {
   return (
     <ul className="-mx-3 flex flex-col">
       {ordered.map((deal) => (
-        <li key={deal.id} className="grid grid-cols-[1fr_auto_100px_128px] items-center gap-3 rounded-control px-3 py-2 odd:bg-page/70">
+        <li
+          key={deal.id}
+          className="grid grid-cols-[1fr_auto_100px_128px] items-center gap-3 rounded-control px-3 py-2 odd:bg-page/70"
+        >
           <span className="truncate">
             <RecordLink kind="deals" id={deal.id} name={deal.name} strong />
           </span>

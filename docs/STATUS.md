@@ -23,6 +23,9 @@ The first start installs the libraries, which needs the internet, then opens the
 | `npm run restore` | Lists the saved copies |
 | `npm run restore <file>` | Saves a copy, then restores the one named |
 | `npm test` | Runs all the tests, on their own data. Needs Google Chrome. |
+| `npm run check` | Checks formatting, lint rules, types and secrets, then runs all the tests. Also needs [gitleaks](https://github.com/gitleaks/gitleaks#installing). |
+| `npm run check:quick` | The same, without the end-to-end tests |
+| `npm run format` | Fixes the formatting |
 
 You can use seed, clear and restore while the app is running. Refresh the browser afterwards.
 
@@ -36,6 +39,7 @@ Restore refuses a damaged copy. If your own data file is damaged, stop the app, 
 
 ## Checked
 
+- `npm run check`: formatting, lint rules, a complexity limit of 15, types, secrets, unit test coverage of at least 80%, and all the tests. `scripts/dev.mjs` has no unit tests, so the coverage figure leaves it out.
 - `npm test`: every figure, rule, screen and command in the Proof section of `docs/changes/mvp/plan.md`.
 - Speed, with 500 organizations, 500 contacts, 500 deals and 5,000 activities: every screen opens in under half a second, and search and sort take under 0.1 seconds.
 - In Chrome on Windows, by scripts that press real keys and take screenshots: the main tasks using only the keyboard, every screen in grayscale, every screen at 1440 and 1280 pixels wide, and the dashboard and pipeline next to River. At 1440 pixels, the labels they share are in the same place to within 3 pixels, with the same fonts and colors. The sample figures differ, because the app has more sample records than River.

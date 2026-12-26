@@ -7,8 +7,18 @@ import { mockApi, Refused, renderAt } from '../testing'
 import { Timeline } from './Timeline'
 
 const entry = (values: Partial<Activity>): Activity => ({
-  id: 1, type: 'call', description: 'Agreed the scope', occurred_at: '2026-01-05T09:40:30', follow_up_date: null, done: false,
-  contact_id: 7, contact_name: 'Dana Reyes', deal_id: null, deal_name: null, organization_name: 'Harbor Foods', ...values,
+  id: 1,
+  type: 'call',
+  description: 'Agreed the scope',
+  occurred_at: '2026-01-05T09:40:30',
+  follow_up_date: null,
+  done: false,
+  contact_id: 7,
+  contact_name: 'Dana Reyes',
+  deal_id: null,
+  deal_name: null,
+  organization_name: 'Harbor Foods',
+  ...values,
 })
 const PATH = 'GET /contacts/7/timeline'
 const show = () => renderAt(<Timeline parent={{ kind: 'contacts', id: 7 }} />)
@@ -22,7 +32,11 @@ test('logging a call takes a type, a description and Save, and the backend dates
   await userEvent.click(screen.getByRole('button', { name: 'Log call' }))
   await waitFor(() => expect(description()).toHaveValue(''))
   expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
-    type: 'call', description: 'Agreed the scope', occurred_at: null, follow_up_date: null, contact_id: 7,
+    type: 'call',
+    description: 'Agreed the scope',
+    occurred_at: null,
+    follow_up_date: null,
+    contact_id: 7,
   })
 })
 
@@ -41,7 +55,7 @@ test('"When it happened" is Now until it is changed, and refuses the future', as
   await userEvent.clear(when)
   await userEvent.type(when, '2026-01-02T09:00')
   await userEvent.click(screen.getByRole('button', { name: 'Add note' }))
-  await waitFor(() => expect(calls.find((call) => call.method === 'POST')?.body.occurred_at).toBe('2026-01-02T09:00'))
+  await waitFor(() => expect(calls.find((call) => call.method === 'POST')?.body?.occurred_at).toBe('2026-01-02T09:00'))
   expect(await screen.findByRole('button', { name: /When it happened: Now/ })).toBeVisible()
 })
 
@@ -71,7 +85,14 @@ test('leaving with something typed asks first, but choosing a type is not a chan
 test('stage entries cannot be changed, and logged ones can', async () => {
   mockApi({
     [PATH]: [
-      entry({ id: 2, type: 'stage_change', description: 'Moved from New to Won', contact_id: null, deal_id: 3, deal_name: 'Refit' }),
+      entry({
+        id: 2,
+        type: 'stage_change',
+        description: 'Moved from New to Won',
+        contact_id: null,
+        deal_id: 3,
+        deal_name: 'Refit',
+      }),
       entry({ id: 1 }),
     ],
   })
@@ -93,7 +114,11 @@ test('editing changes only what was edited and asks before losing changes', asyn
   await userEvent.click(await screen.findByRole('button', { name: 'Keep editing' }))
   await userEvent.click(within(panel).getByRole('button', { name: 'Save changes' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-  expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ type: 'call', description: 'Agreed the scope today', follow_up_date: null })
+  expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({
+    type: 'call',
+    description: 'Agreed the scope today',
+    follow_up_date: null,
+  })
 })
 
 test('an edited activity needs a time, and a year in full', async () => {
@@ -111,7 +136,10 @@ test('an edited activity needs a time, and a year in full', async () => {
 
 test('a follow-up says when it is due and can be marked done and not done', async () => {
   let current = entry({ follow_up_date: '2020-01-01' })
-  mockApi({ [PATH]: () => [current], 'PATCH /activities/1': (call: { body?: object }) => (current = { ...current, ...call.body }) })
+  mockApi({
+    [PATH]: () => [current],
+    'PATCH /activities/1': (call: { body?: object }) => (current = { ...current, ...call.body }),
+  })
   show()
   expect(await screen.findByText(/^Follow-up: Overdue/)).toBeVisible()
   const tick = screen.getByRole('checkbox', { name: 'Follow-up done: Agreed the scope' })
@@ -127,7 +155,9 @@ test('deleting asks first and mentions the follow-up', async () => {
   mockApi({ [PATH]: () => items, 'DELETE /activities/1': () => void (items = []) })
   show()
   await userEvent.click(await screen.findByRole('button', { name: /^Delete call/ }))
-  expect(await screen.findByRole('alertdialog', { name: 'Delete this call?' })).toHaveTextContent('Its follow-up will be deleted too.')
+  expect(await screen.findByRole('alertdialog', { name: 'Delete this call?' })).toHaveTextContent(
+    'Its follow-up will be deleted too.',
+  )
   await userEvent.click(screen.getByRole('button', { name: 'Delete call' }))
   expect(await screen.findByText(/^Nothing yet/)).toBeVisible()
 })

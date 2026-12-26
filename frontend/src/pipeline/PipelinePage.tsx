@@ -63,8 +63,13 @@ const SENSORS = [
   // Enter is left alone, so it opens the deal.
   KeyboardSensor.configure({
     keyboardCodes: {
-      start: ['Space'], end: ['Space'], cancel: ['Escape'],
-      up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'],
+      start: ['Space'],
+      end: ['Space'],
+      cancel: ['Escape'],
+      up: ['ArrowUp'],
+      down: ['ArrowDown'],
+      left: ['ArrowLeft'],
+      right: ['ArrowRight'],
     },
   }),
 ]
@@ -78,7 +83,9 @@ function placeAt(board: HTMLElement, { x, y }: Point, draggedId: number): Place 
     return x >= left - 6 && x <= right + 6
   })
   if (!column) return null
-  const cards = [...column.querySelectorAll<HTMLElement>('[data-deal]')].filter((card) => Number(card.dataset.deal) !== draggedId)
+  const cards = [...column.querySelectorAll<HTMLElement>('[data-deal]')].filter(
+    (card) => Number(card.dataset.deal) !== draggedId,
+  )
   const below = cards.findIndex((card) => {
     const { top, height } = card.getBoundingClientRect()
     return y < top + height / 2
@@ -119,7 +126,8 @@ function Board({ onAdd }: { onAdd: (stage: Stage) => void }) {
     })
   }
   const followPointer = () => {
-    if (drag.current && pointer.current) show(placeAt(board.current!, pointer.current, drag.current.id) ?? drag.current.from)
+    if (drag.current && pointer.current)
+      show(placeAt(board.current!, pointer.current, drag.current.id) ?? drag.current.from)
   }
 
   // A card that changes column is a new element, so the keyboard's place has to be put back.
@@ -134,7 +142,13 @@ function Board({ onAdd }: { onAdd: (stage: Stage) => void }) {
     const card = board.current?.querySelector(`[data-deal="${id}"]`)
     if (!place || !card) return
     pointer.current = null
-    drag.current = { id, name: String(source?.data.name), height: card.getBoundingClientRect().height, from: place, place }
+    drag.current = {
+      id,
+      name: String(source?.data.name),
+      height: card.getBoundingClientRect().height,
+      from: place,
+      place,
+    }
     setShown(drag.current)
     setAnnouncement(`Picked up ${drag.current.name}. ${place.stage}, place ${place.index + 1}.`)
   }
@@ -173,7 +187,11 @@ function Board({ onAdd }: { onAdd: (stage: Stage) => void }) {
     if (move) moveDeal.mutate({ move, name: dropped.name })
     flushSync(() => {
       setShown(null)
-      setAnnouncement(move ? `Dropped ${dropped.name} in ${move.stage}, place ${dropped.place.index + 1}.` : `${dropped.name} is back where it was.`)
+      setAnnouncement(
+        move
+          ? `Dropped ${dropped.name} in ${move.stage}, place ${dropped.place.index + 1}.`
+          : `${dropped.name} is back where it was.`,
+      )
       if (nativeEvent instanceof KeyboardEvent) setRefocus({ id: dropped.id })
     })
   }
@@ -197,7 +215,8 @@ function Board({ onAdd }: { onAdd: (stage: Stage) => void }) {
         </div>
       </DragDropProvider>
       <p id={HOW_TO_MOVE} hidden>
-        Press Space to pick up this card, the arrow keys to move it, Space to drop it and Escape to cancel. Press Enter to open the deal.
+        Press Space to pick up this card, the arrow keys to move it, Space to drop it and Escape to cancel. Press Enter
+        to open the deal.
       </p>
       <p aria-live="assertive" className="sr-only">
         {announcement}
@@ -230,7 +249,10 @@ function Band({ columns }: { columns: Columns }) {
           className="flex items-end rounded-[14px] transition-[height] duration-300"
           style={{ height: `${(total / most) * 100}%`, background: STAGE_COLORS[stage].tint }}
         >
-          <div className="w-full rounded-[14px]" style={{ height: `${total ? (expected / total) * 100 : 0}%`, background: STAGE_COLORS[stage].fill }} />
+          <div
+            className="w-full rounded-[14px]"
+            style={{ height: `${total ? (expected / total) * 100 : 0}%`, background: STAGE_COLORS[stage].fill }}
+          />
         </div>
       ))}
       <dl aria-label="Open deals" className="col-span-2 flex justify-between gap-4 self-center px-3.5">

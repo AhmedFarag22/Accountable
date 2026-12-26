@@ -18,7 +18,8 @@ const built = path.join(root, 'node_modules/.accountable-e2e')
 /** Playwright runs this once, before any test: the tests use a build, as npm run dev does. */
 export default function build() {
   const args = [vite, 'build', '--logLevel', 'warn', '--outDir', built, '--emptyOutDir', '--bypass-lock']
-  if (spawnSync(process.execPath, args, { cwd: frontend, stdio: 'inherit' }).status !== 0) throw new Error('The frontend could not be built.')
+  if (spawnSync(process.execPath, args, { cwd: frontend, stdio: 'inherit' }).status !== 0)
+    throw new Error('The frontend could not be built.')
 }
 
 async function waitFor(url: string, server: ChildProcess, output: () => string) {
@@ -85,7 +86,13 @@ export class Servers {
     }
     await this.startBackend()
     // Vite allows one server per project unless told otherwise; here each has its own port.
-    this.frontend = await this.run([vite, 'preview', '--outDir', built, '--bypass-lock'], process.execPath, env, this.url, frontend)
+    this.frontend = await this.run(
+      [vite, 'preview', '--outDir', built, '--bypass-lock'],
+      process.execPath,
+      env,
+      this.url,
+      frontend,
+    )
   }
 
   /** Stops and starts the backend, as closing and reopening the app would. */

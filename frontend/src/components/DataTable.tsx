@@ -50,7 +50,15 @@ type Props<Row> = {
 }
 
 /** A table with search, sorting, an optional filter and pages, all kept in the page's address. */
-export function DataTable<Row extends { id: number }>({ noun, rows, columns, searchIn, defaultSort, filter, actions }: Props<Row>) {
+export function DataTable<Row extends { id: number }>({
+  noun,
+  rows,
+  columns,
+  searchIn,
+  defaultSort,
+  filter,
+  actions,
+}: Props<Row>) {
   const [params, setParams] = useSearchParams()
   const search = params.get('q') ?? ''
   const chosen = filter?.options.find((option) => option === params.get(filter.name))
@@ -85,18 +93,18 @@ export function DataTable<Row extends { id: number }>({ noun, rows, columns, sea
 
   const definitions = useMemo(
     () =>
-      columns.map(
-        (column): ColumnDef<typeof features, Row> => ({
-          id: column.id,
-          header: column.header,
-          accessorFn: (row) => column.value(row) ?? undefined,
-          sortFn: (a, b, id) => {
-            const [first, second] = [a.getValue(id), b.getValue(id)]
-            return typeof first === 'number' && typeof second === 'number' ? first - second : collator.compare(String(first), String(second))
-          },
-          sortUndefined: 'last',
-        }),
-      ),
+      columns.map((column): ColumnDef<typeof features, Row> => ({
+        id: column.id,
+        header: column.header,
+        accessorFn: (row) => column.value(row) ?? undefined,
+        sortFn: (a, b, id) => {
+          const [first, second] = [a.getValue(id), b.getValue(id)]
+          return typeof first === 'number' && typeof second === 'number'
+            ? first - second
+            : collator.compare(String(first), String(second))
+        },
+        sortUndefined: 'last',
+      })),
     [columns],
   )
 
@@ -150,7 +158,17 @@ export function DataTable<Row extends { id: number }>({ noun, rows, columns, sea
       </div>
 
       {shown.length === 0 ? (
-        <Empty title={`No ${noun}s match`} action={<Button look="secondary" onClick={() => change({ q: null, page: null, ...(filter && { [filter.name]: null }) })}>Show every {noun}</Button>}>
+        <Empty
+          title={`No ${noun}s match`}
+          action={
+            <Button
+              look="secondary"
+              onClick={() => change({ q: null, page: null, ...(filter && { [filter.name]: null }) })}
+            >
+              Show every {noun}
+            </Button>
+          }
+        >
           {search.trim() ? `Nothing here contains "${search.trim()}".` : `None of your ${noun}s are ${chosen}.`}
         </Empty>
       ) : (
@@ -175,7 +193,11 @@ export function DataTable<Row extends { id: number }>({ noun, rows, columns, sea
                       className={`group inline-flex max-w-full items-center gap-1 rounded text-[13px] font-semibold ${sorted ? 'text-midnight' : 'text-slate hover:text-midnight'}`}
                     >
                       <span className="truncate">{column.header}</span>
-                      <Arrow size={14} aria-hidden="true" className={`shrink-0 ${sorted ? '' : 'opacity-0 group-hover:opacity-60'}`} />
+                      <Arrow
+                        size={14}
+                        aria-hidden="true"
+                        className={`shrink-0 ${sorted ? '' : 'opacity-0 group-hover:opacity-60'}`}
+                      />
                     </button>
                   </th>
                 )
@@ -192,7 +214,11 @@ export function DataTable<Row extends { id: number }>({ noun, rows, columns, sea
                   const column = byId.get(cell.column.id)!
                   const value = column.value(row.original)
                   return (
-                    <td key={cell.id} title={typeof value === 'string' && !column.numeric ? value : undefined} className={`h-12 truncate px-3 py-1.5 first:rounded-l-control ${column.numeric ? 'text-right font-mono text-sm' : ''}`}>
+                    <td
+                      key={cell.id}
+                      title={typeof value === 'string' && !column.numeric ? value : undefined}
+                      className={`h-12 truncate px-3 py-1.5 first:rounded-l-control ${column.numeric ? 'text-right font-mono text-sm' : ''}`}
+                    >
                       {column.cell ? column.cell(row.original) : value}
                     </td>
                   )
@@ -211,10 +237,20 @@ export function DataTable<Row extends { id: number }>({ noun, rows, columns, sea
           <span className="text-slate">
             {first + 1} to {Math.min(first + PAGE_SIZE, shown.length)} of {shown.length}
           </span>
-          <Button look="secondary" className="px-3 py-2" disabled={page === 1} onClick={() => change({ page: page === 2 ? null : String(page - 1) })}>
+          <Button
+            look="secondary"
+            className="px-3 py-2"
+            disabled={page === 1}
+            onClick={() => change({ page: page === 2 ? null : String(page - 1) })}
+          >
             <ChevronLeft size={16} aria-hidden="true" /> Previous
           </Button>
-          <Button look="secondary" className="px-3 py-2" disabled={page === pageCount} onClick={() => change({ page: String(page + 1) })}>
+          <Button
+            look="secondary"
+            className="px-3 py-2"
+            disabled={page === pageCount}
+            onClick={() => change({ page: String(page + 1) })}
+          >
             Next <ChevronRight size={16} aria-hidden="true" />
           </Button>
         </nav>

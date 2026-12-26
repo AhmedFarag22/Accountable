@@ -1,5 +1,17 @@
 import { afterEach, describe, expect, test } from 'vitest'
-import { closesText, daysBetween, dueText, formatDate, formatMoment, formatMonth, formatShortDate, lateText, nowForInput, plural, today } from './dates'
+import {
+  closesText,
+  daysBetween,
+  dueText,
+  formatDate,
+  formatMoment,
+  formatMonth,
+  formatShortDate,
+  lateText,
+  nowForInput,
+  plural,
+  today,
+} from './dates'
 
 const zone = process.env.TZ
 afterEach(() => {

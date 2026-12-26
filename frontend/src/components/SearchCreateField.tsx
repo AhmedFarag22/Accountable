@@ -40,7 +40,8 @@ export function SearchCreateField({ label, kind, value, onChange, onBlur, option
   const noteId = useId()
   const typed = value.name.trim()
   const chosen = value.id !== null
-  const matches = chosen || !typed ? options : options.filter((option) => option.name.toLowerCase().includes(typed.toLowerCase()))
+  const matches =
+    chosen || !typed ? options : options.filter((option) => option.name.toLowerCase().includes(typed.toLowerCase()))
   const canCreate = !chosen && typed !== '' && !options.some((option) => same(option.name, typed))
   const items: Item[] = [...matches.slice(0, SHOWN), ...(canCreate ? [{ id: 'create' as const, name: typed }] : [])]
   const note = error ?? (value.isNew ? `A new ${kind}, saved together with this form.` : hint)
@@ -72,8 +73,15 @@ export function SearchCreateField({ label, kind, value, onChange, onBlur, option
     >
       <Label className="text-sm font-semibold">{label}</Label>
       <div className="relative">
-        <Input className={`${INPUT} pr-10 disabled:opacity-60`} aria-describedby={note ? noteId : undefined} autoComplete="off" />
-        <Button aria-label={`Show every ${kind}`} className="absolute inset-y-1 right-1 grid w-8 place-items-center rounded-lg text-slate">
+        <Input
+          className={`${INPUT} pr-10 disabled:opacity-60`}
+          aria-describedby={note ? noteId : undefined}
+          autoComplete="off"
+        />
+        <Button
+          aria-label={`Show every ${kind}`}
+          className="absolute inset-y-1 right-1 grid w-8 place-items-center rounded-lg text-slate"
+        >
           <ChevronDown size={18} aria-hidden="true" />
         </Button>
       </div>

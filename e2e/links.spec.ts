@@ -15,7 +15,9 @@ test('the status filter shows one status, and its counts follow the search', asy
 test('links left blank by a delete are shown, and filled in at the next edit', async ({ page, app }) => {
   await page.goto('/organizations')
   await app.button('Delete Harbor Foods').click()
-  await expect(page.getByRole('alertdialog')).toContainText(/Its 3 contacts and \d deals will be kept, with no organization\./)
+  await expect(page.getByRole('alertdialog')).toContainText(
+    /Its 3 contacts and \d deals will be kept, with no organization\./,
+  )
   await app.button('Delete organization').click()
   await expect(app.row('Harbor Foods')).toHaveCount(0)
 
@@ -93,7 +95,10 @@ test("an organization's figures match its deals, including one added from its pa
   expect(open).toBe(66_000)
 })
 
-test("a deal and its contact can be given a new organization together after theirs is deleted", async ({ page, app }) => {
+test('a deal and its contact can be given a new organization together after theirs is deleted', async ({
+  page,
+  app,
+}) => {
   await page.goto('/organizations')
   await app.button('Delete Harbor Foods').click()
   await app.button('Delete organization').click()

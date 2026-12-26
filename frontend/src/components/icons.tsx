@@ -4,7 +4,17 @@ import type { ReactNode } from 'react'
 const icon = (drawing: ReactNode) =>
   function Icon({ size = 20 }: { size?: number }) {
     return (
-      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
         {drawing}
       </svg>
     )
@@ -18,7 +28,9 @@ export const DashboardIcon = icon(
     <rect x="3" y="16" width="7" height="5" rx="1.5" />
   </>,
 )
-export const OrganizationsIcon = icon(<path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M15 10h3a2 2 0 0 1 2 2v9M2 21h20M8 8h3M8 12h3M8 16h3" />)
+export const OrganizationsIcon = icon(
+  <path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M15 10h3a2 2 0 0 1 2 2v9M2 21h20M8 8h3M8 12h3M8 16h3" />,
+)
 export const ContactsIcon = icon(
   <>
     <circle cx="9" cy="8" r="4" />
@@ -34,7 +46,9 @@ export const PipelineIcon = icon(
   </>,
 )
 
-export const CallIcon = icon(<path d="M21 16.500v3a2 2 0 0 1-2.200 2A18 18 0 0 1 2.500 5.200 2 2 0 0 1 4.500 3h3l1.800 4.500L7 9a14 14 0 0 0 8 8l1.500-2.300z" />)
+export const CallIcon = icon(
+  <path d="M21 16.500v3a2 2 0 0 1-2.200 2A18 18 0 0 1 2.500 5.200 2 2 0 0 1 4.500 3h3l1.800 4.500L7 9a14 14 0 0 0 8 8l1.500-2.300z" />,
+)
 export const EmailIcon = icon(
   <>
     <rect x="2" y="4" width="20" height="16" rx="2" />

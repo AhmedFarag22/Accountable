@@ -33,7 +33,10 @@ function NotFound() {
     <Page title="Page not found">
       <PageTitle>Page not found</PageTitle>
       <p className="mt-4">
-        Nothing is at this address. <Link to="/" className="font-semibold underline">Go to the dashboard</Link>
+        Nothing is at this address.{' '}
+        <Link to="/" className="font-semibold underline">
+          Go to the dashboard
+        </Link>
       </p>
     </Page>
   )
