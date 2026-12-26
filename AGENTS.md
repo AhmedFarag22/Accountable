@@ -27,3 +27,5 @@ Hooks run some of this for you:
 - `scripts/env-hook.mjs` blocks Claude Code's edits to `.env`, and every shell command that names it. Only the person edits `.env`
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`

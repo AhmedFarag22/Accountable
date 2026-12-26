@@ -43,6 +43,10 @@ The two Claude Code hooks are in `.claude/settings.json`, and other coding agent
 
 On every push to any branch, GitHub Actions (`.github/workflows/ci.yml`) looks for secrets in git's history, then runs `npm run check` on Linux. If it fails after the end-to-end tests start, the run's page has the Playwright report to download.
 
+## Improving the harness
+
+At Deploy, after the review fixes and before the merge, `docs/IMPROVE.md` turns repeated mistakes into rules or checks.
+
 ## Your data
 
 Everything is in the `data` folder, which git ignores. It isn't encrypted, so turn on disk encryption (BitLocker on Windows, FileVault on a Mac) before adding real customers. The saved copies are in the same folder, so also copy `data` somewhere else regularly, with the app stopped.
