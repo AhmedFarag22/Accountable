@@ -1,6 +1,6 @@
 # Status
 
-The first version of Accountable is built: all seven phases of `docs/plan.md`, which implement `docs/spec.md` in the River design (`docs/mockups/2-river.html`). `npm test` passes.
+The first version of Accountable is built: all seven phases of `docs/changes/mvp/plan.md`, in the River design (`docs/mockups/2-river.html`). `docs/spec.md` describes the whole product as it stands. `npm test` passes.
 
 Sign-in and going online come later (`docs/TECH_STACK.md`).
 
@@ -36,7 +36,7 @@ Restore refuses a damaged copy. If your own data file is damaged, stop the app, 
 
 ## Checked
 
-- `npm test`: every figure, rule, screen and command in the plan's Proof section.
+- `npm test`: every figure, rule, screen and command in the Proof section of `docs/changes/mvp/plan.md`.
 - Speed, with 500 organizations, 500 contacts, 500 deals and 5,000 activities: every screen opens in under half a second, and search and sort take under 0.1 seconds.
 - In Chrome on Windows, by scripts that press real keys and take screenshots: the main tasks using only the keyboard, every screen in grayscale, every screen at 1440 and 1280 pixels wide, and the dashboard and pipeline next to River. At 1440 pixels, the labels they share are in the same place to within 3 pixels, with the same fonts and colors. The sample figures differ, because the app has more sample records than River.
 - A first start in a new copy of the project, Ctrl+C, and a later start with no network.
