@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Accountable</title>
+    <style>
+      /* Here and not in theme.css, which loads later with --live, so the empty page is dark too. */
+      :root[data-mode='dark'] {
+        color-scheme: dark;
+      }
+    </style>
+    <script>
+      // Here, so dark mode is on before the page first shows. src/lib/mode.ts saves the choice under this name.
+      try {
+        if (localStorage.getItem('accountable-mode') === 'dark') document.documentElement.dataset.mode = 'dark'
+      } catch {
+        // The browser refuses storage, so the app starts in light mode.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

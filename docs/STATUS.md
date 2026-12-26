@@ -2,6 +2,8 @@
 
 The first version of Accountable is built: all seven phases of `docs/changes/mvp/plan.md`, in the River design (`docs/mockups/2-river.html`). `docs/spec.md` describes the whole product as it stands. `npm test` passes.
 
+Dark mode is built too: all four phases of `docs/changes/dark-mode/plan.md`, with screenshots of both modes beside it. The toggle is at the bottom of the sidebar.
+
 Sign-in and going online come later (`docs/TECH_STACK.md`).
 
 ## Set up
@@ -59,6 +61,8 @@ Restore refuses a damaged copy. If your own data file is damaged, stop the app, 
 - `npm test`: every figure, rule, screen and command in the Proof section of `docs/changes/mvp/plan.md`.
 - Speed, with 500 organizations, 500 contacts, 500 deals and 5,000 activities: every screen opens in under half a second, and search and sort take under 0.1 seconds.
 - In Chrome on Windows, by scripts that press real keys and take screenshots: the main tasks using only the keyboard, every screen in grayscale, every screen at 1440 and 1280 pixels wide, and the dashboard and pipeline next to River. At 1440 pixels, the labels they share are in the same place to within 3 pixels, with the same fonts and colors. The sample figures differ, because the app has more sample records than River.
+- Dark mode, in Chrome on Windows, from screenshots with the sample data: every screen at 1440 and 1280 pixels wide, with forms, a delete question, messages, chart tooltips, a card being dragged, and loading, empty and error states. Some were also checked in grayscale. With `npm run dev -- --live`, the page is plain dark for about 0.1 seconds before the colors load.
+- Light mode, compared pixel by pixel with screenshots from before dark mode: only the toggle differs. The loading bars pulse, so they can't be compared exactly.
 - The hooks: real commits in a copy of the project, a real Claude Code session ending with a lint error, and real attempts to edit `.env`. The two Claude Code hooks also have unit tests.
 - A first start in a new copy of the project, Ctrl+C, and a later start with no network.
 
@@ -92,3 +96,13 @@ Found on 2026-12-25 by reviewing the branch again, with the fixes above.
 | Nit | A damaged database can't be restored over, and the message doesn't say what to do | The message says how to move the damaged file away and restore a copy |
 | Nit | Two rules from the first round of fixes aren't in `docs/spec.md` | Added to R17 and R32 |
 | Nit | Leaving with only a half-typed date doesn't ask about unsaved changes | It asks, whether closing a form or leaving the page |
+
+### Dark mode review
+
+Found on 2026-12-26 by reviewing the branch against `docs/REVIEW.md`. All are fixed, the first two with a test.
+
+| Severity | Finding | Fix |
+|---|---|---|
+| Nit | With `npm run dev -- --live`, dark mode flashed white as the page opened | The page is dark before the colors load |
+| Nit | In a window under 511 pixels tall, the toggle was cut off | The section links scroll, so the toggle stays in view |
+| Nit | The spec didn't say that open tabs can show different modes | Added to its known limits |

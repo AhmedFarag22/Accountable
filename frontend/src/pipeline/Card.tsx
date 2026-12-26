@@ -12,6 +12,7 @@ export const HOW_TO_MOVE = 'how-to-move'
 /** A deal on the board. Memoized, so a drag only redraws the gap. */
 export const Card = memo(function Card({ deal }: { deal: Deal }) {
   const { ref, isDragging } = useDraggable({ id: deal.id, data: { name: deal.name } })
+  const plain = isDragging ? 'bg-lifted' : 'bg-page'
   return (
     <Link
       ref={ref}
@@ -20,7 +21,7 @@ export const Card = memo(function Card({ deal }: { deal: Deal }) {
       aria-roledescription="movable card"
       aria-describedby={HOW_TO_MOVE}
       data-deal={deal.id}
-      className={`block flex-none cursor-grab rounded-control px-3 py-[11px] leading-[1.3] outline-offset-0 select-none ${deal.is_late ? 'bg-raspberry-tint' : 'bg-page'} ${isDragging ? 'shadow-panel' : 'motion-safe:transition-[transform] motion-safe:hover:[transform:translateY(-2px)]'}`}
+      className={`block flex-none cursor-grab rounded-control px-3 py-[11px] leading-[1.3] outline-offset-0 select-none ${deal.is_late ? 'bg-raspberry-tint' : plain} ${isDragging ? 'shadow-panel' : 'motion-safe:transition-[transform] motion-safe:hover:[transform:translateY(-2px)]'}`}
     >
       <span className="block text-sm font-semibold break-words">{deal.name}</span>
       <span className="block truncate text-[13px] text-slate">

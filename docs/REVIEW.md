@@ -8,7 +8,7 @@ Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
+- **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra. Where the spec says "always", "never" or "every", try the edges, such as a small window or each way of starting the app.
 - **Described in spec.md:** flag any code that does something `docs/spec.md` doesn't describe.
 - **Follows STANDARDS.md:** the code follows the guidelines in `docs/STANDARDS.md`.
 

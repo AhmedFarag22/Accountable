@@ -23,7 +23,7 @@ type Months = Dashboard['months']
 
 const HEIGHT = 230
 const AXIS = { fontSize: 11, fontFamily: 'var(--font-mono)', fill: 'var(--color-slate)' }
-const VALUE = { fontSize: 12, fontFamily: 'var(--font-mono)', fontWeight: 600, fill: 'var(--color-midnight)' }
+const VALUE = { fontSize: 12, fontFamily: 'var(--font-mono)', fontWeight: 600, fill: 'var(--color-ink)' }
 const monthAxis = (
   <XAxis
     dataKey="month"
@@ -117,7 +117,7 @@ export function RevenueChart({ months }: { months: Months }) {
     >
       <ResponsiveContainer>
         <ComposedChart data={months} margin={{ top: 30, right: 34, bottom: 0, left: 0 }}>
-          <CartesianGrid vertical={false} stroke="#e4ebed" />
+          <CartesianGrid vertical={false} stroke="var(--color-grid)" />
           {monthAxis}
           <YAxis
             ticks={ticks}
@@ -151,12 +151,12 @@ export function RevenueChart({ months }: { months: Months }) {
           <Line
             dataKey="won_cents"
             type="linear"
-            stroke="var(--color-midnight)"
+            stroke="var(--color-solid)"
             strokeWidth={3}
             strokeLinecap="round"
             strokeLinejoin="round"
             isAnimationActive={false}
-            activeDot={{ r: 6, fill: 'var(--color-green)', stroke: '#fff', strokeWidth: 2 }}
+            activeDot={{ r: 6, fill: 'var(--color-green)', stroke: 'var(--color-panel)', strokeWidth: 2 }}
             dot={({ cx, cy, index }) => (
               <circle
                 key={index}
@@ -164,7 +164,7 @@ export function RevenueChart({ months }: { months: Months }) {
                 cy={cy}
                 r={index === last ? 6 : 4}
                 fill="var(--color-green)"
-                stroke="#fff"
+                stroke="var(--color-panel)"
                 strokeWidth={2}
               />
             )}
@@ -280,7 +280,7 @@ export function StageChart({ stages }: { stages: StageRow[] }) {
           Expected
         </span>
         <span className="flex items-center gap-1.5">
-          <i className="size-3 rounded bg-mist" />
+          <i className="size-3 rounded bg-track" />
           Total value
         </span>
       </p>

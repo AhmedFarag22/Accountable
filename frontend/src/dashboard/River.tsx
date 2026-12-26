@@ -51,13 +51,13 @@ export function River({ funnel }: { funnel: Dashboard['funnel'] }) {
                 d={`M${left} ${MIDDLE - here}H${bend}C${curve} ${MIDDLE - here} ${curve} ${MIDDLE - there} ${right} ${MIDDLE - there}V${MIDDLE + there}C${curve} ${MIDDLE + there} ${curve} ${MIDDLE + here} ${bend} ${MIDDLE + here}H${left}z`}
                 fill={STAGE_COLORS[stage].fill}
               />
-              <text x={left + 2} y={13} className="fill-midnight text-sm font-semibold">
+              <text x={left + 2} y={13} className="fill-ink text-sm font-semibold">
                 {stage}
               </text>
               <text
                 x={left + (fits ? 16 : 2)}
                 y={fits ? MIDDLE + 7 : MIDDLE - here - 8}
-                fill={fits ? STAGE_COLORS[stage].ink : 'var(--color-midnight)'}
+                fill={fits ? STAGE_COLORS[stage].ink : 'var(--color-ink)'}
                 className="font-mono font-bold"
                 style={{ fontSize: TEXT_SIZE, letterSpacing: '-0.05em' }}
               >

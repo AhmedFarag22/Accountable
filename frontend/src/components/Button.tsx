@@ -1,9 +1,9 @@
 import type { ComponentProps, ReactNode } from 'react'
 
 const LOOKS = {
-  primary: 'bg-green font-semibold hover:brightness-95',
-  secondary: 'bg-midnight-tint font-semibold hover:bg-mist',
-  danger: 'bg-raspberry-ink font-semibold text-white hover:brightness-90',
+  primary: 'bg-green font-semibold text-midnight hover:brightness-95',
+  secondary: 'bg-midnight-tint font-semibold hover:bg-track',
+  danger: 'bg-danger font-semibold text-on-fill hover:brightness-90',
 }
 
 export function Button({
@@ -30,7 +30,7 @@ export function IconButton({
       type="button"
       aria-label={label}
       title={label}
-      className="grid size-8 place-items-center rounded-[9px] text-slate hover:bg-midnight-tint hover:text-midnight"
+      className="grid size-8 place-items-center rounded-[9px] text-slate hover:bg-midnight-tint hover:text-ink"
       {...props}
     >
       {children}

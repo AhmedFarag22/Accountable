@@ -34,13 +34,13 @@ export function Notices({ children }: { children: ReactNode }) {
           <div
             key={id}
             role={isError ? 'alert' : 'status'}
-            className={`flex max-w-xl items-center gap-3 rounded-control py-2 pr-2 pl-4 font-medium text-white shadow-panel ${isError ? 'bg-raspberry-ink' : 'bg-midnight'}`}
+            className={`flex max-w-xl items-center gap-3 rounded-control py-2 pr-2 pl-4 font-medium shadow-panel ${isError ? 'bg-danger text-on-fill' : 'bg-solid text-on-solid'}`}
           >
             <span>{text}</span>
             {action && (
               <button
                 type="button"
-                className="rounded-lg bg-white/15 px-3 py-1.5 font-semibold hover:bg-white/25"
+                className="rounded-lg bg-current/15 px-3 py-1.5 font-semibold hover:bg-current/25"
                 onClick={() => {
                   remove(id)
                   action.run()
@@ -52,7 +52,7 @@ export function Notices({ children }: { children: ReactNode }) {
             <IconButton
               label="Dismiss"
               onClick={() => remove(id)}
-              className="grid size-8 place-items-center rounded-lg text-white hover:bg-white/15"
+              className="grid size-8 place-items-center rounded-lg text-inherit hover:bg-current/15"
             >
               <X size={16} aria-hidden="true" />
             </IconButton>

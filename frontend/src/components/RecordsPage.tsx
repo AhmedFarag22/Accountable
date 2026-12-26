@@ -41,7 +41,7 @@ export function RecordsPage<Row extends { id: number; name: string }>({
   return (
     <Page title={title} actions={add}>
       <PageTitle>{title}</PageTitle>
-      <section className="mt-[18px] rounded-panel bg-white px-6 py-[22px]">
+      <section className="mt-[18px] rounded-panel bg-panel px-6 py-[22px]">
         {query.data ? (
           query.data.length === 0 ? (
             <Empty title={`No ${table.noun}s yet`} action={add}>

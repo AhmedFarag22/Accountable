@@ -11,7 +11,7 @@ import { DealsWonChart, monthRange, RevenueChart, StageChart } from './Charts'
 import { DealsNeedingAttention, FollowUps, RecentActivity } from './Lists'
 import { River } from './River'
 
-const PANEL = 'min-w-0 rounded-panel bg-white px-6 py-[22px]'
+const PANEL = 'min-w-0 rounded-panel bg-panel px-6 py-[22px]'
 
 export function DashboardPage() {
   const dashboard = useDashboard()
@@ -52,7 +52,7 @@ function Figures({ data, add }: { data: Dashboard; add: ReactNode }) {
   const years = <span className="text-[13px] text-slate">{monthRange(data.months)}</span>
   return (
     <>
-      <section aria-label="Key figures" className="mt-[18px] rounded-panel bg-white px-[26px] pt-[22px] pb-5">
+      <section aria-label="Key figures" className="mt-[18px] rounded-panel bg-panel px-[26px] pt-[22px] pb-5">
         <dl className="mb-[18px] flex justify-between gap-6">
           <KeyFigure name="Open pipeline">{formatTotal(data.open.value_cents)}</KeyFigure>
           <KeyFigure name="Expected revenue">{formatTotal(data.open.expected_cents)}</KeyFigure>

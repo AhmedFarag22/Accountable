@@ -16,6 +16,8 @@ Run `npm test` before you call a piece of work finished, and fix what it finds. 
 
 Fix the cause of a failure; never skip, delete or loosen a test to make it pass.
 
+Prove that a new test or screenshot checks what it claims to. Break the code a test covers, see it fail for that reason, then restore the code. Look at each screenshot before you rely on it
+
 While you work, `npm run check:quick` runs everything except the end-to-end tests, and `npm run format` fixes the formatting.
 
 To run one part: `npm run lint:prettier`, `lint:eslint`, `lint:ruff-format`, `lint:ruff`, `lint:ty`, `lint:secrets`, `typecheck`, `test:scripts`, `test:backend`, `test:frontend` or `test:e2e`.
@@ -27,5 +29,7 @@ Hooks run some of this for you:
 - `scripts/env-hook.mjs` blocks Claude Code's edits to `.env`, and every shell command that names it. Only the person edits `.env`
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+Update `docs/spec.md` in the same change as any new behavior, including review fixes and limits that the plan accepts
 
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
