@@ -61,8 +61,6 @@
 
 /* Dark mode. The colors not listed here, which are fills and the text on them, are the same in both. */
 :root[data-mode='dark'] {
-  color-scheme: dark;
-
   --color-page: #04232e;
   --color-panel: #000000;
   --color-popover: #073b4c;

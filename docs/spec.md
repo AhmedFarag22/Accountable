@@ -333,7 +333,7 @@ All addresses start with `/api`.
 - Shadows don't show on black. In dark mode a wash of Midnight over the page sets dialogs and side panels apart from it, and a list opened from a form field, or a card being dragged, is filled with Midnight. A late card keeps its own color when dragged.
 - The browser's own controls, such as date pickers and scrollbars, follow the mode.
 
-**Sidebar.** A narrow panel with a label under each icon, and the current section filled with Sea Green. The mode toggle is at the bottom and always in view, in the style of the section links. It names the mode it switches to: a moon and "Dark mode" in light, a sun and "Light mode" in dark.
+**Sidebar.** A narrow panel with a label under each icon, and the current section filled with Sea Green. The mode toggle is at the bottom and always in view, in the style of the section links. In a short window, the links scroll above it. It names the mode it switches to: a moon and "Dark mode" in light, a sun and "Light mode" in dark.
 
 **Late cards.** A late card has its own background, pale Raspberry in light mode and deep Raspberry in dark, and a label such as "Late 5 days".
 
@@ -357,6 +357,7 @@ The app is for a laptop or desktop screen. It works from 1280 pixels wide, and o
 - **There is no regular backup.** Copies are saved only before a reset, clear, restore or migration, and on the same disk. The database isn't encrypted, so a lost laptop means lost or exposed customer data. The setup instructions recommend disk encryption and copying the `data` folder somewhere safe.
 - **Sample dates get old.** They are set relative to the day the data is created, so after a few weeks most sample follow-ups are overdue. `npm run seed` makes them fresh.
 - **The mode belongs to one browser.** Clearing the browser's site data returns the app to light mode.
+- **Open tabs don't change together.** A tab that was already open keeps its mode until it's reloaded.
 - **Won and Lost columns keep growing.** This is fine at 500 deals, but a later version may need to hide old ones.
 
 ## Testing

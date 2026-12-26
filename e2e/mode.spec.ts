@@ -120,6 +120,18 @@ test('the toggle is in view on every page, and the mode stays on', async ({ page
   }
 })
 
+test('in a short window, the toggle stays in view and every section can be reached', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 400 })
+  await page.goto('/contacts')
+  await expect(page.getByRole('row').nth(1)).toBeVisible()
+  await expect(toggle(page, 'Dark')).toBeInViewport({ ratio: 1 })
+  const last = page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Pipeline' })
+  await last.click()
+  await expect(page).toHaveURL(/\/pipeline$/)
+  await expect(last).toBeInViewport({ ratio: 1 })
+  await expect(toggle(page, 'Dark')).toBeInViewport({ ratio: 1 })
+})
+
 test('clearing the data and restarting leave the mode alone', async ({ page, servers }) => {
   await openInDark(page, '/organizations')
   servers.command('clear')
@@ -142,6 +154,17 @@ test("dark mode is on before the app's own code runs", async ({ page }) => {
   await expect(page.locator('#root')).toBeEmpty()
   release()
   await expect(toggle(page, 'Light')).toBeVisible()
+})
+
+test('the empty page is dark before the colors load', async ({ page, expectedErrors }) => {
+  await openInDark(page, '/')
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+  expectedErrors.push(/Failed to load resource/)
+  await page.route('**/*.css', (route) => route.abort())
+  await page.reload()
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+  await toggle(page, 'Light').click()
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'normal')
 })
 
 test('switching loses nothing that was typed or filtered', async ({ page, app }) => {

@@ -11,7 +11,7 @@ const SECTIONS = [
 ]
 
 const ITEM =
-  'flex flex-col items-center gap-[5px] rounded-[14px] px-0.5 py-[11px] text-[12.5px] font-medium hover:bg-page'
+  'flex shrink-0 flex-col items-center gap-[5px] rounded-[14px] px-0.5 py-[11px] text-[12.5px] font-medium hover:bg-page'
 
 export function Sidebar() {
   return (
@@ -31,7 +31,11 @@ export function Sidebar() {
             <path d="M3 5c7 0 11 4 18 5M3 19c7 0 11-4 18-5" />
           </svg>
         </div>
-        <nav aria-label="Sections" className="flex flex-col gap-1.5">
+        {/* The links scroll in a short window, so the toggle stays in view. The padding leaves room for the focus ring. */}
+        <nav
+          aria-label="Sections"
+          className="-mx-2.5 -my-1.5 flex min-h-0 flex-col gap-1.5 overflow-y-auto scroll-py-1.5 px-2.5 py-1.5 [scrollbar-width:none]"
+        >
           {SECTIONS.map(({ to, label, Icon }) => (
             <NavLink
               key={to}
