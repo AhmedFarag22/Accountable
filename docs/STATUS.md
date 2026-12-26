@@ -31,6 +31,14 @@ You can use seed, clear and restore while the app is running. Refresh the browse
 
 After changing backend code, restart `npm run dev`. After changing frontend code, restart it or use `--live`.
 
+## Hooks
+
+- **Before each commit:** lefthook formats the staged files, then runs lint, types and gitleaks, in about 12 seconds. A failure stops the commit. `npm install` sets it up, or run `npx lefthook install`.
+- **When Claude Code finishes a turn:** `npm run check:quick` runs, in about 45 seconds. A failure goes back to Claude Code to fix, once.
+- **When Claude Code tries to edit `.env`:** it's blocked, as is any shell command that names the file. Edit `.env` yourself.
+
+The two Claude Code hooks are in `.claude/settings.json`, and other coding agents don't run them.
+
 ## Your data
 
 Everything is in the `data` folder, which git ignores. It isn't encrypted, so turn on disk encryption (BitLocker on Windows, FileVault on a Mac) before adding real customers. The saved copies are in the same folder, so also copy `data` somewhere else regularly, with the app stopped.
@@ -43,6 +51,7 @@ Restore refuses a damaged copy. If your own data file is damaged, stop the app, 
 - `npm test`: every figure, rule, screen and command in the Proof section of `docs/changes/mvp/plan.md`.
 - Speed, with 500 organizations, 500 contacts, 500 deals and 5,000 activities: every screen opens in under half a second, and search and sort take under 0.1 seconds.
 - In Chrome on Windows, by scripts that press real keys and take screenshots: the main tasks using only the keyboard, every screen in grayscale, every screen at 1440 and 1280 pixels wide, and the dashboard and pipeline next to River. At 1440 pixels, the labels they share are in the same place to within 3 pixels, with the same fonts and colors. The sample figures differ, because the app has more sample records than River.
+- The hooks: real commits in a copy of the project, a real Claude Code session ending with a lint error, and real attempts to edit `.env`. The two Claude Code hooks also have unit tests.
 - A first start in a new copy of the project, Ctrl+C, and a later start with no network.
 
 ## Not checked

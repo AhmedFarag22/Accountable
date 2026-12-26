@@ -18,4 +18,10 @@ While you work, `npm run check:quick` runs everything except the end-to-end test
 
 To run one part: `npm run lint:prettier`, `lint:eslint`, `lint:ruff-format`, `lint:ruff`, `lint:ty`, `lint:secrets`, `typecheck`, `test:scripts`, `test:backend`, `test:frontend` or `test:e2e`.
 
+Hooks run some of this for you:
+
+- Before each commit, lefthook (`lefthook.yml`) formats the staged files, then runs lint, types and gitleaks. Don't skip it with `--no-verify`
+- When Claude Code finishes a turn, `scripts/stop-hook.mjs` runs `npm run check:quick` and sends back any failure once. Fix it before you stop again, because the second stop isn't checked
+- `scripts/env-hook.mjs` blocks Claude Code's edits to `.env`, and every shell command that names it. Only the person edits `.env`
+
 Update `docs/STATUS.md` when you finish a piece of work

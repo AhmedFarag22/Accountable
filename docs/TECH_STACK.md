@@ -16,6 +16,8 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run check` runs Prettier, ESLint, ruff, tsc, ty and gitleaks as well as the tests
 - `npm run seed` resets the database to the sample data
 
+lefthook, an npm package, runs the pre-commit hook.
+
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
 
 Testing will cover:
