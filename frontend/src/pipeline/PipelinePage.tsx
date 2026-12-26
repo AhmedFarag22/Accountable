@@ -34,7 +34,7 @@ export function PipelinePage() {
         {deals.data?.length ? (
           <Board onAdd={setAdding} />
         ) : (
-          <section className="mt-[18px] rounded-panel bg-white px-6 py-[22px]">
+          <section className="mt-[18px] rounded-panel bg-panel px-6 py-[22px]">
             {deals.data ? (
               <Empty title="No deals yet" action={add}>
                 Add your first deal, then drag its card from stage to stage as the sale moves on.

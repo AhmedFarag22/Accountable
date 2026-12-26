@@ -32,7 +32,7 @@ export function Column({ stage, deals, figures, draggedId, gap, onAdd }: Props) 
     <section
       aria-label={stage}
       data-column={stage}
-      className="flex min-h-0 min-w-0 flex-col rounded-panel bg-white px-2.5 pt-3.5 pb-2.5"
+      className="flex min-h-0 min-w-0 flex-col rounded-panel bg-panel px-2.5 pt-3.5 pb-2.5"
     >
       <header className="px-1 pb-3">
         <h2 className="mb-2 flex items-center gap-2 text-[15px]">
@@ -77,6 +77,6 @@ export function Column({ stage, deals, figures, draggedId, gap, onAdd }: Props) 
 const Sum = ({ name, cents }: { name: string; cents: number }) => (
   <div className="flex items-baseline justify-between gap-1">
     <dt>{name}</dt>
-    <dd className="font-mono text-[13px] font-medium text-midnight">{formatTotal(cents)}</dd>
+    <dd className="font-mono text-[13px] font-medium text-ink">{formatTotal(cents)}</dd>
   </div>
 )

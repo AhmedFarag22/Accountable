@@ -7,9 +7,9 @@ export const STAGE_COLORS: Record<Stage, { fill: string; tint: string; ink: stri
   New: { fill: 'var(--color-green)', tint: 'var(--color-green-tint)', ink: 'var(--color-midnight)' },
   Qualified: { fill: 'var(--color-marigold)', tint: 'var(--color-marigold-tint)', ink: 'var(--color-midnight)' },
   Proposal: { fill: 'var(--color-coral)', tint: 'var(--color-coral-tint)', ink: 'var(--color-midnight)' },
-  Negotiation: { fill: 'var(--color-cerulean)', tint: 'var(--color-cerulean-tint)', ink: '#fff' },
-  Won: { fill: 'var(--color-midnight)', tint: 'var(--color-midnight-tint)', ink: '#fff' },
-  Lost: { fill: 'var(--color-slate)', tint: 'var(--color-slate-tint)', ink: '#fff' },
+  Negotiation: { fill: 'var(--color-cerulean)', tint: 'var(--color-cerulean-tint)', ink: 'var(--color-on-fill)' },
+  Won: { fill: 'var(--color-solid)', tint: 'var(--color-midnight-tint)', ink: 'var(--color-on-solid)' },
+  Lost: { fill: 'var(--color-lost)', tint: 'var(--color-slate-tint)', ink: 'var(--color-on-fill)' },
 }
 
 const STATUS_COLORS: Record<Status, { fill: string; tint: string }> = {

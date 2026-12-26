@@ -86,7 +86,7 @@ export function SearchCreateField({ label, kind, value, onChange, onBlur, option
         </Button>
       </div>
       <FieldNote id={noteId} error={error} hint={error ? undefined : note} />
-      <Popover className="w-(--trigger-width) overflow-auto rounded-control bg-white p-1.5 shadow-panel">
+      <Popover className="w-(--trigger-width) overflow-auto rounded-control bg-popover p-1.5 shadow-panel">
         <ListBox<Item>
           className="outline-none"
           renderEmptyState={() => <p className="px-3 py-2 text-sm text-slate">None yet. Type a name to create one.</p>}

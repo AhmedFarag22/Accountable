@@ -118,7 +118,7 @@ test('a band too thin for its amount has it above', async () => {
   expect(Number((await screen.findByText('$90,000')).getAttribute('y'))).toBeGreaterThan(middle)
   const thin = screen.getByText('$100')
   expect(Number(thin.getAttribute('y'))).toBeLessThan(middle - 5)
-  expect(thin).toHaveAttribute('fill', 'var(--color-midnight)')
+  expect(thin).toHaveAttribute('fill', 'var(--color-ink)')
 })
 
 test('pointing at a stage of the river says what reached it', async () => {

@@ -22,7 +22,7 @@ function ListPanel({
   children: ReactNode
 }) {
   return (
-    <section aria-label={title} className="min-w-0 rounded-panel bg-white px-6 py-[22px]">
+    <section aria-label={title} className="min-w-0 rounded-panel bg-panel px-6 py-[22px]">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2>{title}</h2>
         {count && <span className="text-[13px] text-slate">{count}</span>}
@@ -32,7 +32,7 @@ function ListPanel({
       ) : (
         <ul
           aria-label={title}
-          className="-mx-1 h-[270px] overflow-y-auto px-1 [scrollbar-color:var(--color-mist)_transparent] [scrollbar-width:thin]"
+          className="-mx-1 h-[270px] overflow-y-auto px-1 [scrollbar-color:var(--color-track)_transparent] [scrollbar-width:thin]"
         >
           {children}
         </ul>

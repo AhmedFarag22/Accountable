@@ -41,25 +41,25 @@ Other components already use tokens that only need a dark value, so they don't c
 
 A phase is done when its tests are written, `npm test` passes and the app opens with no console errors. Then mark it done here.
 
-### Phase 1: Every color is a token, and light mode looks the same
+### Phase 1: Every color is a token, and light mode looks the same - done
 - Before any change, take light mode screenshots of every screen, a form, a delete question, a message and a chart tooltip. Use the end-to-end tests' servers, sample data and fixed date, and keep the screenshots outside the repo.
 - Add the new tokens with today's colors, and move the components to them.
 - Set Midnight text directly on Sea Green buttons and the current sidebar link. They inherit the main text color today, which would become Sea Mist in dark.
 - Take the same screenshots again. They must match the first set exactly.
 
-### Phase 2: The dark colors (R42)
+### Phase 2: The dark colors (R42) - done
 - Add the dark values from the spec's color and surface tables.
 - Choose the values the spec leaves open: the pale fills, `grid`, `track` and `wash`. The contrast tests decide whether they pass.
 - Set the browser's own controls, such as date pickers and scrollbars, to dark.
 - Turn the attribute on by hand and look at every screen, before there is a toggle.
 
-### Phase 3: The toggle, remembered (R6, R42, R43)
+### Phase 3: The toggle, remembered (R6, R42, R43) - done
 - `mode.ts` and the script in `index.html`. An unknown or missing saved value means light. If the browser refuses storage, the toggle still works until a reload.
 - The toggle at the bottom of the sidebar, outside the list of sections, styled like the section links. It's a button that names the mode it switches to, with Lucide's moon or sun.
 - The sidebar's contents become as tall as the window, so the toggle stays in view on long pages.
 - The end-to-end tests.
 
-### Phase 4: Check it all and record it
+### Phase 4: Check it all and record it - done
 - Look at every screen in both modes at 1440 and 1280 pixels wide, including loading, empty and error states, forms, dialogs, messages, tooltips and a card being dragged. Check them in grayscale too (R6).
 - Repeat Phase 1's comparison. In light mode, only the toggle may differ.
 - Save the four screenshots at 1440 x 900, and update `docs/STATUS.md`.

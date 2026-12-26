@@ -40,7 +40,7 @@ export function RecordPage<Row extends { id: number; name: string }>({
   const back = (
     <Link
       to={`/${kind}`}
-      className="mb-1 inline-flex items-center gap-1 rounded text-sm font-medium text-slate hover:text-midnight"
+      className="mb-1 inline-flex items-center gap-1 rounded text-sm font-medium text-slate hover:text-ink"
     >
       <ChevronLeft size={16} aria-hidden="true" />
       {title}
@@ -62,7 +62,7 @@ export function RecordPage<Row extends { id: number; name: string }>({
               </Link>
             </p>
           ) : (
-            <section className="mt-[18px] rounded-panel bg-white px-6 py-[22px]">
+            <section className="mt-[18px] rounded-panel bg-panel px-6 py-[22px]">
               {query.isError ? (
                 <LoadError what={`${noun}s`} error={query.error} onRetry={query.refetch} />
               ) : (
@@ -111,7 +111,7 @@ export function RecordPage<Row extends { id: number; name: string }>({
 
 export function Panel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section aria-label={title} className="rounded-panel bg-white px-6 py-[22px]">
+    <section aria-label={title} className="rounded-panel bg-panel px-6 py-[22px]">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2>{title}</h2>
         {action}

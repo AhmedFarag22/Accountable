@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router'
 import { ContactsIcon, DashboardIcon, DealsIcon, OrganizationsIcon, PipelineIcon } from './icons'
+import { ModeToggle } from './ModeToggle'
 
 const SECTIONS = [
   { to: '/', label: 'Dashboard', Icon: DashboardIcon },
@@ -9,11 +10,14 @@ const SECTIONS = [
   { to: '/pipeline', label: 'Pipeline', Icon: PipelineIcon },
 ]
 
+const ITEM =
+  'flex flex-col items-center gap-[5px] rounded-[14px] px-0.5 py-[11px] text-[12.5px] font-medium hover:bg-page'
+
 export function Sidebar() {
   return (
-    <aside className="w-28 shrink-0 bg-white px-2.5 py-[22px]">
-      <div className="sticky top-[22px]">
-        <div className="mx-auto mb-[26px] grid size-[52px] place-items-center rounded-2xl bg-midnight text-white">
+    <aside className="w-28 shrink-0 bg-panel px-2.5 py-[22px]">
+      <div className="sticky top-[22px] flex h-[calc(100vh-44px)] flex-col">
+        <div className="mx-auto mb-[26px] grid size-[52px] shrink-0 place-items-center rounded-2xl bg-solid text-on-solid">
           <svg
             width="28"
             height="28"
@@ -33,13 +37,14 @@ export function Sidebar() {
               key={to}
               to={to}
               end={to === '/'}
-              className="flex flex-col items-center gap-[5px] rounded-[14px] px-0.5 py-[11px] text-[12.5px] font-medium hover:bg-page aria-[current=page]:bg-green aria-[current=page]:font-semibold"
+              className={`${ITEM} aria-[current=page]:bg-green aria-[current=page]:font-semibold aria-[current=page]:text-midnight`}
             >
               <Icon />
               {label}
             </NavLink>
           ))}
         </nav>
+        <ModeToggle className={`${ITEM} mt-auto`} />
       </div>
     </aside>
   )

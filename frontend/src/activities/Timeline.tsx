@@ -25,11 +25,11 @@ export function Timeline({ parent }: { parent: Parent }) {
 
   return (
     <>
-      <section aria-label="Log an activity" className="rounded-panel bg-white px-6 py-[22px]">
+      <section aria-label="Log an activity" className="rounded-panel bg-panel px-6 py-[22px]">
         <h2 className="mb-3">Log an activity</h2>
         <LogActivity key={`${parent.kind}/${parent.id}`} parent={parent} />
       </section>
-      <section aria-label="Timeline" className="mt-[18px] rounded-panel bg-white px-6 py-[22px]">
+      <section aria-label="Timeline" className="mt-[18px] rounded-panel bg-panel px-6 py-[22px]">
         <h2 className="mb-3">Timeline</h2>
         {timeline.data ? (
           timeline.data.length === 0 ? (

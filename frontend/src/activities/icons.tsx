@@ -11,7 +11,7 @@ export function ActivityIcon({ type }: { type: Activity['type'] }) {
       role="img"
       aria-label={TYPE_NAMES[type]}
       title={TYPE_NAMES[type]}
-      className={`grid size-[30px] shrink-0 place-items-center rounded-[9px] ${type === 'stage_change' ? 'bg-midnight text-white' : 'bg-page'}`}
+      className={`grid size-[30px] shrink-0 place-items-center rounded-[9px] ${type === 'stage_change' ? 'bg-solid text-on-solid' : 'bg-page'}`}
     >
       <Icon size={16} />
     </span>

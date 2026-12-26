@@ -144,7 +144,7 @@ export function DataTable<Row extends { id: number }>({
                   type="button"
                   aria-pressed={option === (chosen ?? 'All')}
                   onClick={() => change({ [filter.name]: option === 'All' ? null : option, page: null })}
-                  className="rounded-[9px] px-3 py-1.5 text-sm font-medium hover:bg-midnight-tint aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:shadow-sm"
+                  className="rounded-[9px] px-3 py-1.5 text-sm font-medium hover:bg-midnight-tint aria-pressed:bg-panel aria-pressed:font-semibold aria-pressed:shadow-sm"
                 >
                   {option} <span className="ml-1 font-mono text-[13px] text-slate">{count}</span>
                 </button>
@@ -190,7 +190,7 @@ export function DataTable<Row extends { id: number }>({
                     <button
                       type="button"
                       onClick={header.column.getToggleSortingHandler()}
-                      className={`group inline-flex max-w-full items-center gap-1 rounded text-[13px] font-semibold ${sorted ? 'text-midnight' : 'text-slate hover:text-midnight'}`}
+                      className={`group inline-flex max-w-full items-center gap-1 rounded text-[13px] font-semibold ${sorted ? 'text-ink' : 'text-slate hover:text-ink'}`}
                     >
                       <span className="truncate">{column.header}</span>
                       <Arrow

@@ -1,9 +1,9 @@
 import { type MouseEvent, type ReactNode, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-/** The dark label shown when pointing at a chart. */
+/** The solid label shown when pointing at a chart. */
 export const Tip = ({ children }: { children: ReactNode }) => (
-  <div className="rounded-[9px] bg-midnight px-[11px] py-[7px] text-[13px] whitespace-nowrap text-white">
+  <div className="rounded-[9px] bg-solid px-[11px] py-[7px] text-[13px] whitespace-nowrap text-on-solid">
     {children}
   </div>
 )

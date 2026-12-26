@@ -3,19 +3,35 @@
 @import '@fontsource/instrument-serif/400-italic.css';
 @import '@fontsource-variable/jetbrains-mono/wght.css';
 
-/* The brand skill's fonts and colors. The "-ink" shades are for small text on
-   white or the page background, and the "-tint" shades for pale fills. */
+/* The brand skill's fonts and colors, and the only place a color is written.
+   "ink" is the main text. The other "-ink" shades and slate are for small text on
+   a panel or the page background, and the "-tint" shades are for pale fills. */
 @theme {
   --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', serif;
   --font-mono: 'JetBrains Mono Variable', monospace;
 
   --color-page: #f0f4f5;
+  --color-panel: #ffffff;
+  --color-popover: #ffffff;
+  --color-lifted: #f0f4f5;
+  --color-wash: color-mix(in oklab, #073b4c 25%, transparent);
+  --color-grid: #e4ebed;
+  --color-track: #cdd8db;
+
+  --color-ink: #073b4c;
+  --color-solid: #073b4c;
+  --color-on-solid: #ffffff;
+
+  /* Midnight text goes on Sea Green, Marigold and Coral, and on-fill on the other fills. */
   --color-midnight: #073b4c;
+  --color-on-fill: #ffffff;
+  --color-lost: #4a6b78;
+  --color-danger: #c2224b;
+
   --color-midnight-tint: #dce5e8;
   --color-slate: #4a6b78;
   --color-slate-tint: #e4eaec;
-  --color-mist: #cdd8db;
   --color-green: #06d6a0;
   --color-green-ink: #04765a;
   --color-green-tint: #d8f7ee;
@@ -43,10 +59,40 @@
   --shadow-panel: 0 12px 40px rgb(7 59 76 / 0.16);
 }
 
+/* Dark mode. The colors not listed here, which are fills and the text on them, are the same in both. */
+:root[data-mode='dark'] {
+  color-scheme: dark;
+
+  --color-page: #04232e;
+  --color-panel: #000000;
+  --color-popover: #073b4c;
+  --color-lifted: #073b4c;
+  --color-wash: color-mix(in oklab, #073b4c 60%, transparent);
+  --color-grid: #16313b;
+  --color-track: #35505b;
+
+  --color-ink: #cdd8db;
+  --color-solid: #cdd8db;
+  --color-on-solid: #073b4c;
+
+  --color-midnight-tint: #1b3a46;
+  --color-slate: #a3b8c0;
+  --color-slate-tint: #1d2c33;
+  --color-green-ink: #5fe6c1;
+  --color-green-tint: #06382d;
+  --color-marigold-ink: #ffd685;
+  --color-marigold-tint: #40300f;
+  --color-coral-tint: #45271d;
+  --color-cerulean-ink: #6cc5e2;
+  --color-cerulean-tint: #0b3a4b;
+  --color-raspberry-ink: #ff8fa7;
+  --color-raspberry-tint: #3a1220;
+}
+
 @layer base {
   body {
     background: var(--color-page);
-    color: var(--color-midnight);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 15px;
     line-height: 1.4;

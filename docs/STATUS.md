@@ -2,6 +2,8 @@
 
 The first version of Accountable is built: all seven phases of `docs/changes/mvp/plan.md`, in the River design (`docs/mockups/2-river.html`). `docs/spec.md` describes the whole product as it stands. `npm test` passes.
 
+Dark mode is built too: all four phases of `docs/changes/dark-mode/plan.md`, with screenshots of both modes beside it. The toggle is at the bottom of the sidebar.
+
 Sign-in and going online come later (`docs/TECH_STACK.md`).
 
 ## Set up
@@ -59,6 +61,8 @@ Restore refuses a damaged copy. If your own data file is damaged, stop the app, 
 - `npm test`: every figure, rule, screen and command in the Proof section of `docs/changes/mvp/plan.md`.
 - Speed, with 500 organizations, 500 contacts, 500 deals and 5,000 activities: every screen opens in under half a second, and search and sort take under 0.1 seconds.
 - In Chrome on Windows, by scripts that press real keys and take screenshots: the main tasks using only the keyboard, every screen in grayscale, every screen at 1440 and 1280 pixels wide, and the dashboard and pipeline next to River. At 1440 pixels, the labels they share are in the same place to within 3 pixels, with the same fonts and colors. The sample figures differ, because the app has more sample records than River.
+- Dark mode, in Chrome on Windows, from screenshots with the sample data: every screen at 1440 and 1280 pixels wide, with forms, a delete question, messages, chart tooltips, a card being dragged, and loading, empty and error states. Some were also checked in grayscale.
+- Light mode, compared pixel by pixel with screenshots from before dark mode: only the toggle differs. The loading bars pulse, so they can't be compared exactly.
 - The hooks: real commits in a copy of the project, a real Claude Code session ending with a lint error, and real attempts to edit `.env`. The two Claude Code hooks also have unit tests.
 - A first start in a new copy of the project, Ctrl+C, and a later start with no network.
 
@@ -66,6 +70,7 @@ Restore refuses a damaged copy. If your own data file is damaged, stop the app, 
 
 - Mac, Linux, and browsers other than Chrome.
 - A screen reader.
+- Dark mode with `npm run dev -- --live`. Vite loads the colors later there, so the page may flash white as it opens.
 - A person using the app. Adding a contact and logging a call take a script a few seconds each, but nobody has timed them by hand against the 30-second goal, or tried to find what needs attention within a minute.
 
 ## Review findings

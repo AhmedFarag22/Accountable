@@ -39,7 +39,7 @@ function ActivityFields({ form, editing = false }: { form: UseFormReturn<Values>
         {ACTIVITY_TYPES.map((type) => (
           <label
             key={type}
-            className="cursor-pointer rounded-[9px] px-4 py-1.5 text-sm font-medium has-checked:bg-white has-checked:font-semibold has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-cerulean"
+            className="cursor-pointer rounded-[9px] px-4 py-1.5 text-sm font-medium has-checked:bg-panel has-checked:font-semibold has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-cerulean"
           >
             <input type="radio" value={type} className="sr-only" {...register('type')} />
             {TYPE_NAMES[type]}
