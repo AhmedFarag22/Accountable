@@ -19,7 +19,8 @@ function runCheck(command) {
     cwd: path.join(import.meta.dirname, '..'),
     shell: true,
     encoding: 'utf8',
-    env: { ...process.env, NO_COLOR: '1' },
+    // FORCE_COLOR overrides NO_COLOR, and color codes would hide the names of the checks.
+    env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: undefined },
     maxBuffer: 64 * 1024 * 1024,
     windowsHide: true,
   })

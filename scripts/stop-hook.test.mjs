@@ -5,9 +5,9 @@ import { test } from 'node:test'
 
 const hook = path.join(import.meta.dirname, 'stop-hook.mjs')
 
-function runHook(checkCommand, { stopHookActive = false } = {}) {
+function runHook(checkCommand, { stopHookActive = false, env = {} } = {}) {
   const input = JSON.stringify({ stop_hook_active: stopHookActive })
-  return spawnSync(process.execPath, [hook, checkCommand], { input, encoding: 'utf8' })
+  return spawnSync(process.execPath, [hook, checkCommand], { input, encoding: 'utf8', env: { ...process.env, ...env } })
 }
 
 const failingCheck =
@@ -23,6 +23,13 @@ test('a failing check blocks, and reports only what failed', () => {
   const { status, stderr } = runHook(failingCheck)
   assert.equal(status, 2)
   assert.match(stderr, /failed\. Find the root cause/)
+  assert.match(stderr, /\[bad\] broken line 7/)
+  assert.doesNotMatch(stderr, /\[good\]/)
+})
+
+test('forced colors do not stop it leaving out the checks that passed', () => {
+  const { status, stderr } = runHook(failingCheck, { env: { FORCE_COLOR: '3' } })
+  assert.equal(status, 2)
   assert.match(stderr, /\[bad\] broken line 7/)
   assert.doesNotMatch(stderr, /\[good\]/)
 })

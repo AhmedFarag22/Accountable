@@ -22,8 +22,8 @@ The first start installs the libraries, which needs the internet, then opens the
 | `npm run clear` | Saves a copy, then leaves an empty CRM for your own data |
 | `npm run restore` | Lists the saved copies |
 | `npm run restore <file>` | Saves a copy, then restores the one named |
-| `npm test` | Runs all the tests, on their own data. Needs Google Chrome. |
-| `npm run check` | Checks formatting, lint rules, types and secrets, then runs all the tests. Also needs [gitleaks](https://github.com/gitleaks/gitleaks#installing). |
+| `npm test` | Checks formatting, lint rules, types and secrets, and runs all the tests, on their own data. Needs Google Chrome and [gitleaks](https://github.com/gitleaks/gitleaks#installing). |
+| `npm run check` | The same as `npm test` |
 | `npm run check:quick` | The same, without the end-to-end tests |
 | `npm run format` | Fixes the formatting |
 

@@ -179,7 +179,7 @@ In the funnel, an open deal counts for every stage up to its current one, a won 
 | `npm run clear` | Saves a copy, then leaves an empty CRM |
 | `npm run restore` | Lists the saved copies |
 | `npm run restore <file>` | Saves a copy, then restores the one named |
-| `npm test` | Runs all the tests, on a separate database |
+| `npm test` | Runs all the checks and tests, on a separate database |
 
 They work the same on Mac, Linux and Windows. After the first start, no internet connection is needed.
 

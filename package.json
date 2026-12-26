@@ -22,7 +22,7 @@
     "lint:ruff": "uv run ruff check .",
     "lint:ty": "uv run ty check backend e2e --error-on-warning",
     "lint:secrets": "gitleaks git . --redact --no-banner && gitleaks dir . --config scripts/gitleaks-files.toml --redact --no-banner",
-    "test": "npm run test:quick && npm run test:e2e",
+    "test": "npm run check",
     "test:quick": "concurrently --group --names types,scripts,backend,frontend \"npm:typecheck\" \"npm:test:scripts\" \"npm:test:backend\" \"npm:test:frontend\"",
     "typecheck": "tsc --noEmit -p frontend && tsc --noEmit -p e2e",
     "test:scripts": "node --test --experimental-test-coverage --test-coverage-exclude=\"scripts/*.test.mjs\" --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 \"scripts/*.test.mjs\"",

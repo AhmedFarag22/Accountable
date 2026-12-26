@@ -200,6 +200,8 @@ test('closing asks only when something has changed', async () => {
   expect(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).toBeVisible()
   await user.click(screen.getByRole('button', { name: 'Keep editing' }))
   expect(field('Name')).toHaveValue('Kitchen refit!')
+  // Focus returns to the form a frame after the question closes, and Escape needs it there.
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus())
   await user.keyboard('{Escape}')
   await user.click(await screen.findByRole('button', { name: 'Discard changes' }))
   expect(onClose).toHaveBeenCalledTimes(2)
