@@ -41,7 +41,8 @@ It keeps four kinds of record:
 
 - Sign-in, user accounts, several users or a record of who did what
 - Use from any computer other than the one it runs on
-- A dark mode, or a layout for phones
+- A layout for phones
+- Following the computer's own dark mode setting
 - AI features
 - Email, calendar, phone or other integrations
 - Currencies other than US dollars
@@ -54,12 +55,14 @@ It keeps four kinds of record:
 ### Rules for the whole app
 
 - **R1** The sidebar links to Dashboard, Organizations, Contacts, Deals and Pipeline. `/` opens the dashboard.
-- **R2** Every change is saved to the database before the app reports it as saved. It's still there after a refresh and a restart.
+- **R2** Every change to a record is saved to the database before the app reports it as saved. It's still there after a refresh and a restart.
 - **R3** Money is US dollars, shown as `$48,000`. Cents appear only when a deal's own value has them. Totals are rounded once, after adding.
 - **R4** "Today" is the computer's local date.
 - **R5** Every screen has loading, empty and error states. An error says what happened and what to do next, and a failed save keeps what was typed.
 - **R6** Everything works by keyboard, including moving cards on the board. Color is never the only sign of a state.
 - **R7** With 500 organizations, 500 contacts, 500 deals and 5,000 activities, each screen is usable within 1 second, and searching or sorting responds within 200 ms on a typical laptop.
+- **R42** The app has a light and a dark mode, and starts in light. A toggle on every page switches between them, and everything follows, including charts, forms, dialogs and messages. Switching changes nothing else: what's typed, open or filtered stays as it is.
+- **R43** The mode is remembered in the browser, not the database. It's still there after a refresh and a restart, and `seed`, `clear` and `restore` don't change it. Another browser starts in light.
 
 ### Tables
 
@@ -275,14 +278,16 @@ All addresses start with `/api`.
 - After a save, all affected data is loaded again, including the dashboard. Data also reloads when the window regains focus, which keeps "late" and "overdue" right after midnight.
 - Board moves show at once and are sent one at a time, so quick moves are saved in order.
 - Add and edit forms open in a panel at the side, so the page behind stays in view.
+- The mode is applied before the page first shows, so dark mode never flashes white on loading. If the browser won't store the choice, the toggle still works until the page is reloaded.
+- Every color is a token in `frontend/src/theme.css`, with a light and a dark value. Components use the tokens and never check the mode.
 
 ### Look and feel
 
-**Mockup.** The app matches River, `docs/mockups/2-river.html`, with its screenshots beside it. Where the mockup and this spec differ, the spec wins.
+**Mockup.** The app matches River, `docs/mockups/2-river.html`, with its screenshots beside it. Where the mockup and this spec differ, the spec wins. The mockup shows light mode. Dark mode has the same layout, type and spacing, and only the colors change.
 
 **Type.** Instrument Sans for headings and text. JetBrains Mono for money, percentages, dates and counts. Instrument Serif only for the tagline beside the Accountable name at the top of the dashboard: "Your customers and sales in one place".
 
-**Color.**
+**Color in light mode.**
 
 | Use | Fill | Small text on white or the page background |
 |---|---|---|
@@ -294,14 +299,43 @@ All addresses start with `/api`.
 | Won | Midnight `#073B4C`, white text | Midnight |
 | Lost, secondary text | `#4A6B78`, white text | `#4A6B78` |
 
-- The exact brand colors are for shapes, chart marks and large text. Small text uses the darker shades in the last column, which all have at least 5:1 contrast on both backgrounds. Delete buttons are white on `#C2224B`.
+**Color in dark mode.** Fills are the same as in light mode, except Won.
+
+| Use | Fill | Small text on black or the page background |
+|---|---|---|
+| Main text | None | Sea Mist `#CDD8DB` |
+| Main buttons, New | Sea Green `#06D6A0`, Midnight text | `#5FE6C1` |
+| Qualified | Marigold `#FFC145`, Midnight text | `#FFD685` |
+| Proposal | Coral `#F78C6B`, Midnight text | Sea Mist |
+| Negotiation, information | Cerulean `#118AB2` | `#6CC5E2` |
+| Late, overdue, delete | Raspberry `#EF476F` | `#FF8FA7` |
+| Won | Sea Mist `#CDD8DB`, Midnight text | Sea Mist |
+| Lost | `#4A6B78`, white text | `#A3B8C0` |
+| Secondary text | None | `#A3B8C0` |
+
+**Color in both modes.**
+
+- The exact brand colors are for shapes, chart marks and large text. Small text uses the shades in the last column of each table, darker in light mode and lighter in dark. They all have at least 5:1 contrast on both of that mode's backgrounds. Delete buttons are white on `#C2224B`.
 - Raspberry is only for late, overdue and destructive things, so no stage uses it.
-- Sea Green, Marigold and Coral are faint against white, so every chart has visible labels in Midnight as well as color.
+- Sea Green, Marigold and Coral are faint against white, so every chart has visible labels as well as color, in Midnight in light mode and Sea Mist in dark.
 - Contact statuses are Lead in Marigold, Qualified in Cerulean and Customer in Sea Green, always with the word.
+- The logo, chart tooltips, ordinary messages and stage entry icons are Midnight with white in light mode, and Sea Mist with Midnight in dark. Error messages are white on `#C2224B` in both.
 
-**Surfaces.** The page is `#F0F4F5` with white rounded panels, no outlines and at most a soft shadow. The sidebar is a narrow white panel with a label under each icon, and the current section is filled with Sea Green. Tables use spacing and a light row tint instead of lines. Form fields have a `#F0F4F5` fill and a clear focus ring. No gradients, and no borders on a single edge.
+**Surfaces.** Panels are rounded, with no outlines and at most a soft shadow. Tables use spacing and a slight row tint instead of lines. Form fields have the page color as their fill and a clear focus ring. No gradients, and no borders on a single edge.
 
-**Late cards.** A pale Raspberry background (`#FDECF0`) and a label such as "Late 5 days".
+| Surface | Light mode | Dark mode |
+|---|---|---|
+| Page, form fields, pipeline cards | `#F0F4F5` | `#04232E` |
+| Panels, sidebar, dialogs, pipeline columns | White | Black |
+| Late cards | `#FDECF0` | `#3A1220` |
+
+- Pale fills, such as those behind stage labels, are light tints in light mode and deep shades of the same colors in dark.
+- Shadows don't show on black. In dark mode a wash of Midnight over the page sets dialogs and side panels apart from it, and a list opened from a form field, or a card being dragged, is filled with Midnight. A late card keeps its own color when dragged.
+- The browser's own controls, such as date pickers and scrollbars, follow the mode.
+
+**Sidebar.** A narrow panel with a label under each icon, and the current section filled with Sea Green. The mode toggle is at the bottom and always in view, in the style of the section links. It names the mode it switches to: a moon and "Dark mode" in light, a sun and "Light mode" in dark.
+
+**Late cards.** A late card has its own background, pale Raspberry in light mode and deep Raspberry in dark, and a label such as "Late 5 days".
 
 **Dashboard layout.** For a 1440-pixel screen, top to bottom:
 
@@ -309,9 +343,9 @@ All addresses start with `/api`.
 2. Deals needing attention, follow-ups and recent activity, side by side
 3. Revenue won (line), deals won (bar) and open pipeline by stage (columns), side by side
 
-**Pipeline layout.** White columns with grey cards. Above each open stage's column, a color block shows its total value, with the solid part showing expected revenue. The open value and expected revenue totals sit above Won and Lost.
+**Pipeline layout.** One panel for each column, with its cards in the page color. Above each open stage's column, a color block shows its total value, with the solid part showing expected revenue. The open value and expected revenue totals sit above Won and Lost.
 
-The app is light mode only, for a laptop or desktop screen. It works from 1280 pixels wide, and on narrower windows the page scrolls sideways.
+The app is for a laptop or desktop screen. It works from 1280 pixels wide, and on narrower windows the page scrolls sideways.
 
 **Motion.** Short and useful: a card lifts when dragged, and the color blocks above the board change height smoothly. The computer's reduced-motion setting is respected.
 
@@ -322,6 +356,7 @@ The app is light mode only, for a laptop or desktop screen. It works from 1280 p
 - **First-time setup needs the internet and two installs.** Node.js and uv must be installed first, and the first start downloads the libraries.
 - **There is no regular backup.** Copies are saved only before a reset, clear, restore or migration, and on the same disk. The database isn't encrypted, so a lost laptop means lost or exposed customer data. The setup instructions recommend disk encryption and copying the `data` folder somewhere safe.
 - **Sample dates get old.** They are set relative to the day the data is created, so after a few weeks most sample follow-ups are overdue. `npm run seed` makes them fresh.
+- **The mode belongs to one browser.** Clearing the browser's site data returns the app to light mode.
 - **Won and Lost columns keep growing.** This is fine at 500 deals, but a later version may need to hide old ones.
 
 ## Testing
@@ -329,6 +364,6 @@ The app is light mode only, for a laptop or desktop screen. It works from 1280 p
 - **Start-up (Node.js's own test runner):** the checks in R40, each with its message and fix.
 - **Backend (pytest):** stage rules, deletes and their counts, positions, required links, migrations, sample data, dashboard figures checked against hand-worked examples, month and year ends, and the seed, clear and restore commands, including failures partway.
 - **Frontend (Vitest):** money and dates, stage rules, table search and sort, board totals, form checks, and loading, empty and error states.
-- **End to end (Playwright, installed Chrome):** the main tasks in every section, including a restart, with any unexpected console error failing the test. One run uses 500 records of each kind to check R7.
+- **End to end (Playwright, installed Chrome):** the main tasks in every section, including a restart, with any unexpected console error failing the test. One run uses 500 records of each kind to check R7. Another checks that the mode toggle works and is remembered after a reload.
 - Tests use a temporary database and a fixed date, and the end-to-end tests start their own servers on other ports. They never touch `data/`.
-- **By hand:** use every section and action in a real browser and check each screen by eye against the brand. `docs/STATUS.md` records what was and wasn't checked.
+- **By hand:** use every section and action in a real browser and check each screen by eye against the brand, in light and dark mode. `docs/STATUS.md` records what was and wasn't checked.
