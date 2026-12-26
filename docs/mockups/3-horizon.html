@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Accountable</title>
+<!-- Mockup 3, Horizon. #dashboard and #pipeline switch screens. Fonts load from Google Fonts; the real app bundles them. -->
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400..700&display=swap">
+<style>
+:root{--mid:#073B4C;--mute:#4A6B78;--page:#F0F4F5;--rasp:#C2224B;--green:#06D6A0}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--page);color:var(--mid);font:15px/1.4 'Instrument Sans',system-ui,sans-serif;min-width:1280px}
+a{color:inherit;text-decoration:none}
+ul{list-style:none;padding:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid #118AB2;outline-offset:2px}
+h1{font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.02em}
+h2{font-size:17px;font-weight:600;letter-spacing:-.01em}
+small{font-size:13px;color:var(--mute)}
+b{font-weight:600}
+.num,.kpi strong,.count,.pct,.date,.val,.ax{font-family:'JetBrains Mono',monospace}
+.num{font-size:14px;font-weight:500}
+.val{font-size:12px;font-weight:600;fill:var(--mid)}
+.ax{font-size:11px;fill:var(--mute)}
+svg{display:block}
+.app{display:grid;min-height:100vh}
+.side{background:#fff}
+.side>div{position:sticky;top:0}
+.brand b{display:block;font-size:21px;letter-spacing:-.03em}
+.brand em{font:italic 16px/1.2 'Instrument Serif',serif;color:var(--mute)}
+[data-nav]{display:flex;align-items:center;gap:12px;font-weight:500}
+[data-nav][aria-current]{background:var(--green);font-weight:600}
+.panel{background:#fff;border-radius:18px;padding:22px 24px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:24px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--green);font-weight:600;padding:11px 18px;border-radius:12px;white-space:nowrap}
+.list{overflow:auto;scrollbar-width:thin;scrollbar-color:#CDD8DB transparent}
+.list li,.list li>a{display:flex;align-items:center;gap:12px}
+.list li{padding:8px 0}.list li>a{width:100%}
+.list small{white-space:nowrap}
+.grow{flex:1;min-width:0}
+.grow b,.grow small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow b{font-size:14.5px}
+.end{text-align:right}.end>*{display:block}
+.late,small.late{color:var(--rasp);font-weight:600}
+small.today{color:var(--mid);font-weight:600}
+.tick{flex:none;width:22px;height:22px;border-radius:7px;background:#DCE5E8}
+.tick:hover{background:var(--green)}
+.ico{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--page)}
+.ico.stage{background:var(--mid);color:#fff}
+.legend{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.legend i{width:12px;height:12px;border-radius:4px;margin-left:8px}
+.legend .solid{background:var(--mute)}.legend .pale{background:#CDD8DB}
+.sb,.fb{display:grid;align-items:center}
+.sb .num,.fb .num{text-align:right}.sb small{display:block;font-size:12px}
+.nm{font-size:14px;font-weight:500}
+.track>div{height:100%;border-radius:6px}.track>div>div{height:100%;border-radius:6px}
+.tip{position:fixed;z-index:9;background:var(--mid);color:#fff;padding:7px 11px;border-radius:9px;font-size:13px;pointer-events:none}
+/* Board */
+[data-page=Pipeline]{height:100vh;display:flex;flex-direction:column}
+.board{flex:1;min-height:0;display:grid;gap:12px}
+.col{display:flex;flex-direction:column;min-height:0;min-width:0}
+.col h2{display:flex;align-items:center;gap:8px}
+.count{margin-left:auto;font-size:13px;font-weight:500}
+.sums small{font-size:12px}
+.sums>div{display:flex;justify-content:space-between;align-items:baseline}
+.sums .num{font-size:13px}
+.cards{flex:1;overflow:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:8px}
+.card{flex:none;cursor:grab;padding:11px 12px;border-radius:12px;line-height:1.3}
+.card b,.card small{display:block}.card b{font-size:14px}
+.card .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
+.card .num{font-weight:600}.pct,.date{font-size:12px;color:var(--mute)}
+.date{display:flex;justify-content:space-between;gap:6px;margin-top:3px}
+.date .late{font-family:'Instrument Sans',sans-serif;font-size:13px}
+.add{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px;padding:10px;border-radius:12px;margin-top:8px}
+.totals{display:flex;gap:32px;align-items:center}
+main{min-width:0}
+.totals div>*{display:block}.totals .num{font-size:20px;font-weight:600;letter-spacing:-.02em}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
+/* Horizon */
+.app{grid-template-columns:200px 1fr}
+.side{padding:26px 12px}.side>div{top:26px}
+.brand{padding:0 10px 24px}
+[data-nav]{padding:10px;border-radius:999px;margin-bottom:4px;padding-left:14px}
+[data-page=Dashboard]{display:grid;grid-template-columns:1fr 340px}
+.center{padding:26px 24px 28px;min-width:0}
+.todo{background:#fff;padding:26px 22px}
+.todo .in{position:sticky;top:26px}
+.todo .list{max-height:372px;padding-right:12px}
+.act{columns:2;column-gap:32px}.act li{break-inside:avoid}.todo .grow b{white-space:normal}.todo h2{font-size:19px}.todo .head+ul+.head{margin-top:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,auto);gap:12px;margin:18px 0}
+.kpi{border-radius:18px;padding:14px 16px;background:var(--mid);color:#fff}
+.kpi:nth-child(1){background:#06D6A0;color:var(--mid)}.kpi:nth-child(2){background:#FFC145;color:var(--mid)}.kpi:nth-child(3){background:#F78C6B;color:var(--mid)}
+.kpi>*{display:block}.kpi span{font-size:13.5px;font-weight:600}.kpi small{display:none}.kpi strong{font-size:24px;font-weight:700;letter-spacing:-.045em}
+.hz{position:relative;margin-top:4px}
+.hz .zone{position:absolute;top:24px;bottom:0;left:0;background:#FDECF0;border-radius:12px}
+.hz .wk{position:absolute;top:0;font:11px 'JetBrains Mono';color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.hz .now{position:absolute;top:20px;bottom:0;width:3px;margin-left:-1px;border-radius:2px;background:var(--mid)}
+.hz .nowl{position:absolute;top:-3px;transform:translateX(-50%);background:var(--mid);color:#fff;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;z-index:2}
+.pin{position:absolute;display:flex;align-items:center;gap:7px;height:26px;font-size:13px;font-weight:600;white-space:nowrap;background:#fff;border-radius:99px;padding:0 9px 0 6px}
+.pin.l{flex-direction:row-reverse;padding:0 6px 0 9px}
+.pin.d{background:var(--page)}.pin i{flex:none;width:14px;height:14px;border-radius:50%}.pin .num{font-size:12px}
+.pin.over{background:#fff;color:var(--rasp)}
+.g2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:16px}.g2.e{grid-template-columns:1fr 1fr}
+.g2 .panel{padding:20px}
+.sb{grid-template-columns:86px 1fr 92px;gap:10px;padding:8px 0}.sb .track{height:20px}
+.fb{grid-template-columns:86px 1fr 90px;gap:10px;padding:8px 0}.fb .track{height:26px}
+.center>.panel:last-child{margin-top:16px}
+[data-page=Pipeline]{padding:26px 24px 24px;min-width:0}
+.board{grid-template-columns:repeat(4,1.18fr) .9fr .9fr;margin-top:18px;gap:14px}
+.col h2{background:var(--c);color:var(--ink);font-size:19px;font-weight:700;padding:11px 14px;border-radius:14px}.col h2 .count{font-size:19px;font-weight:700}
+.col h2 i{display:none}
+.sums{padding:10px 14px 12px}
+.card{background:var(--tint);border-radius:14px;padding:12px 14px}.is-late{background:#fff;box-shadow:0 0 0 2px #EF476F inset}
+.closed .card{padding:9px 12px}.closed .pct{display:none}.closed .row{margin-top:4px}.closed h2{font-size:19px}
+.pct,.date,.card small{color:#35525E}
+.add{background:#fff}
+</style></head><body>
+<div class="app"><aside class="side"><div id="side"></div></aside>
+<main data-page="Dashboard"><div class="center"><div class="top"><h1>Friday, December 25</h1><button class="btn" id="b1">Add deal</button></div>
+<div class="kpis" id="kpis"></div>
+<section class="panel"><div class="head"><h2>Closing dates and follow-ups</h2><small>Each dot or icon marks the date</small></div><div class="hz" id="hz"></div></section>
+<div class="g2"><section class="panel"><div class="head"><h2>Revenue won each month</h2><small>2026</small></div><div id="lc"></div></section><section class="panel"><div class="head"><h2>Deals won each month</h2><small>2026</small></div><div id="bc"></div></section></div>
+<div class="g2 e"><section class="panel"><div class="head"><h2>Open pipeline</h2><span id="lg"></span></div><div id="sb"></div></section><section class="panel"><div class="head"><h2>Value reaching each stage</h2><small>Last 12 months</small></div><div id="fn"></div></section></div>
+<section class="panel"><div class="head"><h2>Recent activity</h2></div><ul class="list act" id="rec"></ul></section></div>
+<aside class="todo"><div class="in"><div class="head"><h2>Deals needing attention</h2><small id="na"></small></div><ul class="list" id="att"></ul><div class="head"><h2>Follow-ups</h2><small id="nf"></small></div><ul class="list" id="fol"></ul></div></aside></main>
+<main data-page="Pipeline" hidden><div class="top"><h1>Pipeline</h1><div class="totals"><div><small>Open value</small><span class="num" id="ov"></span></div><div><small>Expected revenue</small><span class="num" id="oe"></span></div><button class="btn" id="b2">Add deal</button></div></div><div class="board" id="board"></div></main></div>
+<script>
+// Sample data. Every figure on both screens is worked out from these records.
+const TODAY = '2026-12-25';
+const STAGES = [
+  { k: 'New', c: '#06D6A0', ink: '#073B4C', tint: '#D8F7EE', p: 10 },
+  { k: 'Qualified', c: '#FFC145', ink: '#073B4C', tint: '#FFF0D0', p: 25 },
+  { k: 'Proposal', c: '#F78C6B', ink: '#073B4C', tint: '#FDE4DB', p: 50 },
+  { k: 'Negotiation', c: '#118AB2', ink: '#FFFFFF', tint: '#D5EAF2', p: 75 },
+  { k: 'Won', c: '#073B4C', ink: '#FFFFFF', tint: '#DCE5E8', p: 100 },
+  { k: 'Lost', c: '#4A6B78', ink: '#FFFFFF', tint: '#E4EAEC', p: 0 },
+];
+const ST = Object.fromEntries(STAGES.map(s => [s.k, s]));
+const OPEN = STAGES.slice(0, 4);
+const deals = [
+  ['Cold storage monitoring', 'Harbor Foods', 'New', 18500, 10, '2027-02-12'],
+  ['Staff scheduling pilot', 'Juniper Hotels', 'New', 9800, 10, '2027-01-29'],
+  ['Clinic intake forms', 'Lakeside Dental', 'New', 12400, 15, '2027-02-26'],
+  ['Route planning', 'Tidewater Freight', 'New', 31000, 10, '2027-03-10'],
+  ['Spring catalog site', 'Fern & Finch', 'New', 14200, 10, '2027-01-18'],
+  ['Meter data service', 'Northgate Energy', 'New', 42000, 10, '2027-03-24'],
+  ['Parts ordering portal', 'Ridgeline Tools', 'New', 22500, 10, '2027-02-05'],
+  ['Annual support plan', 'Marlow Legal', 'Qualified', 16800, 25, '2027-01-08'],
+  ['Warehouse scanners', 'Cobalt Supply', 'Qualified', 38400, 25, '2026-12-19'],
+  ['Member app refresh', 'Summit Gyms', 'Qualified', 27500, 30, '2027-01-22'],
+  ['Payroll move', 'Orchard Schools', 'Qualified', 33600, 25, '2027-02-19'],
+  ['Site safety training', 'Beacon Builders', 'Qualified', 11900, 25, '2026-12-31'],
+  ['Fleet tracking', 'Prairie Couriers', 'Qualified', 29000, 25, '2027-02-02'],
+  ['Kitchen refit, phase 2', 'Harbor Foods', 'Proposal', 46500, 50, '2026-12-13'],
+  ['Booking system', 'Juniper Hotels', 'Proposal', 52000, 60, '2027-01-14'],
+  ['Records archive', 'Marlow Legal', 'Proposal', 19700, 50, '2026-12-29'],
+  ['Solar survey', 'Northgate Energy', 'Proposal', 36000, 50, '2027-01-27'],
+  ['Lab equipment lease', 'Alder Biotech', 'Proposal', 58500, 40, '2027-02-09'],
+  ['Regional rollout', 'Tidewater Freight', 'Negotiation', 74000, 75, '2026-12-22'],
+  ['Three-year contract', 'Cobalt Supply', 'Negotiation', 61500, 80, '2026-12-30'],
+  ['Crew app licenses', 'Beacon Builders', 'Negotiation', 24800, 75, '2027-01-06'],
+  ['Data room setup', 'Alder Biotech', 'Negotiation', 33200, 75, '2026-12-16'],
+  ['Franchise package', 'Summit Gyms', 'Negotiation', 47000, 70, '2027-01-20'],
+].map(([name, org, stage, value, prob, close]) => ({ name, org, stage, value, prob, close }));
+const ORGS = ['Copperfield Print', 'Harbor Foods', 'Willow Vets', 'Beacon Builders', 'Quarry Stone', 'Juniper Hotels', 'Marlow Legal', 'Prairie Couriers', 'Summit Gyms', 'Lantern Books', 'Cobalt Supply', 'Orchard Schools', 'Alder Biotech'];
+const JOBS = ['Website rebuild', 'Support contract', 'Stock system', 'Staff training', 'Online ordering', 'Network upgrade', 'Reporting setup'];
+const WON = [[14200, 9600], [18400, 12500, 7300], [22100, 15800], [19500, 14600, 11200], [26400, 17900, 8800], [31200, 16500, 12900, 9400], [24300, 13700], [28800, 21400, 10600], [36500, 18200, 14900, 12300], [29700, 24100, 15300], [41200, 26800, 17600, 9900], [38500, 27400, 16200]];
+let n = 0;
+WON.forEach((vals, m) => vals.forEach((value, i) => {
+  deals.push({ name: JOBS[n % 7], org: ORGS[(n * 5) % 13], stage: 'Won', value, prob: 100, close: `2026-${String(m + 1).padStart(2, '0')}-${String(21 - i * 6).padStart(2, '0')}` });
+  n++;
+}));
+[['Loyalty cards', 'Lantern Books', 8900, 'New', '2026-12-10'], ['Call center move', 'Prairie Couriers', 41000, 'Proposal', '2026-11-18'], ['Security review', 'Marlow Legal', 23500, 'Negotiation', '2026-10-27'], ['Packaging line', 'Copperfield Print', 36800, 'Proposal', '2026-09-15'], ['Class booking', 'Summit Gyms', 12700, 'Qualified', '2026-08-04'], ['Drainage survey', 'Quarry Stone', 17600, 'Qualified', '2026-06-23'], ['Patient reminders', 'Willow Vets', 9400, 'New', '2026-05-12'], ['Library system', 'Orchard Schools', 28300, 'Negotiation', '2026-03-19']]
+  .forEach(([name, org, value, from, close]) => deals.push({ name, org, stage: 'Lost', value, prob: 0, close, from }));
+const followUps = [
+  ['call', 'Call about the revised quote', 'Dana Reyes', 'Harbor Foods', '2026-12-18'],
+  ['email', 'Send the signed terms', 'Owen Castellano', 'Alder Biotech', '2026-12-21'],
+  ['call', 'Check who approves the budget', 'Priya Nair', 'Cobalt Supply', '2026-12-23'],
+  ['email', 'Reply with rollout dates', 'Marcus Bell', 'Tidewater Freight', '2026-12-25'],
+  ['call', 'Confirm the site visit', 'Lena Fischer', 'Beacon Builders', '2026-12-28'],
+  ['note', 'Prepare the archive proposal', 'Grace Okafor', 'Marlow Legal', '2026-12-29'],
+  ['call', 'Talk through room types', 'Tomas Lind', 'Juniper Hotels', '2027-01-05'],
+  ['email', 'Share the member survey', 'Ivy Chen', 'Summit Gyms', '2027-01-11'],
+].map(([type, text, who, org, due]) => ({ type, text, who, org, due }));
+const activity = [
+  ['stage', 'Moved from Proposal to Negotiation', 'Three-year contract', 'Today, 9:40 AM'],
+  ['call', 'Agreed the scope for all four depots', 'Marcus Bell', 'Today, 9:05 AM'],
+  ['email', 'Sent the updated price list', 'Priya Nair', 'Yesterday, 4:20 PM'],
+  ['stage', 'Moved from New to Qualified', 'Fleet tracking', 'Yesterday, 2:15 PM'],
+  ['note', 'Prefers a January start', 'Tomas Lind', 'Yesterday, 11:30 AM'],
+  ['call', 'Left a message about the lease', 'Owen Castellano', 'Dec 23, 3:45 PM'],
+  ['stage', 'Moved from Negotiation to Won', 'Website rebuild', 'Dec 21, 5:10 PM'],
+  ['email', 'Asked for two references', 'Grace Okafor', 'Dec 21, 10:25 AM'],
+  ['note', 'Budget is set in the first week of January', 'Ivy Chen', 'Dec 18, 1:50 PM'],
+  ['call', 'Talked through the training dates', 'Lena Fischer', 'Dec 17, 9:15 AM'],
+];
+
+// Helpers
+const $ = s => document.querySelector(s);
+const ms = d => Date.parse(d + 'T00:00:00Z');
+const off = d => Math.round((ms(d) - ms(TODAY)) / 864e5);
+const usd = v => '$' + Math.round(v).toLocaleString('en-US');
+const k = v => v ? '$' + Math.round(v / 1000) + 'k' : '$0';
+const day = d => new Date(ms(d)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+const plural = (c, w) => `${c} ${w}${c === 1 ? '' : 's'}`;
+const isOpen = d => d.stage !== 'Won' && d.stage !== 'Lost';
+const isLate = d => isOpen(d) && off(d.close) < 0;
+const col = s => { const ds = deals.filter(d => d.stage === s); return { ds, value: sum(ds, d => d.value), exp: sum(ds, d => d.value * d.prob / 100) }; };
+const open = deals.filter(isOpen), openValue = sum(open, d => d.value), openExp = sum(open, d => d.value * d.prob / 100);
+const late = open.filter(isLate).sort((a, b) => off(a.close) - off(b.close));
+const soon = open.filter(d => off(d.close) >= 0 && off(d.close) <= 7).sort((a, b) => off(a.close) - off(b.close));
+const overdue = followUps.filter(f => off(f.due) < 0);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const months = MONTHS.map((m, i) => { const ds = deals.filter(d => d.stage === 'Won' && +d.close.slice(5, 7) === i + 1); return { m, count: ds.length, value: sum(ds, d => d.value) }; });
+const FUN = STAGES.slice(0, 5);
+const reach = FUN.map((s, i) => ({ ...s, value: sum(deals, d => FUN.findIndex(x => x.k === (d.stage === 'Lost' ? d.from : d.stage)) >= i ? d.value : 0) }));
+const svg = (d, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  Dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  Organizations: '<path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M15 10h3a2 2 0 0 1 2 2v9M2 21h20M8 8h3M8 12h3M8 16h3"/>',
+  Contacts: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 4.2a4 4 0 0 1 0 7.6M19 14.8a6 6 0 0 1 3 5.2v1"/>',
+  Deals: '<path d="M12 2v20M17 6H9.500a3.500 3.500 0 0 0 0 7h5a3.500 3.500 0 0 1 0 7H6"/>',
+  Pipeline: '<rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="11" rx="1.5"/><rect x="17" y="3" width="4" height="15" rx="1.5"/>',
+  call: '<path d="M21 16.500v3a2 2 0 0 1-2.200 2A18 18 0 0 1 2.500 5.200 2 2 0 0 1 4.500 3h3l1.800 4.500L7 9a14 14 0 0 0 8 8l1.500-2.300z"/>',
+  email: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  note: '<path d="M5 3h10l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 12h8M8 16h5"/>',
+  stage: '<path d="M4 12h15M13 6l6 6-6 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+};
+const lateText = d => `Late ${plural(-off(d), 'day')}`;
+const closes = d => off(d) === 0 ? 'Closes today' : off(d) === 1 ? 'Closes tomorrow' : `Closes ${day(d)}`;
+const due = d => off(d) < 0 ? `Overdue ${plural(-off(d), 'day')}` : off(d) === 0 ? 'Due today' : `Due ${day(d)}`;
+const chip = s => `<span class="chip" style="background:${ST[s].tint}"><i style="background:${ST[s].c}"></i>${s}</span>`;
+
+// Building blocks used by all three mockups
+const nav = () => ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline'].map(p => {
+  const live = p === 'Dashboard' || p === 'Pipeline';
+  return `<a data-nav="${p}" ${live ? `href="#${p.toLowerCase()}"` : 'aria-disabled="true" title="Not part of this mockup"'}>${svg(ICON[p])}<span>${p}</span></a>`;
+}).join('');
+const brand = '<div class="brand"><b>Accountable</b><em>Your customers and sales in one place</em></div>';
+const kpis = () => [
+  ['Open pipeline', usd(openValue), plural(open.length, 'open deal')],
+  ['Expected revenue', usd(openExp), 'Value times probability'],
+  ['Revenue won this month', usd(months[11].value), `${usd(months[10].value)} in November`],
+  ['Deals won this month', months[11].count, `${months[10].count} in November`],
+].map(([l, v, s]) => `<div class="kpi"><span>${l}</span><strong>${v}</strong><small>${s}</small></div>`).join('');
+const attention = () => [...late, ...soon].map(d => `<li><a href="#dashboard"><span class="grow"><b>${d.name}</b><small>${d.org}, ${d.stage}</small></span><span class="end"><span class="num">${usd(d.value)}</span><small class="${isLate(d) ? 'late' : ''}">${isLate(d) ? lateText(d.close) : closes(d.close)}</small></span></a></li>`).join('');
+const follow = () => followUps.map(f => `<li><button class="tick" aria-label="Mark done: ${f.text}"></button><span class="grow"><b>${f.text}</b><small>${f.who}, ${f.org}</small></span><small class="${off(f.due) < 0 ? 'late' : off(f.due) === 0 ? 'today' : ''}">${due(f.due)}</small></li>`).join('');
+const recent = () => activity.map(([t, text, who, when]) => `<li><span class="ico ${t}">${svg(ICON[t], 16)}</span><span class="grow"><b>${text}</b><small>${who}</small></span><small>${when}</small></li>`).join('');
+const legend = '<span class="legend"><i class="solid"></i>Expected<i class="pale"></i>Total value</span>';
+const board = () => STAGES.map(s => {
+  const c = col(s.k);
+  const ds = isOpen({ stage: s.k }) ? c.ds : [...c.ds].sort((a, b) => ms(b.close) - ms(a.close));
+  return `<section class="col ${isOpen({ stage: s.k }) ? '' : 'closed'}" style="--c:${s.c};--tint:${s.tint};--ink:${s.ink}"><header><h2><i></i>${s.k}<span class="count">${ds.length}</span></h2><div class="sums"><div><small>Total</small><span class="num">${usd(c.value)}</span></div><div><small>Expected</small><span class="num">${usd(c.exp)}</span></div></div></header><div class="cards">${ds.map(d => `<article tabindex="0" class="card ${isLate(d) ? 'is-late' : ''}"><b>${d.name}</b><small>${d.org}</small><div class="row"><span class="num">${usd(d.value)}</span><span class="pct">${d.prob}%</span></div><div class="date">${isLate(d) ? `<span class="late">${lateText(d.close)}</span>` : ''}<span>${day(d.close)}</span></div></article>`).join('')}</div><button class="add">${svg(ICON.plus, 16)}Add deal</button></section>`;
+}).join('');
+
+// Charts, drawn to the width of their container
+function lineChart(el, o = {}) {
+  const W = el.clientWidth, H = o.h || 230, L = 46, R = 34, T = 30, B = 28, max = 100000;
+  const x = i => L + i * (W - L - R) / 11, y = v => H - B - v / max * (H - T - B);
+  const pts = months.map((m, i) => `${x(i)},${y(m.value)}`), peak = months.reduce((a, m, i) => m.value > months[a].value ? i : a, 0);
+  const lab = i => `<text x="${x(i)}" y="${y(months[i].value) - 13}" text-anchor="middle" class="val">${usd(months[i].value)}</text>`;
+  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Revenue won each month in 2026. December: ${usd(months[11].value)}">
+  ${[0, 25000, 50000, 75000, 100000].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#E4EBED"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" class="ax">${k(v)}</text>`).join('')}
+  ${o.area ? `<polygon points="${x(0)},${y(0)} ${pts.join(' ')} ${x(11)},${y(0)}" fill="${o.area}"/>` : ''}
+  <polyline points="${pts.join(' ')}" fill="none" stroke="${o.c}" stroke-width="${o.w || 3}" stroke-linejoin="round" stroke-linecap="round"/>
+  ${months.map((m, i) => `<circle cx="${x(i)}" cy="${y(m.value)}" r="${i === 11 ? 6 : 4}" fill="${o.dot || o.c}" stroke="#fff" stroke-width="2"/><text x="${x(i)}" y="${H - 6}" text-anchor="middle" class="ax">${m.m}</text>`).join('')}
+  ${lab(peak)}${peak >= 10 ? '' : lab(11)}
+  ${months.map((m, i) => `<rect x="${x(i) - 20}" y="0" width="40" height="${H}" fill="transparent" data-tip="${m.m} 2026: ${usd(m.value)}"/>`).join('')}</svg>`;
+}
+function barChart(el, o = {}) {
+  const W = el.clientWidth, H = o.h || 230, T = 24, B = 28, step = W / 12, bw = Math.min(28, step - 8), u = (H - T - B) / 4;
+  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Deals won each month in 2026. December: ${months[11].count}">${months.map((m, i) => {
+    const X = i * step + (step - bw) / 2, h = m.count * u, top = H - B - h;
+    const body = o.blocks ? Array.from({ length: m.count }, (_, j) => `<rect x="${X}" y="${H - B - (j + 1) * u + 3}" width="${bw}" height="${u - 3}" rx="4" fill="${o.c}"/>`).join('')
+      : `<path d="M${X} ${H - B}V${top + 4}q0-4 4-4h${bw - 8}q4 0 4 4V${H - B}z" fill="${o.c}"/>`;
+    return `<g data-tip="${m.m} 2026: ${plural(m.count, 'deal')} won"><rect x="${i * step}" y="0" width="${step}" height="${H}" fill="transparent"/>${body}<text x="${X + bw / 2}" y="${top - 7}" text-anchor="middle" class="val">${m.count}</text><text x="${X + bw / 2}" y="${H - 6}" text-anchor="middle" class="ax">${m.m}</text></g>`;
+  }).join('')}</svg>`;
+}
+const stageBars = () => { const max = Math.max(...OPEN.map(s => col(s.k).value)); return OPEN.map(s => { const c = col(s.k); return `<div class="sb" data-tip="${s.k}: ${usd(c.value)} total, ${usd(c.exp)} expected"><span class="nm">${s.k}</span><div class="track"><div style="width:${c.value / max * 100}%;background:${s.tint}"><div style="width:${c.exp / c.value * 100}%;background:${s.c}"></div></div></div><span class="num">${usd(c.exp)}<small>of ${usd(c.value)}</small></span></div>`; }).join(''); };
+const stageCols = () => { const max = Math.max(...OPEN.map(s => col(s.k).value)); return OPEN.map(s => { const c = col(s.k); return `<div class="sc" data-tip="${s.k}: ${usd(c.value)} total, ${usd(c.exp)} expected"><span class="num">${usd(c.value)}</span><div class="bar" style="height:${c.value / max * 118}px;background:${s.tint}"><div style="height:${c.exp / c.value * 100}%;background:${s.c}"></div></div><span class="num sm">${usd(c.exp)}</span><small>${s.k}</small></div>`; }).join(''); };
+const funnelBars = cls => reach.map(s => `<div class="fb ${cls}" data-tip="${usd(s.value)} reached ${s.k}"><span class="nm">${s.k}</span><div class="track"><div style="width:${s.value / reach[0].value * 100}%;background:${s.c}"></div></div><span class="num">${usd(s.value)}</span></div>`).join('');
+
+// Page set-up: screen switching and chart tooltips
+function start(draw) {
+  const go = () => {
+    const p = location.hash === '#pipeline' ? 'Pipeline' : 'Dashboard';
+    document.querySelectorAll('[data-page]').forEach(e => e.hidden = e.dataset.page !== p);
+    document.querySelectorAll('[data-nav]').forEach(e => e.dataset.nav === p ? e.setAttribute('aria-current', 'page') : e.removeAttribute('aria-current'));
+    document.title = `${p} | Accountable`;
+    if (p === 'Dashboard') { draw(); draw(); } // twice, so the widths allow for the scrollbar
+    scrollTo(0, 0);
+  };
+  const tip = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'tip', hidden: true }));
+  addEventListener('mousemove', e => {
+    const t = e.target.closest?.('[data-tip]');
+    tip.hidden = !t;
+    if (t) { tip.textContent = t.dataset.tip; tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = e.clientY + 16 + 'px'; }
+  });
+  addEventListener('hashchange', go);
+  addEventListener('resize', go);
+  document.fonts.ready.then(go);
+}
+
+// Horizon
+$('#att').innerHTML = attention(); $('#fol').innerHTML = follow(); $('#rec').innerHTML = recent(); $('#board').innerHTML = board();
+$('#na').textContent = plural(late.length + soon.length, 'deal'); $('#nf').textContent = `${followUps.length} to do`;
+$('#ov').textContent = usd(openValue); $('#oe').textContent = usd(openExp);
+['#b1', '#b2'].forEach(b => $(b).insertAdjacentHTML('afterbegin', svg(ICON.plus, 18)));
+$('#side').innerHTML = brand + nav();
+$('#kpis').innerHTML = kpis();
+// The horizon: each deal and follow-up sits at its date, late ones left of today
+function horizon(el) {
+  const W = el.clientWidth, A = -26, Z = 26, x = d => (d - A) / (Z - A) * W;
+  el.innerHTML = `<div class="zone" style="width:${x(0)}px"></div>${[-21, -14, -7, 7, 14, 21].map(d => `<span class="wk" style="left:${x(d)}px">${day(new Date(ms(TODAY) + d * 864e5).toISOString().slice(0, 10))}</span>`).join('')}<div class="now" style="left:${x(0)}px"></div><span class="nowl" style="left:${x(0)}px">Today</span>`;
+  let base = 34;
+  const place = items => {
+    const rows = [];
+    items.forEach(([d, html, cls, tip]) => {
+      const left = d < 0 || d > 14, e = document.createElement('span');
+      e.className = `pin ${left ? 'l' : ''} ${cls}`; e.innerHTML = html; e.dataset.tip = tip; el.append(e);
+      const w = e.offsetWidth, s = left ? x(d) - w + 12 : x(d) + (d === 0 ? 6 : -12);
+      let r = 0; while ((rows[r] ||= []).some(([p, q]) => s < q + 6 && s + w > p - 6)) r++;
+      rows[r].push([s, s + w]); e.style.left = s + 'px'; e.style.top = base + r * 31 + 'px';
+    });
+    base += rows.length * 31 + 8;
+  };
+  place(open.filter(d => off(d.close) >= A && off(d.close) <= Z).sort((a, b) => off(a.close) - off(b.close)).map(d => [off(d.close), `<i style="background:${ST[d.stage].c}"></i>${d.name}<span class="num">${k(d.value)}</span>`, isLate(d) ? 'over' : 'd', `${d.name}, ${d.org}: ${usd(d.value)}, ${d.stage}, ${isLate(d) ? lateText(d.close) : closes(d.close)}`]));
+  place(followUps.map(f => [off(f.due), `${svg(ICON[f.type], 14)}${f.who}`, off(f.due) < 0 ? 'over' : 'd', `${f.text}: ${due(f.due)}`]));
+  el.style.height = base + 'px';
+}
+start(() => { horizon($('#hz')); lineChart($('#lc'), { c: '#118AB2', h: 200 }); barChart($('#bc'), { c: '#073B4C', blocks: true, h: 200 }); });
+$('#sb').innerHTML = stageBars(); $('#fn').innerHTML = funnelBars(''); $('#lg').innerHTML = legend;
+</script>
+</body></html>

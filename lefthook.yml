@@ -1,0 +1,29 @@
+# git runs these before each commit. The tests are left to `npm run check`, so that committing stays quick.
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      group:
+        jobs:
+          - name: prettier
+            run: npx --no-install prettier --write --ignore-unknown --log-level warn {staged_files}
+            stage_fixed: true
+          - name: ruff-format
+            glob: '*.py'
+            run: uv run ruff format --force-exclude {staged_files}
+            stage_fixed: true
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            run: npm run lint:eslint
+          - name: ruff
+            run: npm run lint:ruff
+          - name: ty
+            run: npm run lint:ty
+          - name: types
+            run: npm run typecheck
+          - name: gitleaks
+            run: gitleaks git . --pre-commit --staged --redact --verbose --no-banner
+            fail_text: 'gitleaks found a secret, listed above, or is not installed: https://github.com/gitleaks/gitleaks#installing'

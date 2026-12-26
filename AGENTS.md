@@ -4,9 +4,28 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/intent.md`: what we're building
+- `docs/spec.md`: the whole product as it stands today. Read this first
+- `docs/changes/<branch name>/`: one folder for each change, with its `intent.md` and `plan.md`. Read only the current change's folder, the one named after the branch you're on. The others are history
 - `docs/TECH_STACK.md`: the stack
-- `docs/BRAND.md`: the look, for UI work
+- `docs/STANDARDS.md`: the coding standards. Read this before you write or change code
 - `docs/STATUS.md`: what's done so far
 
+## Checks
+
+Run `npm test` before you call a piece of work finished, and fix what it finds. Never weaken a rule to make it pass; if a rule doesn't suit the project, ask first. It checks formatting, lint rules, complexity, types and secrets, and runs every unit test (scripts, backend and frontend), which must cover at least 80% of the code. If all of that passes, it runs every end-to-end test. It fails if anything fails. `npm run check` is the same command. It takes about 3 minutes, needs Google Chrome and [gitleaks](https://github.com/gitleaks/gitleaks#installing), and never touches the app's own data.
+
+Fix the cause of a failure; never skip, delete or loosen a test to make it pass.
+
+While you work, `npm run check:quick` runs everything except the end-to-end tests, and `npm run format` fixes the formatting.
+
+To run one part: `npm run lint:prettier`, `lint:eslint`, `lint:ruff-format`, `lint:ruff`, `lint:ty`, `lint:secrets`, `typecheck`, `test:scripts`, `test:backend`, `test:frontend` or `test:e2e`.
+
+Hooks run some of this for you:
+
+- Before each commit, lefthook (`lefthook.yml`) formats the staged files, then runs lint, types and gitleaks. Don't skip it with `--no-verify`
+- When Claude Code finishes a turn, `scripts/stop-hook.mjs` runs `npm run check:quick` and sends back any failure once. Fix it before you stop again, because the second stop isn't checked
+- `scripts/env-hook.mjs` blocks Claude Code's edits to `.env`, and every shell command that names it. Only the person edits `.env`
+
 Update `docs/STATUS.md` when you finish a piece of work
+
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`

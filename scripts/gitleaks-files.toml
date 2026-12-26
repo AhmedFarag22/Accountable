@@ -1,0 +1,12 @@
+title = "Secrets in the project's files"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env is where secrets belong. The scan of git's history still reports one that gets committed."
+paths = ['''^\.env$''']
+
+[[allowlists]]
+description = "Installed libraries, which git ignores, aren't the project's own files."
+paths = ['''^(node_modules|\.venv)[\\/]''']
