@@ -50,7 +50,7 @@ Two Claude Code subagents are in `.claude/agents/`, and both run on Sonnet. Clau
 
 ## CI
 
-On every push to any branch, GitHub Actions (`.github/workflows/ci.yml`) looks for secrets in git's history, then runs `npm run check` on Linux. If it fails after the end-to-end tests start, the run's page has the Playwright report to download.
+On every push to any branch, GitHub Actions (`.github/workflows/ci.yml`) looks for secrets in git's history, then runs `npm run check:quick` on Linux. It leaves out the end-to-end tests, so run `npm run check` on your own computer before each merge.
 
 ## Improving the harness
 
