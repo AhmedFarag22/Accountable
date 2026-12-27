@@ -11,7 +11,7 @@ You check the running app in the browser and report anything off-brand or broken
 
 ## Before you start
 
-Read `docs/spec.md`. "Look and feel" matters most, along with the requirements for each page you check. The brand skill is already loaded.
+Read `docs/spec.md`, then `app.md`, `records.md` and `look-and-feel.md` in `docs/specs/`, and the area file for each page you check. `look-and-feel.md` matters most, along with the requirements for each page. The brand skill is already loaded.
 
 The app runs at `http://127.0.0.1:5173`. If it doesn't load, stop and say that it needs `npm run dev`. You can't start it yourself.
 

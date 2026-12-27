@@ -4,12 +4,14 @@ Every change is reviewed against this policy before it merges. The reviewer repo
 
 ## Passes
 
+The spec is `docs/spec.md`, the summary and index, plus the area files in `docs/specs/`. Read the summary, then every area file the change touches, including any it should have updated but didn't.
+
 Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra. Where the spec says "always", "never" or "every", try the edges, such as a small window or each way of starting the app.
-- **Described in spec.md:** flag any code that does something `docs/spec.md` doesn't describe.
+- **Matches the spec and plan.md:** the change does what `docs/spec.md`, the area files and `plan.md` say, with nothing missing and nothing extra. Where the spec says "always", "never" or "every", try the edges, such as a small window or each way of starting the app.
+- **Described in the spec:** flag any code that does something the spec doesn't describe, and any area file, or summary or index in `docs/spec.md`, that the change leaves out of date.
 - **Follows STANDARDS.md:** the code follows the guidelines in `docs/STANDARDS.md`.
 
 ## Important

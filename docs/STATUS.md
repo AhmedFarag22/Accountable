@@ -1,6 +1,6 @@
 # Status
 
-The first version of Accountable is built: all seven phases of `docs/changes/mvp/plan.md`, in the River design (`docs/mockups/2-river.html`). `docs/spec.md` describes the whole product as it stands. `npm test` passes.
+The first version of Accountable is built: all seven phases of `docs/changes/mvp/plan.md`, in the River design (`docs/mockups/2-river.html`). `docs/spec.md` summarizes the whole product as it stands, and `docs/specs/` has the detail, with one file for each area. `npm test` passes.
 
 Dark mode is built too: all four phases of `docs/changes/dark-mode/plan.md`, with screenshots of both modes beside it. The toggle is at the bottom of the sidebar.
 
@@ -46,7 +46,7 @@ The two Claude Code hooks are in `.claude/settings.json`, and other coding agent
 Two Claude Code subagents are in `.claude/agents/`, and both run on Sonnet. Claude Code loads them when it starts.
 
 - **reviewer:** reviews a branch or a commit against `docs/REVIEW.md` and reports its findings by severity. It has no editing tools, and a hook (`scripts/read-only-hook.mjs`) blocks every shell command that isn't on a short list of ones that only read.
-- **ui-check:** checks the running app in the browser against the brand skill and `docs/spec.md`. Start the app first. Its screenshots go in `.playwright-mcp/`, which git ignores.
+- **ui-check:** checks the running app in the browser against the brand skill and the spec. Start the app first. Its screenshots go in `.playwright-mcp/`, which git ignores.
 
 ## CI
 

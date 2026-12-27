@@ -4,7 +4,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/spec.md`: the whole product as it stands today. Read this first
+- `docs/spec.md`: a short summary of the whole product as it stands today, with an index of the area files. Read this first
+- `docs/specs/`: the detail, with one file for each product area, such as `docs/specs/deals.md`. Read only the ones the current change touches
 - `docs/changes/<branch name>/`: one folder for each change, with its `intent.md` and `plan.md`. Read only the current change's folder, the one named after the branch you're on. The others are history
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: the coding standards. Read this before you write or change code
@@ -32,6 +33,6 @@ Hooks run some of this for you:
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-Update `docs/spec.md` in the same change as any new behavior, including review fixes and limits that the plan accepts
+Keep the spec up to date in the same change as any new behavior, including review fixes and limits that the plan accepts. Update every file in `docs/specs/` that the change affects, and `docs/spec.md` if its summary or index changes
 
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
