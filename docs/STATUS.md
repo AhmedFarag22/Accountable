@@ -41,9 +41,16 @@ After changing backend code, restart `npm run dev`. After changing frontend code
 
 The two Claude Code hooks are in `.claude/settings.json`, and other coding agents don't run them.
 
+## Subagents
+
+Two Claude Code subagents are in `.claude/agents/`, and both run on Sonnet. Claude Code loads them when it starts.
+
+- **reviewer:** reviews a branch or a commit against `docs/REVIEW.md` and reports its findings by severity. It has no editing tools, and a hook (`scripts/read-only-hook.mjs`) blocks every shell command that isn't on a short list of ones that only read.
+- **ui-check:** checks the running app in the browser against the brand skill and `docs/spec.md`. Start the app first. Its screenshots go in `.playwright-mcp/`, which git ignores.
+
 ## CI
 
-On every push to any branch, GitHub Actions (`.github/workflows/ci.yml`) looks for secrets in git's history, then runs `npm run check` on Linux. If it fails after the end-to-end tests start, the run's page has the Playwright report to download.
+On every push to any branch, GitHub Actions (`.github/workflows/ci.yml`) looks for secrets in git's history, then runs `npm run check:quick` on Linux. It leaves out the end-to-end tests, so run `npm run check` on your own computer before each merge.
 
 ## Improving the harness
 

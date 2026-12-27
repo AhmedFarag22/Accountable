@@ -20,6 +20,8 @@ Prove that a new test or screenshot checks what it claims to. Break the code a t
 
 While you work, `npm run check:quick` runs everything except the end-to-end tests, and `npm run format` fixes the formatting.
 
+CI (`.github/workflows/ci.yml`) runs `npm run check:quick` on every push, so the end-to-end tests run only on the person's computer. Run `npm run check` before each merge.
+
 To run one part: `npm run lint:prettier`, `lint:eslint`, `lint:ruff-format`, `lint:ruff`, `lint:ty`, `lint:secrets`, `typecheck`, `test:scripts`, `test:backend`, `test:frontend` or `test:e2e`.
 
 Hooks run some of this for you:
