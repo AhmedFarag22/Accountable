@@ -29,3 +29,27 @@ These apply to Organizations, Contacts and Deals.
 ## Record pages
 
 Each page shows the record's details, with edit and delete.
+
+## Who added what
+
+- **R51** Every organization, contact, deal and activity records who added it and who last changed it. The person is whoever is signed in (R45), and nobody can set or edit it.
+  - A record's page shows it below the details: "Added by Jane Smith on Dec 12, 2026. Last changed by Alex Rivera." The second sentence appears once someone has changed the record.
+  - Timelines show it on every entry, and recent activity on the dashboard shows who added each one. Tables, cards and the other lists don't show it.
+  - Sample records show "Sample data" as who added them.
+
+| Action | What it records |
+|---|---|
+| Saving an edit form | The person changed that record |
+| Creating an organization or contact inside another form (R16) | The person added it |
+| Moving a deal to another stage | The person changed the deal and added its stage entry |
+| Moving a card within its column | Nothing, because only its place changes |
+| A deal's save changing its contact: becoming a customer (R21) or joining an organization (R17) | The person changed the contact too |
+| Marking a follow-up done or not done | The person changed the activity |
+| Logging an activity | The person added it. The contact or deal itself hasn't changed. |
+| Deleting a record that others link to | Nothing on the records that are kept |
+
+## Known limits
+
+- **The last save wins.** If two people edit the same record at once, the second save replaces every field in the form, including what the first person changed, without a warning.
+- **Other people's changes don't appear by themselves.** They show when a page is opened, after a save, or on coming back to the window.
+- **Deletes leave no trace.** Nobody can see who deleted a record.

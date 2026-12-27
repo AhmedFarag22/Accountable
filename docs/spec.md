@@ -2,7 +2,7 @@
 
 This summarizes the whole product as it stands today. The detail is in `docs/specs/`, with one file for each area. Together they are the spec: what the product is for, what it does and how it's designed. They're the authority on both. A change to the product updates them too.
 
-It's built with the technology in `docs/TECH_STACK.md` and follows the brand skill (`.claude/skills/brand/SKILL.md`), which takes priority over general design guidance. `docs/STATUS.md` has the setup, command and restore instructions.
+It's built with the technology in `docs/TECH_STACK.md` and follows the brand skill (`.claude/skills/brand/SKILL.md`), which takes priority over general design guidance. `docs/STATUS.md` has the setup and command instructions.
 
 Requirements are numbered R1, R2 and so on. Code comments use these numbers, so a number keeps its meaning, and a new requirement takes the next free one. The area files share one set of numbers, so check all of them for the next free one.
 
@@ -12,28 +12,30 @@ Read the files for the areas you're working on. Known limits are in the file for
 
 | File in `docs/specs/` | Covers | Requirements |
 |---|---|---|
-| `app.md` | Rules for every screen: saving, money, dates, errors, keyboard, speed, light and dark mode | R1 to R7, R42, R43 |
-| `records.md` | Rules shared by every record: tables, forms, deleting and record pages | R8 to R11, R14, R16, R18 to R20 |
+| `app.md` | Rules for every screen: saving, money, dates, errors, keyboard, speed and theme | R1 to R7, R42, R43 |
+| `sign-in.md` | People and their names, signing in and out, the user menu, practice sign-in | R44 to R48 |
+| `search.md` | The search box in the top bar | R49, R50 |
+| `records.md` | Rules shared by every record: tables, forms, deleting, record pages and who added what | R8 to R11, R14, R16, R18 to R20, R51 |
 | `organizations.md` | Table, fields, page and deleting | R15, R28 |
 | `contacts.md` | Table, status filter, fields, page and deleting | R12, R29 |
 | `deals.md` | Table, late deals, fields, stage rules, page and deleting | R13, R17, R21, R22, R30 |
 | `activities.md` | Notes, calls, emails, follow-ups and timelines | R31, R32 |
 | `pipeline.md` | The board, its figures and its layout | R23 to R27 |
 | `dashboard.md` | Figures, charts, lists and layout | R33 to R36 |
-| `data.md` | Commands, sample data, saved copies and setup | R37 to R41 |
-| `look-and-feel.md` | Screen size, mockup, type, colors, surfaces, sidebar, motion and words | None |
-| `technical.md` | Architecture, libraries, database, API and frontend behavior | None |
+| `data.md` | The team and practice databases, commands, sample data, settings and Render | R37 to R41, R52 to R54 |
+| `look-and-feel.md` | Screen size, mockup, type, colors, surfaces, sidebar, top bar, sign-in screen, motion and words | None |
+| `technical.md` | Architecture, security, libraries, database, API and frontend behavior | None |
 | `testing.md` | What each kind of test covers | None |
 
 ## The problem
 
-A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies they deal with, who their contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies they deal with, who their contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next. A team needs to share all of this, and to know who added what.
 
 ## The product
 
-Accountable is a sales CRM for one salesperson, running on their own computer. It's a business management system that will grow into a full Business OS, including ERP.
+Accountable is a sales CRM that a small team shares on the web. Everyone signs in and works on the same records, and each record shows who added it. It's a business management system that will grow into a full Business OS, including ERP.
 
-The salesperson uses it every day for real customer data and may not be technical, so setup instructions and error messages must be clear. Accountable should feel sharp, modern and professional, and be a pleasure to use.
+The team uses it every day for real customer data and may not be technical, so setup instructions and error messages must be clear. Accountable should feel sharp, modern and professional, and be a pleasure to use.
 
 It has five sections:
 
@@ -42,6 +44,8 @@ It has five sections:
 - **Contacts**: the people it deals with, including leads and customers.
 - **Deals**: the potential sales, with each one's stage, value and close date.
 - **Pipeline**: the deals as cards on a board, one column per stage.
+
+A top bar on every page has a search box, which finds any organization, contact or deal by name, and a menu under the person's initials, with the theme and signing out.
 
 It keeps four kinds of record:
 
@@ -52,16 +56,18 @@ It keeps four kinds of record:
 
 ### Goals
 
-- Within a minute of opening Accountable, the salesperson knows which deals and follow-ups need attention.
+- Within a minute of Accountable opening, a salesperson knows which deals and follow-ups need attention.
 - Adding a contact or logging a call takes under 30 seconds.
 - Someone seeing it for the first time takes it for a commercial product.
 
 ### Not included
 
-- Sign-in, user accounts, several users or a record of who did what
-- Use from any computer other than the one it runs on
+- Roles and permissions: everyone can do everything
+- A sign-up page, a password reset, or signing in with Google or magic links
+- A full history of changes. Each record keeps only who added it and who last changed it
+- Showing other people's changes as they happen
+- Undo, backups or saved copies
 - A layout for phones
-- Following the computer's own dark mode setting
 - AI features
 - Email, calendar, phone or other integrations
 - Currencies other than US dollars

@@ -2,9 +2,18 @@
 
 Part of the Accountable spec. The summary and index are in `docs/spec.md`.
 
+Nothing in `npm run check` contacts Supabase or needs the internet, a password or any setting. It gives the same result whether or not the Supabase settings are there, and CI has no secrets.
+
 - **Start-up (Node.js's own test runner):** the checks in R40, each with its message and fix.
-- **Backend (pytest):** stage rules, deletes and their counts, positions, required links, migrations, sample data, dashboard figures checked against hand-worked examples, month and year ends, and the seed, clear and restore commands, including failures partway.
-- **Frontend (Vitest):** money and dates, stage rules, table search and sort, board totals, form checks, and loading, empty and error states.
-- **End to end (Playwright, installed Chrome):** the main tasks in every section, including a restart, with any unexpected console error failing the test. One run uses 500 records of each kind to check R7. Another checks that the mode toggle works and is remembered after a reload.
+- **Backend (pytest):** stage rules, deletes and their counts, positions, required links, migrations, sample data, dashboard figures checked against hand-worked examples, month and year ends, "today" in the team's time zone, and the seed and clear commands, including the confirmation and failures partway. Also:
+  - every API address, taken from the app's own list, refuses a request with no token, apart from the open ones
+  - tokens that are expired, changed, from another project, signed with another key or missing an email are refused, using keys made by the test
+  - who added and last changed a record, for each action in R51, and that a request can't set it
+  - names and initials from emails, and search, including accented letters and `%`
+  - the migrations written out as Postgres SQL, without a database, to check that money columns are 64-bit and that every table has row-level security
+- **Frontend (Vitest):** money and dates, stage rules, table search and sort, board totals, form checks, the sign-in form and its messages with a stand-in for Supabase, search results, the user menu and theme, and loading, empty and error states.
+- **End to end (Playwright, installed Chrome):** the main tasks in every section, including a restart, with any unexpected console error failing the test. One run uses 500 records of each kind to check R7. Each test signs in as a made-up teammate (`sign-in.md`). Others check that every page shows the sign-in screen when signed out, that a second teammate's name appears on what they add, that search finds each kind of record, and that the theme is remembered after a reload and System follows the device.
 - Tests use a temporary database and a fixed date, and the end-to-end tests start their own servers on other ports. They never touch `data/`.
-- **By hand:** use every section and action in a real browser and check each screen by eye against the brand, in light and dark mode. `docs/STATUS.md` records what was and wasn't checked.
+- Every unit test takes less than a second on the computer it's written on, because CI is much slower.
+- **ui-check** looks at the app started with `npm run dev`, signed in as a made-up teammate.
+- **By hand:** use every section and action in a real browser and check each screen by eye against the brand, in light and dark mode. The automatic tests can't cover Supabase itself, so before a merge that touches sign-in, the database or start-up, also use `npm start` against the team database: sign in with a real account, add, edit, move and delete a record, search, sign out, and check Supabase's security advisors. `docs/STATUS.md` records what was and wasn't checked.
