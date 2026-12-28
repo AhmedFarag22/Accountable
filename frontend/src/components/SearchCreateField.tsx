@@ -2,6 +2,7 @@ import { ChevronDown, Plus } from 'lucide-react'
 import { useId } from 'react'
 import { Button, ComboBox, Input, Label, ListBox, ListBoxItem, Popover } from 'react-aria-components'
 import { FieldNote, INPUT } from './fields'
+import { takeFocusBack } from './takeFocusBack'
 
 /** The record chosen in a form: an existing one, a new name to save with the
  * form, or text that hasn't been matched to either yet. */
@@ -74,6 +75,7 @@ export function SearchCreateField({ label, kind, value, onChange, onBlur, option
       <Label className="text-sm font-semibold">{label}</Label>
       <div className="relative">
         <Input
+          ref={takeFocusBack}
           className={`${INPUT} pr-10 disabled:opacity-60`}
           aria-describedby={note ? noteId : undefined}
           autoComplete="off"

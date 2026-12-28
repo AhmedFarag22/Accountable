@@ -1,6 +1,7 @@
 import { useParams } from 'react-router'
 import { Timeline } from '../activities/Timeline'
 import { useDeals } from '../api/records'
+import { AddedBy } from '../components/AddedBy'
 import { LateLabel, StageLabel } from '../components/labels'
 import { RecordLink } from '../components/RecordLink'
 import { Detail, Details, Panel, RecordPage } from '../components/RecordPage'
@@ -49,6 +50,7 @@ export function DealPage() {
                 <RecordLink kind="contacts" id={deal.contact_id} name={deal.contact_name} />
               </Detail>
             </Details>
+            <AddedBy record={deal} />
           </Panel>
           <div>
             <Timeline parent={{ kind: 'deals', id: deal.id }} />

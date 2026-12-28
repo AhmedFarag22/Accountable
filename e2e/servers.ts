@@ -61,7 +61,14 @@ export class Servers {
   }
 
   private get env() {
-    return { ...process.env, ACCOUNTABLE_DATA_DIR: this.dataDir, ACCOUNTABLE_NOW: FIXED_NOW }
+    return {
+      ...process.env,
+      ACCOUNTABLE_PRACTICE: '1',
+      ACCOUNTABLE_DATA_DIR: this.dataDir,
+      ACCOUNTABLE_NOW: FIXED_NOW,
+      // Not the terminal's: blank is the computer's own (R4).
+      ACCOUNTABLE_TIME_ZONE: '',
+    }
   }
 
   private async run(args: string[], command: string, env: NodeJS.ProcessEnv, readyAt: string, cwd = root) {
@@ -73,9 +80,9 @@ export class Servers {
     return server
   }
 
-  async startBackend() {
+  async startBackend(settings: NodeJS.ProcessEnv = {}) {
     const args = ['-m', 'uvicorn', 'backend.main:app', '--host', '127.0.0.1', '--port', String(this.backendPort)]
-    this.backend = await this.run(args, python, this.env, `${this.backendUrl}/api/health`)
+    this.backend = await this.run(args, python, { ...this.env, ...settings }, `${this.backendUrl}/api/health`)
   }
 
   async start() {
@@ -96,24 +103,35 @@ export class Servers {
   }
 
   /** Stops and starts the backend, as closing and reopening the app would. */
-  async restart() {
+  async restart(settings: NodeJS.ProcessEnv = {}) {
     await stop(this.backend)
-    await this.startBackend()
+    await this.startBackend(settings)
   }
 
-  /** Runs a command such as "seed" while the app is open, and returns what it prints. */
-  command(...args: string[]) {
-    return this.python(['-m', 'backend.commands', ...args])
+  /** What the browser of a teammate who has signed in keeps. */
+  async signedIn(email: string) {
+    const reply = await fetch(`${this.backendUrl}/api/practice/sign-in`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    })
+    if (!reply.ok) throw new Error(`${email} could not sign in: ${await reply.text()}`)
+    const { token, storage_key } = (await reply.json()) as { token: string; storage_key: string }
+    return { cookies: [], origins: [{ origin: this.url, localStorage: [{ name: storage_key, value: token }] }] }
+  }
+
+  /** Resets or empties the practice database, while the app is open. */
+  command(name: 'seed' | 'clear') {
+    this.python(['-m', 'backend.commands', `${name}:practice`])
   }
 
   fillWithLargeData() {
-    return this.python(['-m', 'e2e.large_data'])
+    this.python(['-m', 'e2e.large_data'])
   }
 
   private python(args: string[]) {
     const result = spawnSync(python, args, { cwd: root, env: this.env, encoding: 'utf8' })
     if (result.status !== 0) throw new Error(`${args.join(' ')} failed:\n${result.stdout}${result.stderr}`)
-    return result.stdout
   }
 
   async stop() {

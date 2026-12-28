@@ -4,8 +4,8 @@ from sqlalchemy import Connection, delete, insert, select
 
 from backend import clock
 from backend.crm import sample_data
-from backend.db import copies, migrate
-from backend.db.database import Database
+from backend.db import migrate
+from backend.db.database import Database, continue_ids
 from backend.db.tables import RECORD_TABLES, app_meta
 
 SET_UP = "set_up"
@@ -21,30 +21,26 @@ def mark_set_up(connection: Connection) -> None:
     connection.execute(insert(app_meta).values(key=SET_UP, value=clock.now().isoformat()))
 
 
-def bring_up_to_date(database: Database) -> None:
-    """Applies new migrations, after saving a copy of any existing data."""
-    database.path.parent.mkdir(parents=True, exist_ok=True)
-    version = migrate.current_version(database.path)
-    if version == migrate.versions()[0]:
-        return
-    if version is not None:
-        copies.save_copy(database.path)
-    migrate.migrate(database.path)
+def fill_with_sample_data(connection: Connection) -> None:
+    sample_data.fill(connection, clock.now())
+    continue_ids(connection)
 
 
 def replace_records(database: Database, with_sample_data: bool) -> None:
-    """In one transaction, so a failure leaves the records as they were."""
+    """In one transaction, so a failure leaves the records as they were (R38)."""
     with database.write() as connection:
+        migrate.migrate(connection)
         for table in reversed(RECORD_TABLES):
             connection.execute(delete(table))
         if with_sample_data:
-            sample_data.fill(connection, clock.now())
+            fill_with_sample_data(connection)
         mark_set_up(connection)
 
 
 def prepare(database: Database) -> None:
-    bring_up_to_date(database)
-    with database.read() as connection:
-        ready = is_set_up(connection)
-    if not ready:
-        replace_records(database, with_sample_data=True)
+    """In one transaction, so two copies starting together can't both do it."""
+    with database.write() as connection:
+        migrate.migrate(connection)
+        if not is_set_up(connection):
+            fill_with_sample_data(connection)
+            mark_set_up(connection)

@@ -1,6 +1,7 @@
 """The five tables. A change here needs a new file in migrations/versions."""
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     Column,
@@ -26,11 +27,18 @@ metadata = MetaData(
 
 STAGE_LIST = "('New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost')"
 
+
+def _people() -> tuple[Column, Column]:
+    """The emails of who added a record and who last changed it (R51)."""
+    return Column("created_by", Text, nullable=False), Column("updated_by", Text)
+
+
 organizations = Table(
     "organizations",
     metadata,
     Column("id", Integer, primary_key=True),
     Column("created_at", DateTime, nullable=False),
+    *_people(),
     Column("name", String(200), nullable=False),
     Column("website", Text),
     Column("industry", String(200)),
@@ -42,6 +50,7 @@ contacts = Table(
     metadata,
     Column("id", Integer, primary_key=True),
     Column("created_at", DateTime, nullable=False),
+    *_people(),
     Column("name", String(200), nullable=False),
     Column("email", Text),
     Column("phone", String(200)),
@@ -56,12 +65,14 @@ deals = Table(
     metadata,
     Column("id", Integer, primary_key=True),
     Column("created_at", DateTime, nullable=False),
+    *_people(),
     Column("name", String(200), nullable=False),
     Column("organization_id", ForeignKey("organizations.id", ondelete="SET NULL"), index=True),
     Column("contact_id", ForeignKey("contacts.id", ondelete="SET NULL"), index=True),
     Column("stage", String(20), nullable=False),
     Column("position", Integer, nullable=False),
-    Column("value_cents", Integer, nullable=False),
+    # Postgres's ordinary integer stops at about $21 million.
+    Column("value_cents", BigInteger, nullable=False),
     Column("probability", Integer, nullable=False),
     Column("close_date", Date, nullable=False),
     Column("prior_close_date", Date),
@@ -77,6 +88,7 @@ activities = Table(
     metadata,
     Column("id", Integer, primary_key=True),
     Column("created_at", DateTime, nullable=False),
+    *_people(),
     Column("type", String(20), nullable=False),
     Column("contact_id", ForeignKey("contacts.id", ondelete="CASCADE"), index=True),
     Column("deal_id", ForeignKey("deals.id", ondelete="CASCADE"), index=True),

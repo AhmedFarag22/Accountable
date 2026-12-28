@@ -1,17 +1,21 @@
-import sqlite3
+import io
+import os
+import threading
+import traceback
 from datetime import datetime
 
 import pytest
 from sqlalchemy import func, insert, select
+from sqlalchemy.exc import IntegrityError
 
 from backend import commands, config, startup
 from backend.crm import sample_data
-from backend.db import copies, migrate
 from backend.db.database import Database
-from backend.db.tables import RECORD_TABLES, contacts, organizations
+from backend.db.tables import RECORD_TABLES, app_meta, contacts, organizations
 
 SAMPLE = [25, 60, 70, 200]
 EMPTY = [0, 0, 0, 0]
+SERVER = "aws-0-us-east-1.pooler.supabase.com"
 
 
 def counts(database):
@@ -24,223 +28,172 @@ def names(database):
         return connection.scalars(select(organizations.c.name)).all()
 
 
+def add_own_record(connection, name="My first customer"):
+    connection.execute(
+        insert(organizations).values(name=name, created_at=datetime(2026, 12, 25), created_by="jane.smith@example.com")
+    )
+
+
 @pytest.fixture
 def app_open():
     """The database as the running app has it: open, with a connection in use."""
-    database = Database(config.database_path())
+    database = Database(config.database_url())
     startup.prepare(database)
-    counts(database)
+    with database.write() as connection:
+        add_own_record(connection)
     yield database
     database.close()
 
 
-def add_own_record(database, name="My first customer"):
-    with database.write() as connection:
-        connection.execute(insert(organizations).values(name=name, created_at=datetime(2026, 12, 25)))
+class Terminal(io.StringIO):
+    """Somewhere a person can type."""
+
+    def isatty(self):
+        return True
 
 
-def test_a_new_database_gets_sample_data(app_open):
+@pytest.fixture
+def team(app_open, monkeypatch):
+    """Team settings. A file stands in for the team database, because the tests have no Postgres."""
+    stand_in = config.database_url()
+    monkeypatch.setattr(commands, "Database", lambda url: Database(stand_in))
+    monkeypatch.setenv("DATABASE_URL", f"postgresql://postgres.abcdefgh:s3cr3t@{SERVER}:5432/postgres")
+    monkeypatch.setenv("SUPABASE_URL", "https://abcdefgh.supabase.co")
+    monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_abc")
+    return app_open
+
+
+def test_a_new_database_gets_sample_data():
+    database = Database(config.database_url())
+    startup.prepare(database)
+    assert counts(database) == SAMPLE
+    database.close()
+
+
+def test_practice_seed_while_the_app_is_open(app_open, capsys):
+    assert commands.main(["seed:practice"]) == 0
     assert counts(app_open) == SAMPLE
-    assert copies.list_copies() == []
+    assert "My first customer" not in names(app_open)
+    assert "sample data" in capsys.readouterr().out
 
 
-def test_seed_while_the_app_is_open(app_open, capsys):
-    add_own_record(app_open)
-    assert commands.main(["seed"]) == 0
-    assert counts(app_open) == SAMPLE
-    [copy] = copies.list_copies()
-    assert copy.name == "accountable-2026-12-25-100000.db"
-    assert str(copy) in capsys.readouterr().out
-
-
-def test_clear_stays_empty_after_a_restart(app_open):
-    assert commands.main(["clear"]) == 0
+def test_practice_clear_stays_empty_after_a_restart(app_open):
+    assert commands.main(["clear:practice"]) == 0
     assert counts(app_open) == EMPTY
     app_open.close()
-    restarted = Database(config.database_path())
+    restarted = Database(config.database_url())
     startup.prepare(restarted)
     assert counts(restarted) == EMPTY
     restarted.close()
 
 
-def test_restore_brings_back_the_copy_and_saves_the_current_data(app_open, capsys):
-    add_own_record(app_open)
-    commands.main(["clear"])
-    [copy] = copies.list_copies()
-    add_own_record(app_open, "Added after clearing")
-    capsys.readouterr()
-
-    assert commands.main(["restore"]) == 0
-    assert copy.name in capsys.readouterr().out
-
-    assert commands.main(["restore", copy.name]) == 0
-    assert "My first customer" in names(app_open)
-    assert counts(app_open) == [26, 60, 70, 200]
-
-    newest = next(file for file in copies.list_copies() if file != copy)
-    assert commands.main(["restore", str(newest)]) == 0
-    assert names(app_open) == ["Added after clearing"]
-
-
-def test_commands_work_before_the_app_has_ever_started(capsys):
-    assert commands.main(["restore"]) == 0
-    assert "no saved copies yet" in capsys.readouterr().out
-    assert commands.main(["clear"]) == 0
-    database = Database(config.database_path())
+def test_commands_work_before_the_app_has_ever_started():
+    assert commands.main(["clear:practice"]) == 0
+    database = Database(config.database_url())
     startup.prepare(database)
     assert counts(database) == EMPTY
     database.close()
 
 
-@pytest.mark.parametrize("arguments", [["seed"], ["clear"], ["restore"]])
-def test_a_failed_copy_changes_nothing(app_open, capsys, arguments):
-    add_own_record(app_open)
-    if arguments == ["restore"]:
-        other = config.data_dir() / "elsewhere.db"
-        copies.load_into(config.database_path(), other)
-        arguments = ["restore", str(other)]
-        add_own_record(app_open, "Newer")
-    before = counts(app_open)
-    # A file where the folder should be, so nothing can be saved in it.
-    config.backups_dir().write_text("in the way")
-    assert commands.main(arguments) == 1
-    error = capsys.readouterr().err
-    assert "couldn't be saved" in error and "Nothing was changed" in error
-    assert counts(app_open) == before
+def test_a_command_waits_for_a_save_in_progress(app_open):
+    saving = threading.Event()
+
+    def save():
+        with app_open.write() as connection:
+            add_own_record(connection, "Saved just before")
+            saving.set()
+            threading.Event().wait(0.2)
+
+    saver = threading.Thread(target=save)
+    saver.start()
+    saving.wait()
+    assert commands.main(["clear:practice"]) == 0
+    saver.join()
+    assert counts(app_open) == EMPTY
+
+
+def test_other_saved_values_are_left_alone(app_open):
+    """The key that signs practice tokens is one, so nobody is signed out."""
+    with app_open.write() as connection:
+        connection.execute(insert(app_meta).values(key="other", value="kept"))
+    assert commands.main(["seed:practice"]) == 0
+    with app_open.read() as connection:
+        assert connection.scalar(select(app_meta.c.value).where(app_meta.c.key == "other")) == "kept"
 
 
 def test_a_seed_that_fails_partway_changes_nothing(app_open, capsys, monkeypatch):
-    add_own_record(app_open)
-    before = counts(app_open)
     rows = sample_data.build(datetime(2026, 12, 25, 10))
     rows["activities"][-1]["type"] = "not allowed"
     monkeypatch.setattr(sample_data, "build", lambda now: rows)
-    assert commands.main(["seed"]) == 1
+    before = counts(app_open)
+    assert commands.main(["seed:practice"]) == 1
     assert "Nothing was changed" in capsys.readouterr().err
     assert counts(app_open) == before
     assert "My first customer" in names(app_open)
 
 
-def test_a_restore_that_fails_partway_changes_nothing(app_open, capsys, monkeypatch):
-    commands.main(["seed"])
-    [copy] = copies.list_copies()
-    add_own_record(app_open)
+def test_a_failed_save_never_shows_what_was_being_saved(app_open):
+    with pytest.raises(IntegrityError, match="CHECK") as caught, app_open.write() as connection:
+        connection.execute(
+            insert(contacts).values(
+                name="Dana Reyes",
+                status="Other",
+                created_at=datetime(2026, 12, 25),
+                created_by="jane.smith@example.com",
+            )
+        )
+    assert "Dana Reyes" not in "".join(traceback.format_exception(caught.value))
 
-    def stop(path, to="head"):
-        raise RuntimeError("stopped")
 
-    monkeypatch.setattr(migrate, "migrate", stop)
-    assert commands.main(["restore", copy.name]) == 1
-    assert "My first customer" in names(app_open)
-    assert not list(config.data_dir().glob("restoring-*"))
+@pytest.mark.parametrize(("command", "left"), [("seed", SAMPLE), ("clear", EMPTY)])
+def test_yes_changes_the_team_database(team, monkeypatch, capsys, command, left):
+    monkeypatch.setattr("sys.stdin", Terminal("yes\n"))
+    assert commands.main([command]) == 0
+    assert counts(team) == left
+    shown = capsys.readouterr().out
+    assert SERVER in shown and "abcdefgh" in shown
+    assert "Every record will be deleted for the whole team" in shown and "can't be brought back" in shown
+    assert "s3cr3t" not in shown
 
 
-def test_files_that_are_not_copies_are_refused(app_open, capsys):
-    text = config.data_dir() / "notes.db"
-    text.write_text("This is not a database, however long it goes on. " * 50)
-    other = config.data_dir() / "other.db"
-    with sqlite3.connect(other) as connection:
-        connection.execute("CREATE TABLE things (id INTEGER)")
-    connection.close()
-    empty = config.data_dir() / "empty.db"
-    empty.touch()
+@pytest.mark.parametrize("command", ["seed", "clear"])
+@pytest.mark.parametrize("answer", ["no\n", "\n", "y\n", "YES\n", "yes please\n", ""])
+def test_any_other_answer_changes_nothing(team, monkeypatch, capsys, command, answer):
+    before = counts(team)
+    monkeypatch.setattr("sys.stdin", Terminal(answer))
+    assert commands.main([command]) == 1
+    assert counts(team) == before
+    assert "Nothing was changed" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("command", ["seed", "clear"])
+def test_nowhere_to_type_changes_nothing(team, monkeypatch, capsys, command):
+    before = counts(team)
+    monkeypatch.setattr("sys.stdin", io.StringIO("yes\n"))
+    assert commands.main([command]) == 1
+    assert counts(team) == before
+    assert "run it in a terminal" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("command", ["seed", "clear"])
+def test_team_commands_never_use_the_practice_database(app_open, monkeypatch, capsys, command):
+    """Even in a terminal where practice was turned on."""
     before = counts(app_open)
-    for file in (text, other, empty, config.data_dir() / "missing.db"):
-        assert commands.main(["restore", str(file)]) == 1
-        assert "Nothing was changed" in capsys.readouterr().err
+    monkeypatch.setattr("sys.stdin", Terminal("yes\n"))
+    assert os.environ["ACCOUNTABLE_PRACTICE"] == "1"
+    assert commands.main([command]) == 1
+    assert "DATABASE_URL is missing" in capsys.readouterr().err
     assert counts(app_open) == before
-    assert copies.list_copies() == []
 
 
-def damage(file, first_page, last_page):
-    data = bytearray(file.read_bytes())
-    data[first_page * 4096 : last_page * 4096] = b"\xff" * ((last_page - first_page) * 4096)
-    file.write_bytes(data)
+def test_practice_commands_never_use_the_team_database(app_open, monkeypatch):
+    monkeypatch.setenv("ACCOUNTABLE_PRACTICE", "0")
+    monkeypatch.setenv("DATABASE_URL", "wrong")
+    assert commands.main(["clear:practice"]) == 0
+    assert counts(app_open) == EMPTY
 
 
-def test_a_damaged_copy_is_refused(app_open, capsys):
-    commands.main(["seed"])
-    [copy] = copies.list_copies()
-    whole = copy.read_bytes()
-    add_own_record(app_open)
-    before = counts(app_open)
-
-    pages = len(whole) // 4096
-    for page in range(1, pages):
-        copy.write_bytes(whole)
-        damage(copy, page, page + 1)
-        assert commands.main(["restore", copy.name]) == 1, f"page {page}"
-        assert "Nothing was changed" in capsys.readouterr().err
-
-    # Sound as far as SQLite is concerned, but the app couldn't show it.
-    copy.write_bytes(whole)
-    with sqlite3.connect(copy) as connection:
-        connection.execute("UPDATE deals SET close_date = 'soon' WHERE id = 1")
-    connection.close()
-    assert commands.main(["restore", copy.name]) == 1
-    assert "is damaged" in capsys.readouterr().err
-
-    assert counts(app_open) == before
-    assert "My first customer" in names(app_open)
-    assert copies.list_copies() == [copy]
-
-
-@pytest.mark.parametrize("contents", [b"A" * 40_960, None], ids=["not a database", "cut in half"])
-def test_damaged_data_can_be_moved_away_and_a_copy_restored(capsys, contents):
-    commands.main(["seed"])
-    commands.main(["seed"])
-    [copy] = copies.list_copies()
-    live = config.database_path()
-    whole = live.read_bytes()
-    damaged = contents or whole[: len(whole) // 8192 * 4096]
-    live.write_bytes(damaged)
-    capsys.readouterr()
-
-    assert commands.main(["restore", copy.name]) == 1
-    error = capsys.readouterr().err
-    assert "Your data file is damaged" in error and str(live) in error
-    assert live.read_bytes() == damaged
-
-    live.rename(live.with_name("damaged.db"))
-    assert commands.main(["restore", copy.name]) == 0
-    database = Database(live)
-    assert counts(database) == SAMPLE
-    database.close()
-
-
-def test_a_copy_from_a_newer_version_is_refused(app_open, capsys):
-    newer = config.data_dir() / "newer.db"
-    copies.load_into(config.database_path(), newer)
-    with sqlite3.connect(newer) as connection:
-        connection.execute("UPDATE alembic_version SET version_num = '9999'")
-    connection.close()
-    assert commands.main(["restore", str(newer)]) == 1
-    assert "newer version" in capsys.readouterr().err
-
-
-def test_an_older_copy_is_updated(app_open, tmp_path, monkeypatch):
-    """A copy from version 0001 is restored into an app with a version 0002."""
-    commands.main(["seed"])
-    [copy] = copies.list_copies()
-    scripts = tmp_path / "migrations"
-    (scripts / "versions").mkdir(parents=True)
-    for file in ("env.py", "versions/0001_the_first_five_tables.py"):
-        (scripts / file).write_text((migrate.SCRIPTS / file).read_text(encoding="utf-8"), encoding="utf-8")
-    (scripts / "versions" / "0002_later.py").write_text(
-        "import sqlalchemy as sa\nfrom alembic import op\n"
-        'revision, down_revision, branch_labels, depends_on = "0002", "0001", None, None\n'
-        'def upgrade():\n    op.add_column("contacts", sa.Column("birthday", sa.Date()))\n',
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(migrate, "SCRIPTS", scripts)
-    assert commands.main(["restore", copy.name]) == 0
-    assert migrate.current_version(config.database_path()) == "0002"
-    assert migrate.current_version(copy) == "0001"
-    assert counts(app_open) == SAMPLE
-    with app_open.read() as connection:
-        assert connection.scalar(select(func.count()).select_from(contacts)) == 60
-
-
-def test_an_unknown_command_explains_itself(capsys):
-    assert commands.main(["restart"]) == 2
-    assert "npm run seed" in capsys.readouterr().out
+@pytest.mark.parametrize("arguments", [[], ["restart"], ["restore"], ["seed", "now"]])
+def test_an_unknown_command_explains_itself(capsys, arguments):
+    assert commands.main(arguments) == 2
+    assert "npm run seed:practice" in capsys.readouterr().out

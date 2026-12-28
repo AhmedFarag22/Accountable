@@ -1,9 +1,8 @@
 import { screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
 import type { Deal } from '../api/types'
 import { today } from '../lib/dates'
-import { type Call, makeContact, makeDeal, makeOrganization, mockApi, Refused, renderAt } from '../testing'
+import { type Call, makeContact, makeDeal, makeOrganization, mockApi, Refused, renderAt, setupUser } from '../testing'
 import { DealForm } from './DealForm'
 
 const LISTS = {
@@ -16,8 +15,8 @@ const LISTS = {
 }
 const SAVED = makeDeal({ id: 9, stage: 'Proposal', probability: 60, close_date: '2030-01-14' })
 
-let user: ReturnType<typeof userEvent.setup>
-beforeEach(() => void (user = userEvent.setup()))
+let user: ReturnType<typeof setupUser>
+beforeEach(() => void (user = setupUser()))
 
 function show(deal?: Deal, replies: Record<string, unknown> = {}) {
   const calls = mockApi({ ...LISTS, 'POST /deals': SAVED, 'PATCH /deals/9': SAVED, ...replies })
@@ -27,10 +26,11 @@ function show(deal?: Deal, replies: Record<string, unknown> = {}) {
 }
 
 const field = (name: string) => screen.getByLabelText(name, { selector: 'input, select' })
-const combo = (name: string) => screen.getByRole('combobox', { name })
+const combo = (name: string) => screen.getByRole<HTMLInputElement>('combobox', { name })
+/** Types over whatever the field holds, then chooses from the list. */
 const pick = async (name: string, text: string, option: string) => {
-  await user.clear(combo(name))
-  await user.type(combo(name), text)
+  const input = combo(name)
+  await user.type(input, text, { initialSelectionStart: 0, initialSelectionEnd: input.value.length })
   await user.click(await screen.findByRole('option', { name: option }))
 }
 const submit = (name = 'Add deal') => user.click(screen.getByRole('button', { name }))

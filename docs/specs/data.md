@@ -45,7 +45,7 @@ They work the same on Mac, Linux and Windows.
 | `SUPABASE_PUBLISHABLE_KEY` | The key the browser uses to sign in. It's public by design. |
 | `ACCOUNTABLE_TIME_ZONE` | The team's time zone (R4), such as `America/New_York`. If it's left out, the computer's own is used. A name that isn't a time zone stops the app from starting. |
 
-On this computer they live in `.env`, which git ignores. On Render, the first three are entered in its dashboard, and `render.yaml` names the time zone. `DATABASE_URL` is the only secret. It never reaches the browser, the terminal or a log.
+On this computer they live in `.env`, which git ignores. On Render, the first three are entered in its dashboard, and `render.yaml` names the time zone. `DATABASE_URL` is the only secret. It never reaches the browser, the terminal or a log. It accepts no options except `sslmode`, and the connection is encrypted unless that says otherwise. The publishable key must start with `sb_publishable_`.
 
 ## On Render
 
@@ -60,4 +60,5 @@ On this computer they live in `.env`, which git ignores. On Render, the first th
 - **Changing the time zone doesn't change saved times.** They keep the clock time they were saved with.
 - **Records from before the team database aren't moved.** The old `data/accountable.db` and its saved copies stay on the computer, unused and unchanged.
 - **First-time setup needs the internet and two installs.** Node.js and uv must be installed first, and the first start downloads the libraries.
+- **Two copies can clash on a new practice database.** If both start at the same moment, one can fail with "database is locked". Nothing is half-written, and starting it again works.
 - **Sample dates get old.** They are set relative to the day the data is created, so after a few weeks most sample follow-ups are overdue. The seed commands make them fresh.

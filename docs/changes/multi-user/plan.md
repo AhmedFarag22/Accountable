@@ -15,14 +15,15 @@ There are ten parts. Each file belongs to exactly one part, and only that part's
 - New `scripts/settings.mjs` and `settings.test.mjs`: reads `.env` with Node.js's own loader. Settings already in the environment win.
 - `scripts/dev.mjs`: turns practice on and never reads `.env`
 - `scripts/checks.mjs`, `checks.test.mjs`: name the command that was run, not always `npm run dev`
-- `scripts/stop-hook.test.mjs`: only to make it faster
+- `scripts/stop-hook.mjs` and new `scripts/browser-tests.mjs`: the Stop hook waits for running browser tests, because the secrets check would take their practice sign-in tokens for real secrets. Added during step 4, at your request.
+- `scripts/stop-hook.test.mjs`: tests of that wait, and changes to make it faster
 - New `render.yaml` and `.env.example`, with no values from Supabase
 - `frontend/vite.config.ts`, `.gitignore`: the new library, and a comment about saved copies
 
 New dependencies, and why each is needed:
 - `psycopg[binary]`: SQLAlchemy needs a driver to reach Postgres.
 - `pyjwt[crypto]`: checks token signatures. This shouldn't be written by hand.
-- `tzdata`, on Windows only: Windows has no list of time zones that Python can read.
+- `tzdata`: Windows has no list of time zones that Python can read, and a Linux server may not have one either. Python uses the system's own list first.
 - `@supabase/supabase-js`: signs in, renews the session and keeps tabs in step.
 
 ### 2. Database
@@ -97,7 +98,7 @@ A step is done when its tests are written, `npm test` passes and the app opens w
 
 ### Phase 1: Sign-in and the database
 
-**Step 1. The database can be either kind** (parts 1, 2, 3, 6 and 9)
+**Step 1. The database can be either kind** (parts 1, 2, 3, 6 and 9) - done
 - Add the libraries first, because every other part needs them.
 - Five existing unit tests already take over a second. Find out why, then fix the cause without losing what they check:
   - frontend: a deal saved with a new organization (1.7 seconds), a contact saved with only a name and organization (1.2) and "When it happened" (1.0)
@@ -105,7 +106,7 @@ A step is done when its tests are written, `npm test` passes and the app opens w
 - Add practice and team settings, `data/practice.db`, the time zone in the backend, migration 0002 and the new commands. Remove restore and the saved copies.
 - `main.py` and `conftest.py` turn to the new settings. Nobody signs in yet, so this step stays on this computer.
 
-**Step 2. Signing in** (parts 3, 5 and 9)
+**Step 2. Signing in** (parts 3, 5 and 9) - done
 - Agree these before splitting up, so that the parts fit together:
   - `/me` gives `name`, `email`, `initials` and `time_zone`. A blank zone means the computer's own.
   - `/sign-in-settings` gives `practice`, then either `teammates` or `supabase_url` and `publishable_key`.
@@ -116,7 +117,7 @@ A step is done when its tests are written, `npm test` passes and the app opens w
 - Frontend: the sign-in screen, the "sign in again" dialog, the token on each request, and dates in the team's time zone. No page is drawn until `/me` has answered, so no date is ever worked out in the wrong zone.
 - The end-to-end tests sign in by saving a practice token in the browser before the page opens. One test uses the screen itself.
 
-**Step 3. Who added what** (parts 2, 4, 6 and 9)
+**Step 3. Who added what** (parts 2, 4, 6 and 9) - done
 - Migration 0003 first, then R51's table of actions in the backend, then the names on record pages, timelines and recent activity.
 
 **Step 4. Against Supabase, the way Render runs it** (parts 1 and 3)
@@ -124,10 +125,16 @@ A step is done when its tests are written, `npm test` passes and the app opens w
 - **Needed from you before this step:** a Supabase project that uses JWT signing keys, "Allow new users to sign up" turned off, one person added, the three settings in `.env`, and the team's time zone for `render.yaml`.
 - Run `npm start`, sign in, and add, edit, move and delete a record. Run `npm run seed`, then add another record. Check Supabase's security advisors.
 - Doing this now, before search and the menu, finds anything that only Postgres does while little depends on it.
+- **Where it stands:**
+  - Built: `npm start`, `pages.py` and `render.yaml`, which sets the time zone to `Africa/Cairo`. The full `npm test` passed.
+  - Worked on the real project, through the session pooler: migrations 0001 to 0003, seeding, then adding, editing, moving and deleting. Search worked there too. A stand-in took the place of the token check for all of this. Four saves of the same new organization at once made one, and $3 billion was kept exactly.
+  - Security there: the signing keys are ES256. Row-level security is on for all six tables, and the public Data API returns no rows.
+  - Left: a real person signing in and saving a record. "Allow new users to sign up" is still on, and must be off before the first deploy.
+  - Advisor notices accepted: "RLS enabled, no policy", because that's how the design shuts the Data API, and "Leaked password protection" being off, which is the user's choice.
 
 ### Phase 2: Search
 
-**Step 5.** (part 7, then 3, 5 and 9)
+**Step 5.** (part 7, then 3, 5 and 9) - done
 - `/search` in the backend, comparing names in Python as R16 does, and the search box. `main.py` adds the address.
 - `TopBar.tsx` arrives with the search box in it, on every page and in view while the page scrolls.
 - The existing table tests now find two search boxes, so `fixtures.ts`, `records.spec.ts` and `speed.spec.ts` name the one they mean.
@@ -135,7 +142,7 @@ A step is done when its tests are written, `npm test` passes and the app opens w
 
 ### Phase 3: The user menu
 
-**Step 6.** (part 8, then 5)
+**Step 6.** (part 8, then 5) - done
 - The theme with System, applied before the page first shows. The saved name stays `accountable-mode`, so an earlier choice still counts.
 - The menu, with signing out. `TopBar.tsx` gets it, the unsaved-changes guard moves up to cover the bar, and `Sidebar.tsx` loses the toggle.
 - Until this step nobody can sign out, which is fine on a branch that isn't merged.

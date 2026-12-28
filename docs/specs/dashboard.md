@@ -15,7 +15,7 @@ Part of the Accountable spec. The summary and index are in `docs/spec.md`. Late 
 | Sales funnel | Value that reached each stage from New to Won |
 | Deals needing attention | Late deals, then open deals closing in the next 7 days |
 | Follow-ups | Every follow-up not done: overdue, then today, then upcoming, by date |
-| Recent activity | The 10 latest entries from the whole team, including stage moves, each with who added it (R51) |
+| Recent activity | The 10 latest entries from the whole team, including stage moves, each with who added it (R51) under its time, such as "by Jordan Lee". A name too long for the column is cut off here, and shown in full on the timeline. |
 
 In the funnel, an open deal counts for every stage up to its current one, a won deal counts for all of them, and a lost deal counts up to the stage it was lost from. Deals closed more than 12 months ago are left out.
 

@@ -20,7 +20,7 @@ These apply to Organizations, Contacts and Deals.
   - A half-typed date is refused, and so is a year before 1900, such as 27 typed for 2027.
 - **R16** Typing a new name in the organization or contact field offers "Create" and the name. The new record is saved together with the form, so canceling leaves nothing behind. If the name already exists there, ignoring case, the existing record is used.
 - **R18** A link left blank by a delete shows as "No organization" or "No contact". The next edit of that record must fill it in. Moving a card on the board isn't an edit, so it still works.
-- **R19** Closing a form, leaving the page or closing the tab with unsaved changes asks first. A half-typed date counts as a change.
+- **R19** Closing a form, leaving the page or closing the tab with unsaved changes asks first. A half-typed date counts as a change. Moving to another record closes an open edit form, after the same question if there are changes.
 
 ## Deleting
 
@@ -43,7 +43,8 @@ Each page shows the record's details, with edit and delete.
 | Creating an organization or contact inside another form (R16) | The person added it |
 | Moving a deal to another stage | The person changed the deal and added its stage entry |
 | Moving a card within its column | Nothing, because only its place changes |
-| A deal's save changing its contact: becoming a customer (R21) or joining an organization (R17) | The person changed the contact too |
+| A deal's save or move changing its contact: becoming a customer (R21) or joining an organization (R17) | The person changed the contact too |
+| Winning a deal whose contact is already a customer | Nothing on the contact |
 | Marking a follow-up done or not done | The person changed the activity |
 | Logging an activity | The person added it. The contact or deal itself hasn't changed. |
 | Deleting a record that others link to | Nothing on the records that are kept |

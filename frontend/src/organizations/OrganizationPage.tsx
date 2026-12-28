@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router'
 import { useContacts, useDeals, useOrganizations } from '../api/records'
 import type { Contact, Organization } from '../api/types'
+import { AddedBy } from '../components/AddedBy'
 import { Button } from '../components/Button'
 import { StatusLabel } from '../components/labels'
 import { LoadError, Loading } from '../components/messages'
@@ -40,6 +41,7 @@ export function OrganizationPage() {
               </Detail>
               <Detail name="Notes">{organization.notes}</Detail>
             </Details>
+            <AddedBy record={organization} />
           </Panel>
           <div className="flex min-w-0 flex-col gap-[18px]">
             <Contacts organization={organization} />

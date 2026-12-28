@@ -78,5 +78,5 @@ logs/
 *.log
 tmp/
 
-# The app's database and its saved copies
+# The practice database, and the older database with its saved copies
 /data/

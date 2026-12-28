@@ -26,6 +26,7 @@ export default defineConfig({
       'react/jsx-dev-runtime',
       'react-router',
       'react-router/dom',
+      '@supabase/supabase-js',
       '@tanstack/react-query',
       '@tanstack/react-table',
       '@dnd-kit/react',
@@ -38,12 +39,14 @@ export default defineConfig({
   },
   server: serve,
   preview: serve,
-  // It's loaded from this computer, so one large file is fine.
+  // Browsers keep the file until the next version, so one large file is fine.
   build: { chunkSizeWarningLimit: 3000 },
   test: {
     environment: 'jsdom',
     setupFiles: ['src/test-setup.ts'],
     restoreMocks: true,
+    // About one for each physical core. More make each test slower, and every one has to take under a second.
+    maxWorkers: '50%',
     coverage: {
       enabled: true,
       include: ['src/**/*.{ts,tsx}'],

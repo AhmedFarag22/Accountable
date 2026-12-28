@@ -7,6 +7,8 @@ from urllib.parse import urlsplit
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, NaiveDatetime
 
+from backend.auth.people import name_of
+
 Stage = Literal["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]
 Status = Literal["Lead", "Qualified", "Customer"]
 
@@ -135,7 +137,18 @@ class ActivityPatch(Request):
     done: bool = False
 
 
-class Organization(BaseModel):
+def _name_if_any(email: str | None) -> str | None:
+    return None if email is None else name_of(email)
+
+
+class WhoAddedIt(BaseModel):
+    """Names, worked out from the emails saved with the row (R51). The emails are never sent."""
+
+    created_by_name: Annotated[str, Field(validation_alias="created_by"), BeforeValidator(name_of)]
+    updated_by_name: Annotated[str | None, Field(validation_alias="updated_by"), BeforeValidator(_name_if_any)]
+
+
+class Organization(WhoAddedIt):
     id: int
     created_at: datetime
     name: str
@@ -148,7 +161,7 @@ class Organization(BaseModel):
     won_value_cents: int
 
 
-class Contact(BaseModel):
+class Contact(WhoAddedIt):
     id: int
     created_at: datetime
     name: str
@@ -160,7 +173,7 @@ class Contact(BaseModel):
     organization_name: str | None
 
 
-class Deal(BaseModel):
+class Deal(WhoAddedIt):
     id: int
     created_at: datetime
     name: str
@@ -178,7 +191,7 @@ class Deal(BaseModel):
     is_late: bool
 
 
-class Activity(BaseModel):
+class Activity(WhoAddedIt):
     id: int
     type: Literal["note", "call", "email", "stage_change"]
     description: str

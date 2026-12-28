@@ -13,11 +13,12 @@ describe.each([
   ['deals', 'deal', 'No deals yet', 'Kitchen refit'],
 ])('the %s screen', (kind, noun, emptyTitle, name) => {
   test('shows that it is loading, then the records', async () => {
-    let answer: (records: unknown) => void = () => {}
+    let answer: ((records: unknown) => void) | undefined
     mockApi({ ...ALL, [`GET /${kind}`]: () => new Promise((resolve) => (answer = resolve)) })
     renderRoutes(routes, `/${kind}`)
     expect(screen.getByRole('status')).toHaveTextContent(`Loading ${noun}s`)
-    await waitFor(() => answer(ALL[`GET /${kind}` as keyof typeof ALL]))
+    await waitFor(() => expect(answer).toBeDefined())
+    answer?.(ALL[`GET /${kind}` as keyof typeof ALL])
     expect(await screen.findByRole('link', { name })).toBeVisible()
   })
 

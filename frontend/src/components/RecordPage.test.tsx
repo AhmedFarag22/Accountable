@@ -1,8 +1,7 @@
 import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { describe, expect, test } from 'vitest'
+import { beforeEach, describe, expect, test } from 'vitest'
 import { routes } from '../routes'
-import { makeContact, makeDeal, makeOrganization, mockApi, Refused, renderRoutes } from '../testing'
+import { makeContact, makeDeal, makeOrganization, mockApi, Refused, renderRoutes, setupUser } from '../testing'
 
 const RECORDS = {
   'GET /organizations': [makeOrganization({ id: 1, open_value_cents: 4_650_000, won_value_cents: 100_000 })],
@@ -21,6 +20,19 @@ describe.each([
     mockApi(RECORDS)
     renderRoutes(routes, `/${kind}/1`)
     expect(await screen.findByRole('heading', { level: 1, name })).toBeVisible()
+  })
+
+  test('says who added it, and who last changed it once someone has', async () => {
+    const [record] = RECORDS[`GET /${kind}` as 'GET /organizations']
+    let updated_by_name: string | null = null
+    mockApi({ ...RECORDS, [`GET /${kind}`]: () => [{ ...record, updated_by_name }] })
+    const first = renderRoutes(routes, `/${kind}/1`)
+    expect(await screen.findByText('Added by Jane Smith on Jan 1, 2026.')).toBeVisible()
+    first.unmount()
+
+    updated_by_name = 'Alex Rivera'
+    renderRoutes(routes, `/${kind}/1`)
+    expect(await screen.findByText('Added by Jane Smith on Jan 1, 2026. Last changed by Alex Rivera.')).toBeVisible()
   })
 
   test('says when the record is gone', async () => {
@@ -64,14 +76,17 @@ test('missing links are shown on a deal and a contact', async () => {
   expect(await screen.findByText('No deals with Dana Reyes yet.')).toBeVisible()
 })
 
+let user: ReturnType<typeof setupUser>
+beforeEach(() => void (user = setupUser()))
+
 test("adding from an organization's page fills in the organization", async () => {
   mockApi(RECORDS)
   renderRoutes(routes, '/organizations/1')
   for (const name of ['Add contact', 'Add deal']) {
-    await userEvent.click(await screen.findByRole('button', { name }))
+    await user.click(await screen.findByRole('button', { name }))
     const panel = await screen.findByRole('dialog', { name })
     expect(within(panel).getByRole('combobox', { name: 'Organization' })).toHaveValue('Harbor Foods')
-    await userEvent.click(within(panel).getByRole('button', { name: 'Cancel' }))
+    await user.click(within(panel).getByRole('button', { name: 'Cancel' }))
   }
 })
 
@@ -85,9 +100,9 @@ test('deleting from a page leaves it without asking about the deleted record aga
   })
   renderRoutes(routes, '/contacts/1')
   // Something typed about the record goes with it, so it isn't asked about either.
-  await userEvent.type(await screen.findByLabelText('Description'), 'Half a thought')
-  await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
-  await userEvent.click(await screen.findByRole('button', { name: 'Delete contact' }))
+  await user.type(await screen.findByLabelText('Description'), 'Half a thought')
+  await user.click(screen.getByRole('button', { name: 'Delete' }))
+  await user.click(await screen.findByRole('button', { name: 'Delete contact' }))
   expect(await screen.findByText('No contacts yet')).toBeVisible()
   expect(screen.queryByText('Leave without saving?')).toBeNull()
   const after = calls.slice(calls.findIndex((call) => call.method === 'DELETE') + 1)

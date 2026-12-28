@@ -54,7 +54,7 @@ def test_editing_changes_only_what_is_sent(empty, dana):
     saved = log(empty, "First", "call", contact_id=dana["id"], follow_up_date="2026-12-30")
     path = f"/api/activities/{saved['id']}"
     done = empty.client.patch(path, json={"done": True}).json()
-    assert done == saved | {"done": True}
+    assert done == saved | {"done": True, "updated_by_name": "Alex Rivera"}
     changed = empty.client.patch(path, json={"description": "Second", "type": "email"}).json()
     assert (changed["description"], changed["type"], changed["done"]) == ("Second", "email", True)
     # Taking the follow-up away also takes away that it was done.

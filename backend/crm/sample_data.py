@@ -6,6 +6,7 @@ from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import Connection, insert
 
+from backend.auth.people import SAMPLE
 from backend.crm.stages import STAGES, StageFields, apply_stage
 from backend.db.tables import activities, contacts, deals, organizations
 
@@ -313,12 +314,13 @@ def build(now: datetime) -> dict[str, list[dict]]:
     builder.add_activities()
     # Saved in the order things happened, so ids follow the dates.
     builder.activities.sort(key=lambda activity: activity["occurred_at"])
-    return {
+    rows = {
         "organizations": builder.organizations,
         "contacts": builder.contacts,
         "deals": builder.deals,
         "activities": builder.activities,
     }
+    return {name: [row | {"created_by": SAMPLE} for row in records] for name, records in rows.items()}
 
 
 def fill(connection: Connection, now: datetime) -> None:

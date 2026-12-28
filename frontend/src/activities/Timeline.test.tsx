@@ -1,9 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 import type { Activity } from '../api/types'
 import { today } from '../lib/dates'
-import { mockApi, Refused, renderAt } from '../testing'
+import { mockApi, Refused, renderAt, setupUser } from '../testing'
 import { Timeline } from './Timeline'
 
 const entry = (values: Partial<Activity>): Activity => ({
@@ -18,18 +17,23 @@ const entry = (values: Partial<Activity>): Activity => ({
   deal_id: null,
   deal_name: null,
   organization_name: 'Harbor Foods',
+  created_by_name: 'Jane Smith',
+  updated_by_name: null,
   ...values,
 })
 const PATH = 'GET /contacts/7/timeline'
 const show = () => renderAt(<Timeline parent={{ kind: 'contacts', id: 7 }} />)
 const description = () => within(screen.getByRole('form')).getByLabelText('Description')
 
+let user: ReturnType<typeof setupUser>
+beforeEach(() => void (user = setupUser()))
+
 test('logging a call takes a type, a description and Save, and the backend dates it', async () => {
   const calls = mockApi({ [PATH]: [], 'POST /activities': entry({}) })
   show()
   expect(await screen.findByText('Nothing yet. Log your first note, call or email above.')).toBeVisible()
-  await userEvent.type(description(), 'Agreed the scope')
-  await userEvent.click(screen.getByRole('button', { name: 'Log call' }))
+  await user.type(description(), 'Agreed the scope')
+  await user.click(screen.getByRole('button', { name: 'Log call' }))
   await waitFor(() => expect(description()).toHaveValue(''))
   expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
     type: 'call',
@@ -43,18 +47,18 @@ test('logging a call takes a type, a description and Save, and the backend dates
 test('"When it happened" is Now until it is changed, and refuses the future', async () => {
   const calls = mockApi({ [PATH]: [], 'POST /activities': entry({}) })
   show()
-  await userEvent.click(screen.getByRole('radio', { name: 'Note' }))
-  await userEvent.type(description(), 'Hello')
-  await userEvent.click(screen.getByRole('button', { name: /When it happened: Now/ }))
+  await user.click(screen.getByRole('radio', { name: 'Note' }))
+  await user.type(description(), 'Hello')
+  await user.click(screen.getByRole('button', { name: /When it happened: Now/ }))
   const when = screen.getByLabelText('When it happened')
   expect((when as HTMLInputElement).value.slice(0, 10)).toBe(today())
-  await userEvent.clear(when)
-  await userEvent.type(when, '2099-01-01T09:00')
-  await userEvent.click(screen.getByRole('button', { name: 'Add note' }))
+  await user.clear(when)
+  await user.type(when, '2099-01-01T09:00')
+  await user.click(screen.getByRole('button', { name: 'Add note' }))
   expect(await screen.findByText(/This can't be in the future/)).toBeVisible()
-  await userEvent.clear(when)
-  await userEvent.type(when, '2026-01-02T09:00')
-  await userEvent.click(screen.getByRole('button', { name: 'Add note' }))
+  await user.clear(when)
+  await user.type(when, '2026-01-02T09:00')
+  await user.click(screen.getByRole('button', { name: 'Add note' }))
   await waitFor(() => expect(calls.find((call) => call.method === 'POST')?.body?.occurred_at).toBe('2026-01-02T09:00'))
   expect(await screen.findByRole('button', { name: /When it happened: Now/ })).toBeVisible()
 })
@@ -62,10 +66,10 @@ test('"When it happened" is Now until it is changed, and refuses the future', as
 test('a description is required, and a failed save keeps the typing', async () => {
   mockApi({ [PATH]: [], 'POST /activities': new Refused(500, 'Something went wrong and nothing was saved.') })
   show()
-  await userEvent.click(screen.getByRole('button', { name: 'Log call' }))
+  await user.click(screen.getByRole('button', { name: 'Log call' }))
   expect(await screen.findByText('This is required.')).toBeVisible()
-  await userEvent.type(description(), 'Kept')
-  await userEvent.click(screen.getByRole('button', { name: 'Log call' }))
+  await user.type(description(), 'Kept')
+  await user.click(screen.getByRole('button', { name: 'Log call' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('nothing was saved')
   expect(description()).toHaveValue('Kept')
 })
@@ -73,11 +77,11 @@ test('a description is required, and a failed save keeps the typing', async () =
 test('leaving with something typed asks first, but choosing a type is not a change', async () => {
   mockApi({ [PATH]: [] })
   const { router } = show()
-  await userEvent.click(screen.getByRole('radio', { name: 'Email' }))
-  await userEvent.type(description(), 'Half a thought')
+  await user.click(screen.getByRole('radio', { name: 'Email' }))
+  await user.type(description(), 'Half a thought')
   void router.navigate('/elsewhere')
-  await userEvent.click(await screen.findByRole('button', { name: 'Keep editing' }))
-  await userEvent.clear(description())
+  await user.click(await screen.findByRole('button', { name: 'Keep editing' }))
+  await user.clear(description())
   void router.navigate('/elsewhere')
   expect(await screen.findByText('Another page')).toBeVisible()
 })
@@ -104,15 +108,30 @@ test('stage entries cannot be changed, and logged ones can', async () => {
   expect(within(logged).getByRole('button', { name: 'Edit call: Agreed the scope' })).toBeVisible()
 })
 
+test('every entry says who added it, and who last changed it once someone has', async () => {
+  mockApi({
+    [PATH]: [
+      entry({ id: 3, updated_by_name: 'Alex Rivera' }),
+      entry({ id: 2, type: 'stage_change', contact_id: null, deal_id: 3, deal_name: 'Refit' }),
+      entry({ id: 1, occurred_at: `${today()}T09:40:00` }),
+    ],
+  })
+  show()
+  const [changed, moved, added] = await screen.findAllByRole('listitem')
+  expect(changed).toHaveTextContent(/, 9:40 AM, added by Jane Smith\. Last changed by Alex Rivera$/)
+  expect(moved).toHaveTextContent(/, 9:40 AM on Refit, added by Jane Smith$/)
+  expect(added).toHaveTextContent(/Today, 9:40 AM, added by Jane Smith$/)
+})
+
 test('editing changes only what was edited and asks before losing changes', async () => {
   const calls = mockApi({ [PATH]: [entry({})], 'PATCH /activities/1': entry({}) })
   show()
-  await userEvent.click(await screen.findByRole('button', { name: /^Edit call/ }))
+  await user.click(await screen.findByRole('button', { name: /^Edit call/ }))
   const panel = await screen.findByRole('dialog', { name: 'Edit call' })
-  await userEvent.type(within(panel).getByLabelText('Description'), ' today')
-  await userEvent.click(within(panel).getByRole('button', { name: 'Cancel' }))
-  await userEvent.click(await screen.findByRole('button', { name: 'Keep editing' }))
-  await userEvent.click(within(panel).getByRole('button', { name: 'Save changes' }))
+  await user.type(within(panel).getByLabelText('Description'), ' today')
+  await user.click(within(panel).getByRole('button', { name: 'Cancel' }))
+  await user.click(await screen.findByRole('button', { name: 'Keep editing' }))
+  await user.click(within(panel).getByRole('button', { name: 'Save changes' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({
     type: 'call',
@@ -124,11 +143,11 @@ test('editing changes only what was edited and asks before losing changes', asyn
 test('an edited activity needs a time, and a year in full', async () => {
   const calls = mockApi({ [PATH]: [entry({})], 'PATCH /activities/1': entry({}) })
   show()
-  await userEvent.click(await screen.findByRole('button', { name: /^Edit call/ }))
+  await user.click(await screen.findByRole('button', { name: /^Edit call/ }))
   const panel = await screen.findByRole('dialog', { name: 'Edit call' })
-  await userEvent.clear(within(panel).getByLabelText('When it happened'))
-  await userEvent.type(within(panel).getByLabelText(/^Follow-up date/), '0027-01-05')
-  await userEvent.click(within(panel).getByRole('button', { name: 'Save changes' }))
+  await user.clear(within(panel).getByLabelText('When it happened'))
+  await user.type(within(panel).getByLabelText(/^Follow-up date/), '0027-01-05')
+  await user.click(within(panel).getByRole('button', { name: 'Save changes' }))
   expect(await within(panel).findByText('This is required.')).toBeVisible()
   expect(within(panel).getByText('Enter the year in full, such as 2027.')).toBeVisible()
   expect(calls.some((call) => call.method === 'PATCH')).toBe(false)
@@ -143,10 +162,10 @@ test('a follow-up says when it is due and can be marked done and not done', asyn
   show()
   expect(await screen.findByText(/^Follow-up: Overdue/)).toBeVisible()
   const tick = screen.getByRole('checkbox', { name: 'Follow-up done: Agreed the scope' })
-  await userEvent.click(tick)
+  await user.click(tick)
   await waitFor(() => expect(tick).toBeChecked())
   expect(screen.getByText(/^Follow-up done/)).toBeVisible()
-  await userEvent.click(tick)
+  await user.click(tick)
   await waitFor(() => expect(tick).not.toBeChecked())
 })
 
@@ -154,11 +173,11 @@ test('deleting asks first and mentions the follow-up', async () => {
   let items = [entry({ follow_up_date: '2099-01-01' })]
   mockApi({ [PATH]: () => items, 'DELETE /activities/1': () => void (items = []) })
   show()
-  await userEvent.click(await screen.findByRole('button', { name: /^Delete call/ }))
+  await user.click(await screen.findByRole('button', { name: /^Delete call/ }))
   expect(await screen.findByRole('alertdialog', { name: 'Delete this call?' })).toHaveTextContent(
     'Its follow-up will be deleted too.',
   )
-  await userEvent.click(screen.getByRole('button', { name: 'Delete call' }))
+  await user.click(screen.getByRole('button', { name: 'Delete call' }))
   expect(await screen.findByText(/^Nothing yet/)).toBeVisible()
 })
 

@@ -1,15 +1,18 @@
-import { QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { RouterProvider } from 'react-router/dom'
-import { createQueryClient } from './api/client'
+import { followDevice } from './lib/mode'
 import { createAppRouter } from './routes'
+import { Entrance } from './sign-in/entrance'
+import { SignInGate } from './sign-in/SignInGate'
 import './theme.css'
+
+followDevice()
+
+const entrance = new Entrance(createAppRouter)
+void entrance.start()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={createQueryClient()}>
-      <RouterProvider router={createAppRouter()} />
-    </QueryClientProvider>
+    <SignInGate entrance={entrance} />
   </StrictMode>,
 )

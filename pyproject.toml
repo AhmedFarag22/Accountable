@@ -1,12 +1,15 @@
 [project]
 name = "accountable"
 version = "0.1.0"
-description = "A sales CRM that runs on your own computer"
+description = "A sales CRM for a small team, on the web"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.20.1",
     "fastapi>=0.168.5",
+    "psycopg[binary]>=3.3.11",
+    "pyjwt[crypto]>=2.15.1",
     "sqlalchemy>=2.1.10",
+    "tzdata>=2026.6",
     "uvicorn>=0.58.0",
 ]
 

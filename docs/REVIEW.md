@@ -10,7 +10,7 @@ Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches the spec and plan.md:** the change does what `docs/spec.md`, the area files and `plan.md` say, with nothing missing and nothing extra. Where the spec says "always", "never" or "every", try the edges, such as a small window or each way of starting the app.
+- **Matches the spec and plan.md:** the change does what `docs/spec.md`, the area files and `plan.md` say, with nothing missing and nothing extra. Where the spec says "always", "never" or "every", try the edges, such as a small window, a scrolled page, each way of starting the app or different settings in the terminal.
 - **Described in the spec:** flag any code that does something the spec doesn't describe, and any area file, or summary or index in `docs/spec.md`, that the change leaves out of date.
 - **Follows STANDARDS.md:** the code follows the guidelines in `docs/STANDARDS.md`.
 

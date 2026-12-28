@@ -37,12 +37,13 @@ In the backend, `crm/` has the sales features and `db/` the database code. `crm/
 ## Security
 
 - Every `/api` address needs a token, sent as `Authorization: Bearer`. The check covers all of them by default, including unknown ones, so a new address is refused until someone signs in. The open ones are named one by one in the table under API.
-- Supabase Auth signs each token. The backend checks the signature against the project's public keys, and that the token hasn't run out, is from this project, is for a signed-in user and has an email. It keeps the keys for a few minutes, so most requests don't wait for Supabase. It accepts only public-key signatures (`ES256` or `RS256`).
-- A missing, wrong or expired token gets a 401. If the keys can't be fetched, the answer is a 503 with a plain message, so a network problem never signs anyone out.
+- Supabase Auth signs each token. The backend checks the signature against the project's public keys, and that the token hasn't run out, is from this project, is for a signed-in user and has an email. It keeps the keys for a few minutes, so most requests don't wait for Supabase. A token still works for 30 seconds after it runs out, because this computer's clock and Supabase's can differ a little. It accepts only public-key signatures (`ES256` or `RS256`).
+- A missing, wrong or expired token gets a 401. If the keys can't be fetched, the answer is a 503 with a plain message, so a network problem never signs anyone out. After a failed fetch, the backend waits 5 seconds before trying again.
 - Practice tokens are signed with a key kept in the practice database, so they work after a restart and nowhere else. Practice sign-in is turned on only by `npm run dev` and the tests. When it's on, the backend always uses the practice database and answers only on this computer, whatever else is set.
 - The backend accepts only its own host name: the `onrender.com` one on Render, and local ones elsewhere. `/api/health` is the exception. It accepts only JSON requests and allows no other origins, so other websites can't use it. `npm run dev` and `npm start` listen on `127.0.0.1` only.
 - Supabase's own Data API would let anyone with the publishable key read the tables. Row-level security is on for every table, including Alembic's, with no policies, so that way in is shut. The backend connects as the tables' owner, which isn't affected. Every migration that adds a table turns it on.
 - The browser holds the publishable key and the person's own session, in its local storage. It never gets `DATABASE_URL` or another person's sign-in email.
+- Errors and logs never show the values being saved, on either database.
 
 ## Libraries
 
@@ -60,7 +61,7 @@ In the backend, `crm/` has the sales features and `db/` the database code. `crm/
 | Database | SQLAlchemy Core, Alembic, and psycopg to reach Postgres |
 | Signing in, in the browser | `@supabase/supabase-js`, used only for sign-in |
 | Checking tokens, in the backend | PyJWT, with cryptography |
-| Time zone names on Windows | tzdata |
+| Time zone names, where the system has no list of its own | tzdata |
 | Running both servers | concurrently |
 
 ## Database

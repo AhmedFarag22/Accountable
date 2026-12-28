@@ -12,9 +12,12 @@
       }
     </style>
     <script>
-      // Here, so dark mode is on before the page first shows. src/lib/mode.ts saves the choice under this name.
+      // Here, so dark mode is on before the page first shows. src/lib/mode.ts saves the theme under this name.
       try {
-        if (localStorage.getItem('accountable-mode') === 'dark') document.documentElement.dataset.mode = 'dark'
+        const theme = localStorage.getItem('accountable-mode')
+        const isDark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+        if (theme) document.documentElement.dataset.theme = theme
+        if (isDark) document.documentElement.dataset.mode = 'dark'
       } catch {
         // The browser refuses storage, so the app starts in light mode.
       }

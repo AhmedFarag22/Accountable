@@ -1,7 +1,8 @@
-import { createBrowserRouter, Link, Outlet, type RouteObject, ScrollRestoration } from 'react-router'
+import { createBrowserRouter, Link, Outlet, type RouteObject, ScrollRestoration, useLocation } from 'react-router'
 import { Notices } from './components/Notices'
 import { Page, PageTitle } from './components/Page'
 import { Sidebar } from './components/Sidebar'
+import { TopBar } from './components/TopBar'
 import { UnsavedChangesGuard } from './components/UnsavedChanges'
 import { ContactPage } from './contacts/ContactPage'
 import { ContactsPage } from './contacts/ContactsPage'
@@ -13,18 +14,23 @@ import { OrganizationsPage } from './organizations/OrganizationsPage'
 import { PipelinePage } from './pipeline/PipelinePage'
 
 function Layout() {
+  const { pathname } = useLocation()
   return (
-    <div className="flex min-h-screen">
-      <Sidebar />
-      <main className="min-w-0 flex-1 px-7 pt-6 pb-7">
-        <Notices>
-          <UnsavedChangesGuard>
-            <Outlet />
-          </UnsavedChangesGuard>
-        </Notices>
-        <ScrollRestoration />
-      </main>
-    </div>
+    <Notices>
+      <UnsavedChangesGuard>
+        <div className="flex min-h-screen">
+          <Sidebar />
+          <div className="min-w-0 flex-1">
+            <TopBar />
+            <main className="px-7 pt-2 pb-7">
+              {/* The search can go straight from one contact to another, and a form open on one must not stay open on the next. */}
+              <Outlet key={pathname} />
+            </main>
+          </div>
+        </div>
+      </UnsavedChangesGuard>
+      <ScrollRestoration />
+    </Notices>
   )
 }
 
