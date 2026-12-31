@@ -129,7 +129,7 @@ A step is done when its tests are written, `npm test` passes and the app opens w
   - Built: `npm start`, `pages.py` and `render.yaml`, which sets the time zone to `Africa/Cairo`. The full `npm test` passed.
   - Worked on the real project, through the session pooler: migrations 0001 to 0003, seeding, then adding, editing, moving and deleting. Search worked there too. A stand-in took the place of the token check for all of this. Four saves of the same new organization at once made one, and $3 billion was kept exactly.
   - Security there: the signing keys are ES256. Row-level security is on for all six tables, and the public Data API returns no rows.
-  - Left: a real person signing in and saving a record. "Allow new users to sign up" is still on, and must be off before the first deploy.
+  - Left: a real person signing in and saving a record. "Allow new users to sign up" is off, checked on 2026-12-31.
   - Advisor notices accepted: "RLS enabled, no policy", because that's how the design shuts the Data API, and "Leaked password protection" being off, which is the user's choice.
 
 ### Phase 2: Search
@@ -158,7 +158,7 @@ A step is done when its tests are written, `npm test` passes and the app opens w
 - **Where it stands:**
   - Done: every screen in light and dark at both widths, the unit test times, the documents and the review. `npm run check` passes with no Supabase settings, and with wrong ones.
   - Done against Supabase: `npm start` opens the built app and refuses every signed-out request, and the security advisors show only the two accepted notices.
-  - Left for a person: sign in on `npm start`, add, edit, move and delete a record, search and sign out. Turn off sign-ups in Supabase. Then merge, and check the live address.
+  - Left for a person: sign in on `npm start`, add, edit, move and delete a record, search and sign out. Then merge, and check the live address.
 
 ## Risks
 
