@@ -104,8 +104,8 @@ These were checked before sign-in and the top bar were added:
 ## Not checked
 
 - **A real person signing in**, with an email and a password, and saving a record.
-- **Render.** The app has never run there. Check the live address straight after the merge.
-- **Public sign-ups were still on in Supabase when last checked.** Turn them off before the first deploy, or anyone could make an account and see everything.
+- **Render.** The app has never run there. Its documents say that every native runtime includes Node.js, so the build command can use npm beside Python. Check the live address straight after the merge.
+- **Public sign-ups were still on in Supabase on 2026-12-28**, by its own `/auth/v1/settings` address. Turn them off before the first deploy, or anyone could make an account and see everything.
 - By eye, since sign-in and the top bar were added: the dashboard's and pipeline's own loading and error states.
 - Mac, Linux, and browsers other than Chrome. CI runs the unit tests on Linux.
 - A screen reader.
@@ -159,7 +159,10 @@ Found on 2026-12-28 by reviewing the branch against `docs/REVIEW.md`. All are fi
 | Nit | The browser tests didn't watch a "restarted" browser for errors | Those browsers have the same checks as every other |
 | Nit | Signing out left the last person's records in memory for up to 5 minutes | They're removed at once, even during a save |
 | Nit | The plan didn't mention that the Stop hook waits for browser tests | Added to its list of files |
+| Nit | No test showed that a host name which only ends like the app's own on Render is refused | The test tries one |
 | Nit | From the screen check: with the display at 125%, a one-pixel line of the page showed above the top bar when scrolled | The bar covers that pixel |
+| Nit | From the screen check on 2026-12-31: while a search ran, and when the box was cleared or a result opened, screen readers were told "0 options available" | The list opens only once there's an answer, and closes before its results go |
+| Nit | From the same check: on the dashboard at 1280 pixels wide, a cut-off second line couldn't be read in full | Pointing at it shows all of it |
 
 Also looked at, and left alone:
 

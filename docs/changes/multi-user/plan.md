@@ -155,6 +155,10 @@ A step is done when its tests are written, `npm test` passes and the app opens w
 - Time every unit test again.
 - Update `docs/STATUS.md`, `docs/TECH_STACK.md` and `ui-check.md`.
 - Review, then `docs/IMPROVE.md`, then merge. The merge deploys to Render for the first time, so check the live address straight after.
+- **Where it stands:**
+  - Done: every screen in light and dark at both widths, the unit test times, the documents and the review. `npm run check` passes with no Supabase settings, and with wrong ones.
+  - Done against Supabase: `npm start` opens the built app and refuses every signed-out request, and the security advisors show only the two accepted notices.
+  - Left for a person: sign in on `npm start`, add, edit, move and delete a record, search and sign out. Turn off sign-ups in Supabase. Then merge, and check the live address.
 
 ## Risks
 
@@ -186,7 +190,7 @@ A step is done when its tests are written, `npm test` passes and the app opens w
 
 **Render**
 
-16. **The first deploy fails.** Render's Python is newer than the 3.12 this project uses, so `render.yaml` sets the [Python](https://render.com/docs/python-version) and Node.js versions. Render [deploys only after CI passes](https://render.com/docs/blueprint-spec) when told to. I couldn't confirm from its documents that npm is available beside Python there, so check that before writing the build command. If it isn't, I'll show you the choices first.
+16. **The first deploy fails.** Render's Python is newer than the 3.12 this project uses, so `render.yaml` sets the [Python](https://render.com/docs/python-version) and Node.js versions. Render [deploys only after CI passes](https://render.com/docs/blueprint-spec) when told to. Its documents say that [every native runtime includes Node.js](https://render.com/docs/native-runtimes), so npm is there beside Python.
 
 ## Proof
 

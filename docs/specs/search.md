@@ -23,6 +23,8 @@ Part of the Accountable spec. The summary and index are in `docs/spec.md`. This 
 
 On the keyboard, the up and down arrows move through the results, Enter opens the highlighted one and Escape closes the list. The first result is highlighted, so typing a name and pressing Enter opens it. Enter pressed before the results arrive opens the first one when it comes, unless Escape is pressed first. After a failure, Enter tries again.
 
+A screen reader is told how many results there are when their number changes. It's told that there are none only when a search found none or failed, never while one is running, when the box is cleared or when a result is opened.
+
 ## Known limits
 
 - **It searches names only.** To find a contact by email, phone or job title, use the search box on Contacts.

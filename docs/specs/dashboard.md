@@ -30,3 +30,5 @@ In the funnel, an open deal counts for every stage up to its current one, a won 
 1. Key figures, above the sales funnel drawn as a river across the full width. Its height at each stage is the value that reached it. If a band is too thin for its amount, the amount goes above it.
 2. Deals needing attention, follow-ups and recent activity, side by side
 3. Revenue won (line), deals won (bar) and open pipeline by stage (columns), side by side
+
+In the three lists, a title or second line too long for its column is cut off, and pointing at it shows all of it.

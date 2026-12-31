@@ -1,6 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import { type ReactNode, useRef } from 'react'
-import { expect, test } from 'vitest'
+import { expect, onTestFinished, test } from 'vitest'
 import type { SearchResults } from '../api/search'
 import { useUnsavedChanges } from '../components/UnsavedChanges'
 import { type Call, mockApi, Refused, renderAt, setupUser } from '../testing'
@@ -60,6 +60,19 @@ function later() {
         await new Promise((shown) => setTimeout(shown, 10))
       }),
   }
+}
+
+/** Everything a screen reader is told from now on, in order. */
+function listen() {
+  const heard: string[] = []
+  const observer = new MutationObserver((changes) => {
+    for (const { target, addedNodes } of changes)
+      if (target instanceof Element && target.closest('[aria-live]'))
+        heard.push(...[...addedNodes].map((added) => added.textContent ?? ''))
+  })
+  observer.observe(document.body, { childList: true, subtree: true })
+  onTestFinished(() => observer.disconnect())
+  return heard
 }
 
 test('results come in groups, each with its second line', async () => {
@@ -395,4 +408,53 @@ test('opening a result asks first when something is unsaved (R19)', async () => 
   await user.click(await option('Harbor Foods'))
   await user.click(await screen.findByRole('button', { name: 'Discard changes' }))
   expect(router.state.location.pathname).toBe('/organizations/1')
+})
+
+test('a screen reader hears how many results there are, and never that there are none while it waits', async () => {
+  const [first, second] = [later(), later()]
+  const { user } = show({ h: first.answer, m: second.answer })
+  const heard = listen()
+  await user.type(box(), 'h')
+  await first.arrive(HARBOR)
+  await option('Harbor Foods')
+  expect(heard).toEqual(['3 options available.'])
+
+  await user.tripleClick(box())
+  await user.keyboard('m')
+  expect(screen.queryByRole('option')).toBeNull()
+  await second.arrive(only('Marlow Legal'))
+  await option('Marlow Legal')
+  expect(heard).toEqual(['3 options available.', '1 option available.'])
+})
+
+test('a screen reader hears when nothing is found', async () => {
+  const { user } = show({})
+  const heard = listen()
+  await user.type(box(), 'z')
+  await screen.findByText('No matches for "z".')
+  expect(heard).toEqual(['0 options available.'])
+})
+
+test.each([
+  ['clearing the box', '{Backspace}'],
+  ['opening a result', '{Enter}'],
+])('%s does not tell a screen reader that nothing was found', async (_, key) => {
+  const { user } = show({ h: HARBOR })
+  await user.type(box(), 'h')
+  await waitFor(() => expect(highlighted()).toContain('Harbor Foods'))
+  const heard = listen()
+  await user.keyboard(key)
+  expect(box()).toHaveValue('')
+  await waitFor(() => expect(screen.queryByRole('option')).toBeNull())
+  expect(heard).toEqual([])
+})
+
+test('coming back to the box shows its results again', async () => {
+  const { user } = show({ harb: HARBOR })
+  await user.type(box(), 'harb')
+  await option('Harbor Foods')
+  await user.tab()
+  expect(screen.queryByRole('option')).toBeNull()
+  await user.click(box())
+  expect(await option('Harbor Foods')).toBeVisible()
 })

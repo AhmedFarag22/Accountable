@@ -31,6 +31,32 @@ test('finds and opens each kind of record, using only the keyboard', async ({ pa
   }
 })
 
+test('a screen reader hears how many results there are, and never that there are none while it waits', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await page.evaluate(() => {
+    const heard = document.body.appendChild(document.createElement('pre'))
+    heard.id = 'heard'
+    new MutationObserver((changes) => {
+      for (const { target, addedNodes } of changes)
+        if (target instanceof Element && target.closest('[aria-live]'))
+          for (const added of addedNodes) heard.append(`${added.textContent}\n`)
+    }).observe(document.body, { childList: true, subtree: true })
+  })
+  const heard = page.locator('#heard')
+  await box(page).pressSequentially('har', { delay: 150 })
+  await expect(page.getByRole('option')).toHaveCount(3)
+  await expect(heard).toHaveText(/3 options available\.\s*$/)
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Harbor Foods')
+  await expect(heard).not.toHaveText(/\b0 options/)
+
+  await box(page).fill('nothing like this')
+  await expect(heard).toHaveText(/\b0 options available\.\s*$/)
+})
+
 for (const { place, down } of [
   { place: 'at the top of a page', down: 0 },
   { place: 'further down a page', down: 700 },

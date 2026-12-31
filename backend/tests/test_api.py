@@ -110,7 +110,8 @@ def test_on_render_only_its_own_address_is_accepted(team_settings, monkeypatch):
         assert app.get("/", headers=own | {"origin": "https://accountable.onrender.com"}).status_code == 200
         for origin in ("http://accountable.onrender.com", "https://evil.onrender.com", "null"):
             assert_error_shape(app.get("/", headers=own | {"origin": origin}), 403)
-        for host in ("127.0.0.1:8000", "localhost", "evil.onrender.com", "accountable.onrender.com.evil.example", ""):
+        others = ("127.0.0.1:8000", "localhost", "evil.onrender.com", "accountable.onrender.com.evil.example", "")
+        for host in (*others, "not-accountable.onrender.com"):
             assert_error_shape(app.get("/api/sign-in-settings", headers={"host": host}), 400)
         assert app.get("/api/health", headers={"host": "10.0.0.1:10000"}).json() == {"ok": True}
 

@@ -152,6 +152,14 @@ test('every deal and activity links to its record, and late ones say so', async 
   )
 })
 
+test('pointing at either line of an item shows all of it, in case it is cut off', async () => {
+  mockApi({ 'GET /dashboard': FILLED })
+  renderAt(<DashboardPage />)
+  const followUps = await screen.findByRole('region', { name: 'Follow-ups' })
+  for (const line of ['Call about the quote', 'Dana Reyes, Harbor Foods'])
+    expect(within(followUps).getByText(line)).toHaveAttribute('title', line)
+})
+
 test('recent activity shows who added each one, and the other lists do not', async () => {
   const recent = [
     { ...FILLED.recent[0], created_by_name: 'Alex Rivera' },

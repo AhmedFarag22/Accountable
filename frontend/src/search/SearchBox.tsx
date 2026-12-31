@@ -62,16 +62,25 @@ function groupsOf({ organizations, contacts, deals }: SearchResults): Group[] {
 export function SearchBox() {
   const [text, setText] = useState('')
   const wanted = text.trim()
-  const { results, error, isWaiting, tryAgain } = useSearch(wanted)
+  const { results: found, error, isWaiting, tryAgain } = useSearch(wanted)
+  const [isOpen, setIsOpen] = useState(false)
+  const [isListWanted, setIsListWanted] = useState(false)
+  const results = useKeptUntilClosed(found, isOpen)
+  const isAnswered = Boolean(found || error)
   const groups = results ? groupsOf(results) : []
   const firstResult = isWaiting ? undefined : groups[0]?.results[0].path
 
   const navigate = useNavigate()
   const open = (path: string) => {
     setText('')
+    setIsListWanted(false)
     navigate(path)
   }
   const early = useOpenWhenFound(isWaiting, firstResult, open)
+  const leaveList = () => {
+    early.forget()
+    setIsListWanted(false)
+  }
 
   return (
     <RouterProvider navigate={open}>
@@ -83,18 +92,24 @@ export function SearchBox() {
         onInputChange={(typed) => {
           early.forget()
           setText(typed)
+          setIsListWanted(true)
         }}
-        onBlur={early.forget}
+        onOpenChange={setIsOpen}
+        onFocus={() => setIsListWanted(true)}
+        onBlur={leaveList}
         // The backend has already chosen what matches.
         defaultFilter={() => true}
-        allowsEmptyCollection={wanted !== ''}
+        allowsEmptyCollection={isAnswered}
         allowsCustomValue
-        menuTrigger="focus"
+        // Otherwise it opens the list as the text changes, before the old results have gone.
+        menuTrigger="manual"
       >
         <Search size={18} aria-hidden="true" className="absolute top-1/2 left-3.5 -translate-y-1/2 text-slate" />
         <Box
+          isAnswered={isAnswered}
+          isListWanted={isListWanted}
           onEnterWithoutResult={isWaiting ? early.openWhenFound : error ? tryAgain : undefined}
-          onEscape={early.forget}
+          onEscape={leaveList}
         />
         {isWaiting && (
           <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[13px] text-slate">
@@ -121,6 +136,17 @@ export function SearchBox() {
   )
 }
 
+/**
+ * React Aria tells screen readers how many options an open list has, so one emptied before it closes is read out
+ * as "0 options available". This keeps the last results in it until then.
+ */
+function useKeptUntilClosed(results: SearchResults | undefined, isOpen: boolean) {
+  const [kept, setKept] = useState(results)
+  const current = results ?? (isOpen ? kept : undefined)
+  if (current !== kept) setKept(current)
+  return current
+}
+
 /** Opens the first result as soon as it arrives, for someone who types a name and presses Enter before then. */
 function useOpenWhenFound(isWaiting: boolean, firstResult: string | undefined, open: (path: string) => void) {
   const isEntered = useRef(false)
@@ -139,9 +165,25 @@ function useOpenWhenFound(isWaiting: boolean, firstResult: string | undefined, o
   }
 }
 
-type BoxProps = { onEnterWithoutResult: (() => unknown) | undefined; onEscape: () => void }
+/** Keeps the list open only while it has an answer to show, even if that's "No matches". */
+function useOpenWithAnswer(isAnswered: boolean, isListWanted: boolean) {
+  const list = use(ComboBoxStateContext)
+  useEffect(() => {
+    if (!list) return
+    if (list.isOpen && !isAnswered) list.close()
+    if (!list.isOpen && isAnswered && isListWanted) list.open(null, 'input')
+  })
+}
 
-function Box({ onEnterWithoutResult, onEscape }: BoxProps) {
+type BoxProps = {
+  isAnswered: boolean
+  isListWanted: boolean
+  onEnterWithoutResult: (() => unknown) | undefined
+  onEscape: () => void
+}
+
+function Box({ isAnswered, isListWanted, onEnterWithoutResult, onEscape }: BoxProps) {
+  useOpenWithAnswer(isAnswered, isListWanted)
   const isHighlighted = use(ComboBoxStateContext)?.selectionManager.focusedKey != null
 
   return (

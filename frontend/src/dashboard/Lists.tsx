@@ -49,7 +49,9 @@ function Words({ main, detail }: { main: string; detail: string }) {
       <span className="block truncate text-[14.5px] font-semibold group-hover:underline" title={main}>
         {main}
       </span>
-      <span className="block truncate text-[13px] text-slate">{detail}</span>
+      <span className="block truncate text-[13px] text-slate" title={detail}>
+        {detail}
+      </span>
     </span>
   )
 }
