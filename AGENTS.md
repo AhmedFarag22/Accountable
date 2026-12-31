@@ -21,6 +21,8 @@ Prove that a new test or screenshot checks what it claims to. Break the code a t
 
 Test scrolling and focus in an end-to-end test. Unit tests have no real layout, so both can behave differently in Chrome
 
+Before you state what a library does, in a finding, a document or a comment, run it or follow its code to the end, including what it does after an error
+
 While you work, `npm run check:quick` runs everything except the end-to-end tests, and `npm run format` fixes the formatting.
 
 CI (`.github/workflows/ci.yml`) runs `npm run check:quick` on every push, so the end-to-end tests run only on the person's computer. Run `npm run check` before each merge.
@@ -36,5 +38,7 @@ Hooks run some of this for you:
 Update `docs/STATUS.md` when you finish a piece of work
 
 Keep the spec up to date in the same change as any new behavior, including review fixes and limits that the plan accepts. Update every file in `docs/specs/` that the change affects, and `docs/spec.md` if its summary or index changes
+
+When the person corrects you, or a check catches a mistake, add it to "Seen once" in `docs/IMPROVE.md` straight away, because a later session can't see this one
 
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`

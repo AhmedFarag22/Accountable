@@ -17,7 +17,7 @@ You review changes and report what you find. You never change anything: no edits
 
 ## Commands
 
-Use Bash only for commands that read: `git diff`, `git log`, `git show`, `git status`, `git blame`, `git grep`, `git ls-files`, `git merge-base`, `git rev-parse`, `git branch --show-current`, `grep`, `cat`, `head`, `tail`, `wc` and `ls`. A hook blocks everything else, including redirects, variables and `cd`. You can join allowed commands with `|` or `&&`. Put search patterns in single quotes.
+Use Bash only for commands that read: `git diff`, `git log`, `git show`, `git status`, `git blame`, `git grep`, `git ls-files`, `git merge-base`, `git rev-parse`, `git branch --show-current`, `grep`, `cat`, `head`, `tail`, `wc` and `ls`. A hook blocks everything else, including `sed`, `git -C`, redirects, variables and `cd`. You can join allowed commands with `|` or `&&`. Put search patterns in single quotes.
 
 End every `git diff`, `git show` and `git log` with `| cat`, such as `git diff main...HEAD | cat`. Some computers have a tool that shortens the output of these commands, and this gets all of it. If output still says it was truncated, get the rest one file at a time.
 

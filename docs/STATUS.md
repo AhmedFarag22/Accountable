@@ -56,7 +56,7 @@ After changing backend code, restart `npm run dev`. After changing frontend code
 ## Hooks
 
 - **Before each commit:** lefthook formats the staged files, then runs lint, types and gitleaks, in about 12 seconds. A failure stops the commit. `npm install` sets it up, or run `npx lefthook install`.
-- **When Claude Code finishes a turn:** `npm run check:quick` runs, in about a minute and a half. A failure goes back to Claude Code to fix, once. If browser tests are running, it first waits for them to end, for up to 4 minutes, because the secrets check would take their practice sign-in tokens for real secrets. A browser run that was killed can leave a `.playwright-artifacts` folder in `test-results/`, and then every turn waits the full 4 minutes until that folder is deleted.
+- **When Claude Code finishes a turn:** `npm run check:quick` runs, in about 2 minutes. A failure goes back to Claude Code to fix, once. If browser tests are running, it first waits for them to end, for up to 4 minutes, because the secrets check would take their practice sign-in tokens for real secrets. A browser run that was killed can leave a `.playwright-artifacts` folder in `test-results/`, and then every turn waits the full 4 minutes until that folder is deleted.
 - **When Claude Code tries to edit `.env`:** it's blocked, as is any shell command that names the file. Edit `.env` yourself.
 
 The two Claude Code hooks are in `.claude/settings.json`, and other coding agents don't run them.
@@ -166,5 +166,15 @@ Found on 2026-12-28 by reviewing the branch against `docs/REVIEW.md`. All are fi
 
 Also looked at, and left alone:
 
-- An error from Supabase when signing out is ignored, because its library removes the session before it returns one.
+- An error from Supabase when signing out is ignored, because its library nearly always removes the session before it returns one. The exception is in the second review, below.
 - In a window 1280 to 1294 pixels wide, a page long enough to scroll also scrolls sideways a little. This is older than the change, and is now in the known limits in `docs/specs/look-and-feel.md`.
+
+### Second multi-user review
+
+Found on 2026-12-31 by reviewing the branch again. It found no Important bug in the code.
+
+| Severity | Finding | Where it stands |
+|---|---|---|
+| Important | Public sign-ups were recorded as still on in Supabase | They're off, checked on the live project |
+| Important | No real account has signed in and saved a record | Still to do by hand, before the merge |
+| Nit | If Supabase refuses to renew a session in its last minute, and the person signs out within a minute of that and after it runs out, this tab isn't signed out and shows no message | Not fixed. Confirmed by running the library against a stand-in for Supabase |
