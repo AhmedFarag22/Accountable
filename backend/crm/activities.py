@@ -4,6 +4,7 @@ from fastapi import APIRouter
 from sqlalchemy import Connection, delete, func, insert, or_, select, update
 
 from backend import clock
+from backend.auth.guard import CurrentPerson
 from backend.crm import schemas
 from backend.db.database import Db, add_row
 from backend.db.tables import activities, contacts, deals, organizations
@@ -55,7 +56,9 @@ def _not_in_the_future(moment: datetime) -> datetime:
     return moment
 
 
-def add_stage_entry(connection: Connection, deal_id: int, text: str, from_stage: str, to_stage: str) -> None:
+def add_stage_entry(
+    connection: Connection, deal_id: int, text: str, from_stage: str, to_stage: str, saved_by: str
+) -> None:
     now = clock.now()
     connection.execute(
         insert(activities).values(
@@ -66,6 +69,7 @@ def add_stage_entry(connection: Connection, deal_id: int, text: str, from_stage:
             to_stage=to_stage,
             occurred_at=now,
             created_at=now,
+            created_by=saved_by,
         )
     )
 
@@ -103,7 +107,7 @@ def deal_timeline(deal_id: int, db: Db):
 
 
 @router.post("/activities", response_model=schemas.Activity, status_code=201)
-def create_activity(body: schemas.ActivityIn, db: Db):
+def create_activity(body: schemas.ActivityIn, db: Db, person: CurrentPerson):
     if (body.contact_id is None) == (body.deal_id is None):
         raise AppError("An activity belongs to one contact or one deal.")
     with db.write() as connection:
@@ -112,14 +116,15 @@ def create_activity(body: schemas.ActivityIn, db: Db):
         if body.deal_id is not None:
             _check_exists(connection, deals, body.deal_id, "deal")
         now = clock.now()
-        values = body.model_dump() | {"occurred_at": _not_in_the_future(body.occurred_at or now), "created_at": now}
-        new_id = add_row(connection, activities, values)
+        occurred_at = _not_in_the_future(body.occurred_at or now)
+        added = {"occurred_at": occurred_at, "created_at": now, "created_by": person.email}
+        new_id = add_row(connection, activities, body.model_dump() | added)
         saved = _get(connection, new_id)
     return saved
 
 
 @router.patch("/activities/{activity_id}", response_model=schemas.Activity)
-def update_activity(activity_id: int, body: schemas.ActivityPatch, db: Db):
+def update_activity(activity_id: int, body: schemas.ActivityPatch, db: Db, person: CurrentPerson):
     changes = body.model_dump(exclude_unset=True)
     with db.write() as connection:
         before = _get_editable(connection, activity_id)
@@ -134,8 +139,8 @@ def update_activity(activity_id: int, body: schemas.ActivityPatch, db: Db):
         elif follow_up_date != before["follow_up_date"]:
             # A new date is something new to do.
             changes.setdefault("done", False)
-        if changes:
-            connection.execute(update(activities).where(activities.c.id == activity_id).values(changes))
+        changes["updated_by"] = person.email
+        connection.execute(update(activities).where(activities.c.id == activity_id).values(changes))
         saved = _get(connection, activity_id)
     return saved
 

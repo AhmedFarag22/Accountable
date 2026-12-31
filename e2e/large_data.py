@@ -5,6 +5,7 @@ from datetime import timedelta
 from sqlalchemy import insert
 
 from backend import clock, config
+from backend.auth.people import SAMPLE
 from backend.crm import sample_data
 from backend.crm.stages import STAGES, USUAL_PROBABILITY, is_open
 from backend.db.database import Database
@@ -17,7 +18,7 @@ ACTIVITIES = 5_000
 
 def top_up(table, rows, total, make):
     first = len(rows) + 1
-    extra = [make(number) for number in range(first, total + 1)]
+    extra = [{"created_by": SAMPLE, **make(number)} for number in range(first, total + 1)]
     # Every row needs the same columns for one insert.
     names = {name for row in extra for name in row}
     return insert(table), [{name: row.get(name) for name in names} for row in extra]
@@ -78,7 +79,9 @@ def activity(number: int) -> dict:
     }
 
 
-database = Database(config.database_path())
+if not config.is_practice():
+    raise SystemExit("This replaces every record, so it runs only on the practice database.")
+database = Database(config.database_url())
 replace_records(database, with_sample_data=True)
 with database.write() as connection:
     for statement in (

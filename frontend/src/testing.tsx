@@ -1,10 +1,12 @@
 // Helpers for tests that show a whole screen, with the backend's replies made up.
 import { QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router'
 import { vi } from 'vitest'
 import { createQueryClient } from './api/client'
+import { PersonContext } from './api/me'
 import type { Contact, Deal, Organization } from './api/types'
 import { Notices } from './components/Notices'
 import { UnsavedChangesGuard } from './components/UnsavedChanges'
@@ -39,12 +41,17 @@ export function mockApi(replies: Record<string, Reply>): Call[] {
   return calls
 }
 
+const ALEX = { name: 'Alex Rivera', email: 'alex.rivera@example.com', initials: 'AR' }
+
+/** Shows the app's screens as Alex Rivera sees them. */
 export function renderRoutes(routes: RouteObject[], path = '/') {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   const view = render(
-    <QueryClientProvider client={createQueryClient()}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
+    <PersonContext value={ALEX}>
+      <QueryClientProvider client={createQueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </PersonContext>,
   )
   return { ...view, router }
 }
@@ -66,8 +73,16 @@ export const renderAt = (element: ReactNode, path = '/') =>
     path,
   )
 
+/** Types and clicks without a pause after each key, which on Windows takes 15 ms. */
+export const setupUser = () => userEvent.setup({ delay: null })
+
 let nextId = 1000
-const base = () => ({ id: nextId++, created_at: '2026-01-01T09:00:00' })
+const base = () => ({
+  id: nextId++,
+  created_at: '2026-01-01T09:00:00',
+  created_by_name: 'Jane Smith',
+  updated_by_name: null,
+})
 
 export const makeOrganization = (values: Partial<Organization> = {}): Organization => ({
   ...base(),

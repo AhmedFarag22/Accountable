@@ -145,7 +145,7 @@ test('Back returns to the same view of a table', async ({ page, app }) => {
   await page.getByRole('link', { name: 'Deals' }).click()
   await expect(page).toHaveTitle('Deals | Accountable')
   await page.goBack()
-  await expect(page.getByRole('searchbox')).toHaveValue('manager')
+  await expect(page.getByRole('searchbox', { name: 'Search contacts', exact: true })).toHaveValue('manager')
   await app.expectNames(names)
   await page.goBack()
   await expect(page).toHaveTitle('Dashboard | Accountable')

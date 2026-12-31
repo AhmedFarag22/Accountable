@@ -28,7 +28,7 @@ export function PipelinePage() {
     </Button>
   )
   return (
-    <div className="flex h-[calc(100vh-52px)] min-h-[560px] flex-col">
+    <div className="flex h-[calc(100vh-var(--spacing-bar)-36px)] min-h-[560px] flex-col">
       <PageTitle>Pipeline</PageTitle>
       <Page title="Pipeline" actions={add}>
         {deals.data?.length ? (

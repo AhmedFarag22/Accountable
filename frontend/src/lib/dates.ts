@@ -10,14 +10,35 @@ function split(date: string) {
   return { year, month, day }
 }
 
-/** The computer's local date. */
-export function today(now = new Date()): string {
-  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
+/** Tells the time in the team's zone. Null uses the computer's own. */
+let teamClock: Intl.DateTimeFormat | null = null
+
+/** Sets the zone for every date and time (R4). A blank zone means the computer's own. */
+export function setTimeZone(timeZone: string) {
+  teamClock = timeZone
+    ? new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      })
+    : null
 }
 
-/** The local date and time, as a datetime field wants it. */
+/** The team's date. */
+export const today = (now = new Date()): string => nowForInput(now).slice(0, 10)
+
+/** The team's date and time, as a datetime field wants it. */
 export function nowForInput(now = new Date()): string {
-  return `${today(now)}T${two(now.getHours())}:${two(now.getMinutes())}`
+  if (!teamClock) {
+    const date = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
+    return `${date}T${two(now.getHours())}:${two(now.getMinutes())}`
+  }
+  const part = Object.fromEntries(teamClock.formatToParts(now).map(({ type, value }) => [type, value]))
+  return `${part.year}-${part.month}-${part.day}T${part.hour}:${part.minute}`
 }
 
 /** Whole days from one date to another; negative when `to` is earlier. */

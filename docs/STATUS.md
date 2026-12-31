@@ -1,10 +1,18 @@
 # Status
 
-The first version of Accountable is built: all seven phases of `docs/changes/mvp/plan.md`, in the River design (`docs/mockups/2-river.html`). `docs/spec.md` describes the whole product as it stands. `npm test` passes.
+The first version of Accountable is built: all seven phases of `docs/changes/mvp/plan.md`, in the River design (`docs/mockups/2-river.html`). `docs/spec.md` summarizes the whole product as it stands, and `docs/specs/` has the detail, with one file for each area. `npm test` passes.
 
-Dark mode is built too: all four phases of `docs/changes/dark-mode/plan.md`, with screenshots of both modes beside it. The toggle is at the bottom of the sidebar.
+Dark mode is built too: all four phases of `docs/changes/dark-mode/plan.md`, with screenshots of both modes beside it. The theme is chosen in the user menu, at the right of the top bar.
 
-Sign-in and going online come later (`docs/TECH_STACK.md`).
+Sign-in, a shared database, search and a user menu are built on the `multi-user` branch, following `docs/changes/multi-user/plan.md`. The full `npm test` passed after each of these steps, and again after the review fixes:
+
+- **Step 1:** the database can be SQLite for practice or Postgres for the team.
+- **Step 2:** signing in.
+- **Step 3:** who added and last changed each record.
+- **Step 5:** the top bar, with a search for organizations, contacts and deals.
+- **Step 6:** the user menu, with the theme (Light, Dark or System) and signing out.
+
+Two steps aren't finished. Step 4, running against Supabase the way Render does, still needs a real person to sign in. Step 7 is the last checks, the review and the merge, which puts the app on Render for the first time.
 
 ## Set up
 
@@ -12,31 +20,43 @@ Sign-in and going online come later (`docs/TECH_STACK.md`).
 2. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). It installs Python if you don't have it.
 3. In the project folder, run `npm run dev`.
 
-The first start installs the libraries, which needs the internet, then opens the app at `http://127.0.0.1:5173` with sample data. Later starts work offline. Press Ctrl+C to stop; if Windows asks "Terminate batch job", answer Y.
+The first start installs the libraries, which needs the internet, then opens the app at `http://127.0.0.1:5173` with sample data. Choose a made-up teammate to sign in as. Later starts work offline. Press Ctrl+C to stop; if Windows asks "Terminate batch job", answer Y.
+
+### The team database
+
+Only `npm start`, `npm run seed`, `npm run clear` and Render need this.
+
+1. Create a [Supabase](https://supabase.com/dashboard) project that uses JWT signing keys.
+2. Turn off "Allow new users to sign up", or anyone could make an account.
+3. Add each person under Authentication, Users, with an email and a password.
+4. Copy `.env.example` to `.env` and fill in the copy. The file explains each setting.
+
+Render asks for the first three settings when the service is created from `render.yaml`, which has the time zone.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Starts the app and opens it in the browser |
+| `npm run dev` | Starts the app with the practice database and opens it in the browser |
 | `npm run dev -- --live` | The same, but shows changes to the frontend code as you make them. Pages open more slowly. |
-| `npm run seed` | Saves a copy, then resets to the sample data |
-| `npm run clear` | Saves a copy, then leaves an empty CRM for your own data |
-| `npm run restore` | Lists the saved copies |
-| `npm run restore <file>` | Saves a copy, then restores the one named |
+| `npm start` | Runs the app at `http://127.0.0.1:8000` with the **team database**, the way Render does |
+| `npm run seed` | Resets the **team database** to the sample data, after you type `yes` |
+| `npm run clear` | Empties the **team database**, after you type `yes` |
+| `npm run seed:practice` | Resets the practice database to the sample data, without asking |
+| `npm run clear:practice` | Empties the practice database, without asking |
 | `npm test` | Checks formatting, lint rules, types and secrets, and runs all the tests, on their own data. Needs Google Chrome and [gitleaks](https://github.com/gitleaks/gitleaks#installing). |
 | `npm run check` | The same as `npm test` |
 | `npm run check:quick` | The same, without the end-to-end tests |
 | `npm run format` | Fixes the formatting |
 
-You can use seed, clear and restore while the app is running. Refresh the browser afterwards.
+You can seed or clear while the app is running. Refresh the browser afterwards.
 
 After changing backend code, restart `npm run dev`. After changing frontend code, restart it or use `--live`.
 
 ## Hooks
 
 - **Before each commit:** lefthook formats the staged files, then runs lint, types and gitleaks, in about 12 seconds. A failure stops the commit. `npm install` sets it up, or run `npx lefthook install`.
-- **When Claude Code finishes a turn:** `npm run check:quick` runs, in about 45 seconds. A failure goes back to Claude Code to fix, once.
+- **When Claude Code finishes a turn:** `npm run check:quick` runs, in about 2 minutes. A failure goes back to Claude Code to fix, once. If browser tests are running, it first waits for them to end, for up to 4 minutes, because the secrets check would take their practice sign-in tokens for real secrets. A browser run that was killed can leave a `.playwright-artifacts` folder in `test-results/`, and then every turn waits the full 4 minutes until that folder is deleted.
 - **When Claude Code tries to edit `.env`:** it's blocked, as is any shell command that names the file. Edit `.env` yourself.
 
 The two Claude Code hooks are in `.claude/settings.json`, and other coding agents don't run them.
@@ -46,7 +66,7 @@ The two Claude Code hooks are in `.claude/settings.json`, and other coding agent
 Two Claude Code subagents are in `.claude/agents/`, and both run on Sonnet. Claude Code loads them when it starts.
 
 - **reviewer:** reviews a branch or a commit against `docs/REVIEW.md` and reports its findings by severity. It has no editing tools, and a hook (`scripts/read-only-hook.mjs`) blocks every shell command that isn't on a short list of ones that only read.
-- **ui-check:** checks the running app in the browser against the brand skill and `docs/spec.md`. Start the app first. Its screenshots go in `.playwright-mcp/`, which git ignores.
+- **ui-check:** checks the running app in the browser against the brand skill and the spec. Start the app first with `npm run dev`. It signs in as a made-up teammate. Its screenshots go in `.playwright-mcp/`, which git ignores.
 
 ## CI
 
@@ -58,15 +78,24 @@ At Deploy, after the review fixes and before the merge, `docs/IMPROVE.md` turns 
 
 ## Your data
 
-Everything is in the `data` folder, which git ignores. It isn't encrypted, so turn on disk encryption (BitLocker on Windows, FileVault on a Mac) before adding real customers. The saved copies are in the same folder, so also copy `data` somewhere else regularly, with the app stopped.
-
-Restore refuses a damaged copy. If your own data file is damaged, stop the app, move `data/accountable.db` to another folder, then restore a saved copy.
+- **The team's records** are in Supabase. **There's no undo and no backup:** a deleted record, a seed or a clear can't be reversed. `npm start` works on this data too, from any branch.
+- **The practice data** is in `data/practice.db`, which git ignores.
+- **Records from the first version** stay in `data/accountable.db`, with its saved copies beside it. The app no longer uses them, and `npm run restore` is gone. The `data` folder isn't encrypted, so if those records are real, turn on disk encryption (BitLocker on Windows, FileVault on a Mac).
 
 ## Checked
 
-- `npm run check`: formatting, lint rules, a complexity limit of 15, types, secrets, unit test coverage of at least 80%, and all the tests. `scripts/dev.mjs` has no unit tests, so the coverage figure leaves it out.
-- `npm test`: every figure, rule, screen and command in the Proof section of `docs/changes/mvp/plan.md`.
-- Speed, with 500 organizations, 500 contacts, 500 deals and 5,000 activities: every screen opens in under half a second, and search and sort take under 0.1 seconds.
+- `npm test`: formatting, lint rules, a complexity limit of 15, types, secrets, unit test coverage of at least 80%, and all the tests. It also passes with no Supabase settings in the terminal, and with wrong ones.
+- Every unit test takes under a second when timed on its own. The slowest takes 0.88 seconds.
+- Speed, in practice with 500 organizations, 500 contacts, 500 deals and 5,000 activities: every screen opens within 1 second, and searching and sorting take under 0.2 seconds, including the search in the top bar.
+- On the real Supabase project, through the session pooler: the migrations, seeding, search, and adding, editing, moving and deleting records. A stand-in took the place of the token check. Row-level security is on for every table, and Supabase's public Data API returns no rows.
+- `npm start` on the same project: the built app starts in about 7 seconds, refuses requests without a sign-in, and turns away a wrong password with a clear message.
+- The search in the top bar: 19 searches gave the same results on Postgres 16 as on SQLite. `docs/specs/search.md` has its times on the team database.
+- The team's time zone, Africa/Cairo: the backend and the browser code agree for every half hour of 2026 and 2027, including Egypt's clock changes.
+- The screens, on 2026-12-28, by the ui-check subagent in practice: every screen in light and dark, at 1440 x 900 and 1280 x 900, with the top bar, search results, user menu and sign-in screen. There were no console errors or failed requests, and nothing hid behind the bar. The email and password form was looked at separately, with `npm start`, in both themes. These were also looked at in practice, in light and dark, at 1280 x 800: the loading state on Contacts, the error states on Deals and in the search box, and the "Sign in again" dialog over a half-filled contact form, which kept what was typed. With System chosen, the app was light on a light device and dark on a dark one.
+- Public sign-ups are off in Supabase, by its own `/auth/v1/settings` address on 2026-12-31. The backend's token check also loads the project's real signing key, and its issuer matches the project's. The security advisors show only the two accepted notices.
+
+These were checked before sign-in and the top bar were added:
+
 - In Chrome on Windows, by scripts that press real keys and take screenshots: the main tasks using only the keyboard, every screen in grayscale, every screen at 1440 and 1280 pixels wide, and the dashboard and pipeline next to River. At 1440 pixels, the labels they share are in the same place to within 3 pixels, with the same fonts and colors. The sample figures differ, because the app has more sample records than River.
 - Dark mode, in Chrome on Windows, from screenshots with the sample data: every screen at 1440 and 1280 pixels wide, with forms, a delete question, messages, chart tooltips, a card being dragged, and loading, empty and error states. Some were also checked in grayscale. With `npm run dev -- --live`, the page is plain dark for about 0.1 seconds before the colors load.
 - Light mode, compared pixel by pixel with screenshots from before dark mode: only the toggle differs. The loading bars pulse, so they can't be compared exactly.
@@ -75,7 +104,10 @@ Restore refuses a damaged copy. If your own data file is damaged, stop the app, 
 
 ## Not checked
 
-- Mac, Linux, and browsers other than Chrome.
+- **A real person signing in**, with an email and a password, and saving a record.
+- **Render.** The app has never run there. Its documents say that every native runtime includes Node.js, so the build command can use npm beside Python. Check the live address straight after the merge.
+- By eye, since sign-in and the top bar were added: the dashboard's and pipeline's own loading and error states.
+- Mac, Linux, and browsers other than Chrome. CI runs the unit tests on Linux.
 - A screen reader.
 - A person using the app. Adding a contact and logging a call take a script a few seconds each, but nobody has timed them by hand against the 30-second goal, or tried to find what needs attention within a minute.
 
@@ -113,3 +145,36 @@ Found on 2026-12-26 by reviewing the branch against `docs/REVIEW.md`. All are fi
 | Nit | With `npm run dev -- --live`, dark mode flashed white as the page opened | The page is dark before the colors load |
 | Nit | In a window under 511 pixels tall, the toggle was cut off | The section links scroll, so the toggle stays in view |
 | Nit | The spec didn't say that open tabs can show different modes | Added to its known limits |
+
+### Multi-user review
+
+Found on 2026-12-28 by reviewing the branch against `docs/REVIEW.md`. All are fixed. The fixes to the search box and signing out have tests. The one for the id counters has a test that reads its SQL, and it was also tried on a real Postgres 16: after a seed made to fail, the old code gave duplicate ids and the new code didn't. The test helper and the line above the top bar were checked by hand.
+
+| Severity | Finding | Fix |
+|---|---|---|
+| Important | A search for a text searched before showed the old answer as if it were current, and Enter could do nothing | Every search checks the records again, and Enter waits for the new answer |
+| Nit | Escape didn't cancel an early Enter in the search box | It does now |
+| Nit | A seed on Postgres that failed at the last moment could leave the id counters too low, so new records were refused | The counters never move back |
+| Nit | A test helper could have replaced the team's records if run by hand with the team's settings | It refuses to run unless practice is on |
+| Nit | The browser tests didn't watch a "restarted" browser for errors | Those browsers have the same checks as every other |
+| Nit | Signing out left the last person's records in memory for up to 5 minutes | They're removed at once, even during a save |
+| Nit | The plan didn't mention that the Stop hook waits for browser tests | Added to its list of files |
+| Nit | No test showed that a host name which only ends like the app's own on Render is refused | The test tries one |
+| Nit | From the screen check: with the display at 125%, a one-pixel line of the page showed above the top bar when scrolled | The bar covers that pixel |
+| Nit | From the screen check on 2026-12-31: while a search ran, and when the box was cleared or a result opened, screen readers were told "0 options available" | The list opens only once there's an answer, and closes before its results go |
+| Nit | From the same check: on the dashboard at 1280 pixels wide, a cut-off second line couldn't be read in full | Pointing at it shows all of it |
+
+Also looked at, and left alone:
+
+- An error from Supabase when signing out is ignored, because its library nearly always removes the session before it returns one. The exception is in the second review, below.
+- In a window 1280 to 1294 pixels wide, a page long enough to scroll also scrolls sideways a little. This is older than the change, and is now in the known limits in `docs/specs/look-and-feel.md`.
+
+### Second multi-user review
+
+Found on 2026-12-31 by reviewing the branch again. It found no Important bug in the code.
+
+| Severity | Finding | Where it stands |
+|---|---|---|
+| Important | Public sign-ups were recorded as still on in Supabase | They're off, checked on the live project |
+| Important | No real account has signed in and saved a record | Still to do by hand, before the merge |
+| Nit | If Supabase refuses to renew a session in its last minute, and the person signs out within a minute of that and after it runs out, this tab isn't signed out and shows no message | Not fixed. Confirmed by running the library against a stand-in for Supabase |

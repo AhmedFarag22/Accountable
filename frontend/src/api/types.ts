@@ -3,7 +3,10 @@ import type { Stage, StageFields } from '../lib/stages'
 export const STATUSES = ['Lead', 'Qualified', 'Customer'] as const
 export type Status = (typeof STATUSES)[number]
 
-export type Organization = {
+/** Who added it, and who last changed it, which is null until someone has (R51). */
+export type WhoAdded = { created_by_name: string; updated_by_name: string | null }
+
+export type Organization = WhoAdded & {
   id: number
   created_at: string
   name: string
@@ -16,7 +19,7 @@ export type Organization = {
   won_value_cents: number
 }
 
-export type Contact = {
+export type Contact = WhoAdded & {
   id: number
   created_at: string
   name: string
@@ -28,18 +31,19 @@ export type Contact = {
   organization_name: string | null
 }
 
-export type Deal = StageFields & {
-  id: number
-  created_at: string
-  name: string
-  organization_id: number | null
-  organization_name: string | null
-  contact_id: number | null
-  contact_name: string | null
-  position: number
-  value_cents: number
-  is_late: boolean
-}
+export type Deal = StageFields &
+  WhoAdded & {
+    id: number
+    created_at: string
+    name: string
+    organization_id: number | null
+    organization_name: string | null
+    contact_id: number | null
+    contact_name: string | null
+    position: number
+    value_cents: number
+    is_late: boolean
+  }
 
 export type OrganizationInput = Pick<Organization, 'name' | 'website' | 'industry' | 'notes'>
 
@@ -62,7 +66,7 @@ export type DealInput = {
 export const ACTIVITY_TYPES = ['note', 'call', 'email'] as const
 export type LoggedType = (typeof ACTIVITY_TYPES)[number]
 
-export type Activity = {
+export type Activity = WhoAdded & {
   id: number
   type: LoggedType | 'stage_change'
   description: string

@@ -49,7 +49,9 @@ function Words({ main, detail }: { main: string; detail: string }) {
       <span className="block truncate text-[14.5px] font-semibold group-hover:underline" title={main}>
         {main}
       </span>
-      <span className="block truncate text-[13px] text-slate">{detail}</span>
+      <span className="block truncate text-[13px] text-slate" title={detail}>
+        {detail}
+      </span>
     </span>
   )
 }
@@ -158,7 +160,10 @@ export function RecentActivity({ activities }: { activities: Activity[] }) {
           <Link to={activityLink(activity)} className={`group ${ROW}`}>
             <ActivityIcon type={activity.type} />
             <Words main={activity.description} detail={activity.contact_name ?? activity.deal_name ?? ''} />
-            <span className="text-[13px] whitespace-nowrap text-slate">{formatMoment(activity.occurred_at)}</span>
+            <span className="max-w-[130px] text-right text-[13px] text-slate">
+              <span className="block whitespace-nowrap">{formatMoment(activity.occurred_at)}</span>
+              <span className="block truncate">by {activity.created_by_name}</span>
+            </span>
           </Link>
         </li>
       ))}

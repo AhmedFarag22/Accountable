@@ -1,6 +1,7 @@
 import { useParams } from 'react-router'
 import { Timeline } from '../activities/Timeline'
 import { useContacts, useDeals } from '../api/records'
+import { AddedBy } from '../components/AddedBy'
 import { StatusLabel } from '../components/labels'
 import { LoadError, Loading } from '../components/messages'
 import { RecordLink } from '../components/RecordLink'
@@ -44,6 +45,7 @@ export function ContactPage() {
                     {contact.phone}
                   </Detail>
                 </Details>
+                <AddedBy record={contact} />
               </Panel>
               <Panel title="Deals">
                 {theirs ? (

@@ -95,6 +95,8 @@ function Entry({ activity, showDeal, onEdit, onDelete }: EntryProps) {
               </Link>
             </>
           )}
+          , added by {activity.created_by_name}
+          {activity.updated_by_name && `. Last changed by ${activity.updated_by_name}`}
         </p>
         {activity.follow_up_date && <FollowUp activity={activity} date={activity.follow_up_date} />}
       </div>

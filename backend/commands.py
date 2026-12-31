@@ -1,103 +1,82 @@
-"""npm run seed, clear and restore. All are safe while the app is running."""
+"""npm run seed and clear, for the team database, and their practice versions.
+All are safe while the app is running (R39)."""
 
+import os
+import re
 import sys
-import tempfile
-from pathlib import Path
 
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import URL
 
 from backend import config, startup
-from backend.db import copies, migrate
-from backend.db.copies import CopyError
-from backend.db.database import Database
+from backend.config import SettingError
+from backend.db.database import Database, DatabaseError
 
 REFRESH = "If Accountable is open, refresh the browser to see the result."
+UNCHANGED = "Nothing was changed. Your data is as it was."
+USAGE = "Use one of: npm run seed, npm run clear, npm run seed:practice, npm run clear:practice"
 
 
-def _save_current() -> None:
-    path = config.database_path()
-    if path.exists():
-        print(f"A copy of your data was saved: {copies.save_copy(path)}")
+def _project(url: URL) -> str | None:
+    """Supabase puts the project in the pooler's user name, or in the server's own name."""
+    found = re.search(r"\.([a-z0-9]+)$", url.username or "") or re.match(r"db\.([a-z0-9]+)\.", url.host or "")
+    return found[1] if found else None
+
+
+def _describe(url: URL) -> str:
+    project = _project(url)
+    return f"  Server:  {url.host}" + (f"\n  Project: {project}" if project else "")
+
+
+def _confirmed(with_sample_data: bool) -> bool:
+    """Asks before changing the team's real records (R53)."""
+    replaced = " and replaced with the sample data" if with_sample_data else ""
+    print(f"This changes the team database:\n{_describe(config.database_url())}\n")
+    print(f"Every record will be deleted for the whole team{replaced}. They can't be brought back.")
+    if not sys.stdin.isatty():
+        print("It needs someone to type yes, so run it in a terminal.")
+        return False
+    try:
+        return input("Type yes to go ahead: ").strip() == "yes"
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return False
 
 
 def _replace(with_sample_data: bool) -> None:
-    _save_current()
-    database = Database(config.database_path())
+    database = Database(config.database_url())
     try:
-        startup.bring_up_to_date(database)
         startup.replace_records(database, with_sample_data)
     finally:
         database.close()
+    result = "now has the sample data" if with_sample_data else "is now empty and ready for your own data"
+    print(f"Accountable {result}. {REFRESH}")
 
 
-def seed() -> None:
-    _replace(with_sample_data=True)
-    print(f"Accountable now has the sample data. {REFRESH}")
-
-
-def clear() -> None:
-    _replace(with_sample_data=False)
-    print(f"Accountable is now empty and ready for your own data. {REFRESH}")
-
-
-def show_copies() -> None:
-    found = copies.list_copies()
-    if not found:
-        print("There are no saved copies yet. Each reset, clear and restore saves one.")
-        return
-    print(f"Saved copies in {config.backups_dir()}, newest first:\n")
-    for file in found:
-        print(f"  {file.name}")
-    print(f"\nTo restore one: npm run restore {found[0].name}")
-
-
-def _checked_version(file: Path) -> str:
-    """The version of the tables in a copy, refusing files that aren't one."""
-    try:
-        version = migrate.current_version(file)
-    except SQLAlchemyError as error:
-        raise CopyError(f"{file.name} isn't a copy of Accountable's data.") from error
-    if version is None:
-        raise CopyError(f"{file.name} isn't a copy of Accountable's data.")
-    if version not in migrate.versions():
-        raise CopyError(f"{file.name} was saved by a newer version of Accountable, so this one can't open it.")
-    return version
-
-
-def restore(name: str) -> None:
-    chosen = copies.find_copy(name)
-    config.data_dir().mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=config.data_dir(), prefix="restoring-") as folder:
-        # All the work is done on a temporary version, never on the saved copy.
-        temporary = Path(folder) / chosen.name
-        copies.load_into(chosen, temporary)
-        _checked_version(temporary)
-        migrate.migrate(temporary)
-        copies.check_undamaged(temporary, chosen.name)
-        _save_current()
-        copies.load_into(temporary, config.database_path())
-    print(f"Restored {chosen.name}. {REFRESH}")
+def _run(with_sample_data: bool, practice: bool) -> int:
+    # The command's name alone decides which database it changes (R52).
+    os.environ[config.PRACTICE] = "1" if practice else "0"
+    config.check()
+    if not practice and not _confirmed(with_sample_data):
+        print(UNCHANGED)
+        return 1
+    _replace(with_sample_data)
+    return 0
 
 
 def main(arguments: list[str]) -> int:
+    match arguments:
+        case ["seed" | "clear" | "seed:practice" | "clear:practice" as command]:
+            name, _, kind = command.partition(":")
+        case _:
+            print(USAGE)
+            return 2
     try:
-        match arguments:
-            case ["seed"]:
-                seed()
-            case ["clear"]:
-                clear()
-            case ["restore"]:
-                show_copies()
-            case ["restore", name]:
-                restore(name)
-            case _:
-                print("Use one of: npm run seed, npm run clear, npm run restore, npm run restore <file>")
-                return 2
+        return _run(with_sample_data=name == "seed", practice=kind == "practice")
     except Exception as error:  # noqa: BLE001 - whatever goes wrong, say in plain words that the data is safe
-        reason = str(error) if isinstance(error, CopyError) else f"Something went wrong ({error})."
-        print(f"{reason}\nNothing was changed. Your data is as it was.", file=sys.stderr)
+        is_plain = isinstance(error, (SettingError, DatabaseError))
+        reason = str(error) if is_plain else f"Something went wrong ({error})."
+        print(f"{reason}\n{UNCHANGED}", file=sys.stderr)
         return 1
-    return 0
 
 
 if __name__ == "__main__":

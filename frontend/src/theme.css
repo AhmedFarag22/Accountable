@@ -54,6 +54,9 @@
   --text-xl--line-height: initial;
   --text-2xl--line-height: initial;
 
+  /* The top bar's height. */
+  --spacing-bar: 72px;
+
   --radius-panel: 18px;
   --radius-control: 12px;
   --shadow-panel: 0 12px 40px rgb(7 59 76 / 0.16);
@@ -88,6 +91,10 @@
 }
 
 @layer base {
+  /* Tabbing back up the page stops below the top bar, not behind it. As scroll-padding on html, this would make the page jump when the focus is in the bar itself. */
+  main :is(a, button, input, select, textarea, [tabindex]) {
+    scroll-margin-top: calc(var(--spacing-bar) + 8px);
+  }
   body {
     background: var(--color-page);
     color: var(--color-ink);

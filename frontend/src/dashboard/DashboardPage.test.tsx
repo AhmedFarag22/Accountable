@@ -39,6 +39,8 @@ const followUp: Activity = {
   deal_id: null,
   deal_name: null,
   organization_name: 'Harbor Foods',
+  created_by_name: 'Jane Smith',
+  updated_by_name: null,
 }
 const FILLED: Dashboard = {
   ...EMPTY,
@@ -148,6 +150,28 @@ test('every deal and activity links to its record, and late ones say so', async 
     'href',
     '/deals/3#activity-6',
   )
+})
+
+test('pointing at either line of an item shows all of it, in case it is cut off', async () => {
+  mockApi({ 'GET /dashboard': FILLED })
+  renderAt(<DashboardPage />)
+  const followUps = await screen.findByRole('region', { name: 'Follow-ups' })
+  for (const line of ['Call about the quote', 'Dana Reyes, Harbor Foods'])
+    expect(within(followUps).getByText(line)).toHaveAttribute('title', line)
+})
+
+test('recent activity shows who added each one, and the other lists do not', async () => {
+  const recent = [
+    { ...FILLED.recent[0], created_by_name: 'Alex Rivera' },
+    { ...followUp, updated_by_name: 'Jordan Lee' },
+  ]
+  mockApi({ 'GET /dashboard': { ...FILLED, recent } })
+  renderAt(<DashboardPage />)
+  const list = await screen.findByRole('list', { name: 'Recent activity' })
+  const [moved, logged] = within(list).getAllByRole('listitem')
+  expect(moved).toHaveTextContent(/[AP]M\s*by Alex Rivera$/)
+  expect(logged).toHaveTextContent(/[AP]M\s*by Jane Smith$/)
+  expect(screen.getAllByText(/^by /)).toHaveLength(2)
 })
 
 test('a follow-up can be marked done, and Undo brings it back', async () => {

@@ -1,5 +1,5 @@
-// The checks `npm run dev` makes before starting anything. Each returns null
-// when all is well, or { problem, fix } in words for someone non-technical.
+// The checks made before starting anything. Each takes the command that was run, and returns
+// null when all is well, or { problem, fix } in words for someone non-technical.
 import net from 'node:net'
 import { spawnSync } from 'node:child_process'
 
@@ -18,12 +18,12 @@ function isOlder(version, minimum) {
   return false
 }
 
-export function checkNode(versionText = process.version) {
+export function checkNode(command, versionText = process.version) {
   const version = parseVersion(versionText)
   if (version && !isOlder(version, MIN_NODE)) return null
   return {
     problem: `Your version of Node.js (${versionText}) is too old. Accountable needs version ${MIN_NODE[0]} or later.`,
-    fix: 'Install the current LTS version from https://nodejs.org, open a new terminal, then run "npm run dev" again.',
+    fix: `Install the current LTS version from https://nodejs.org, open a new terminal, then run "${command}" again.`,
   }
 }
 
@@ -33,18 +33,18 @@ export function readUvVersion() {
   return result.error || result.status !== 0 ? null : result.stdout.trim()
 }
 
-export function checkUv(versionText = readUvVersion()) {
+export function checkUv(command, versionText = readUvVersion()) {
   if (versionText === null) {
     return {
       problem: 'uv is not installed, or this terminal cannot find it. Accountable uses it to run Python.',
-      fix: 'Install it from https://docs.astral.sh/uv/getting-started/installation/, open a new terminal, then run "npm run dev" again.',
+      fix: `Install it from https://docs.astral.sh/uv/getting-started/installation/, open a new terminal, then run "${command}" again.`,
     }
   }
   const version = parseVersion(versionText)
   if (version && !isOlder(version, MIN_UV)) return null
   return {
     problem: `Your version of uv (${versionText}) is too old. Accountable needs version ${MIN_UV.join('.')} or later.`,
-    fix: 'Run "uv self update", or install it again from https://docs.astral.sh/uv/getting-started/installation/, then run "npm run dev" again.',
+    fix: `Run "uv self update", or install it again from https://docs.astral.sh/uv/getting-started/installation/, then run "${command}" again.`,
   }
 }
 
@@ -76,11 +76,11 @@ export async function isPortFree(port) {
   return !answers.includes(true) && (await canListen(port, '127.0.0.1'))
 }
 
-export async function checkPort(port) {
+export async function checkPort(command, port) {
   if (await isPortFree(port)) return null
   return {
     problem: `Port ${port} is already in use, and Accountable needs it.`,
-    fix: 'If Accountable is already running in another window, use that one, or stop it there with Ctrl+C. If not, close the program using the port, or restart the computer, then run "npm run dev" again.',
+    fix: `If Accountable is already running in another window, use that one, or stop it there with Ctrl+C. If not, close the program using the port, or restart the computer, then run "${command}" again.`,
   }
 }
 

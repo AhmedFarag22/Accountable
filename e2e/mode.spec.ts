@@ -1,7 +1,8 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 
-const toggle = (page: Page, to: 'Dark' | 'Light') => page.getByRole('button', { name: `${to} mode`, exact: true })
+const menuButton = (page: Page) => page.getByRole('button', { name: /^Your menu/ })
+const theme = (page: Page, name: 'Light' | 'Dark' | 'System') => page.getByRole('menuitemradio', { name, exact: true })
 const expectDark = (page: Page) => expect(page.locator('body')).toHaveCSS('background-color', 'rgb(4, 35, 46)')
 const expectLight = (page: Page) => expect(page.locator('body')).toHaveCSS('background-color', 'rgb(240, 244, 245)')
 
@@ -17,10 +18,35 @@ const PAGES = [
   '/no-such-page',
 ]
 
+async function choose(page: Page, name: 'Light' | 'Dark' | 'System') {
+  await menuButton(page).click()
+  await theme(page, name).click()
+  await expect(theme(page, name)).toBeChecked()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+}
+
 async function openInDark(page: Page, address: string) {
   await page.goto(address)
-  await toggle(page, 'Dark').click()
+  await choose(page, 'Dark')
   await expectDark(page)
+}
+
+async function signOut(page: Page) {
+  await menuButton(page).click()
+  await page.getByRole('menuitem', { name: 'Sign out' }).click()
+  await expect(page.getByRole('region', { name: 'Sign in' })).toBeVisible()
+}
+
+/** Holds back the app's own code, so that only index.html has run. Returns how to let it go. */
+async function holdBackTheApp(page: Page) {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/*.js', async (route) => {
+    await held
+    await route.continue()
+  })
+  return release
 }
 
 async function tabTo(page: Page, target: Locator) {
@@ -90,49 +116,60 @@ const faintText = (area: Locator) =>
     return faint
   })
 
-test('the toggle works by keyboard, and the choice is remembered after a reload', async ({ page }) => {
+test('the theme can be changed by keyboard, and is remembered after a reload', async ({ page }) => {
   await page.goto('/')
   await expectLight(page)
-  await tabTo(page, toggle(page, 'Dark'))
+  await tabTo(page, menuButton(page))
+  await page.keyboard.press('Enter')
+  await expect(theme(page, 'Light')).toBeFocused()
+  await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
   await expectDark(page)
+  await expect(theme(page, 'Dark')).toBeChecked()
   await page.reload()
   await expectDark(page)
 
-  await tabTo(page, toggle(page, 'Light'))
+  await tabTo(page, menuButton(page))
+  await page.keyboard.press('Space')
+  await expect(theme(page, 'Dark')).toBeChecked()
+  await page.keyboard.press('Home')
   await page.keyboard.press('Space')
   await expectLight(page)
+  await expect(theme(page, 'Light')).toBeChecked()
   await page.reload()
-  await expect(toggle(page, 'Dark')).toBeVisible()
+  await expect(menuButton(page)).toBeVisible()
   await expectLight(page)
 })
 
-test('the toggle is in view on every page, and the mode stays on', async ({ page }) => {
+test('the menu is in view on every page, and the theme stays on', async ({ page }) => {
   await openInDark(page, '/')
   for (const address of PAGES) {
     await page.goto(address)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.waitForLoadState('networkidle')
-    await expect(toggle(page, 'Light')).toBeInViewport({ ratio: 1 })
+    await expect(menuButton(page)).toBeInViewport({ ratio: 1 })
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-    await expect(toggle(page, 'Light')).toBeInViewport({ ratio: 1 })
+    await expect(menuButton(page)).toBeInViewport({ ratio: 1 })
     await expectDark(page)
   }
 })
 
-test('in a short window, the toggle stays in view and every section can be reached', async ({ page }) => {
+test('in a short window, the menu stays in view and every section can be reached', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 400 })
   await page.goto('/contacts')
   await expect(page.getByRole('row').nth(1)).toBeVisible()
-  await expect(toggle(page, 'Dark')).toBeInViewport({ ratio: 1 })
+  await expect(menuButton(page)).toBeInViewport({ ratio: 1 })
   const last = page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Pipeline' })
   await last.click()
   await expect(page).toHaveURL(/\/pipeline$/)
   await expect(last).toBeInViewport({ ratio: 1 })
-  await expect(toggle(page, 'Dark')).toBeInViewport({ ratio: 1 })
+  await expect(menuButton(page)).toBeInViewport({ ratio: 1 })
+  await menuButton(page).click()
+  await expect(theme(page, 'System')).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeInViewport({ ratio: 1 })
 })
 
-test('clearing the data and restarting leave the mode alone', async ({ page, servers }) => {
+test('clearing the data and restarting leave the theme alone', async ({ page, servers }) => {
   await openInDark(page, '/organizations')
   servers.command('clear')
   await servers.restart()
@@ -141,20 +178,71 @@ test('clearing the data and restarting leave the mode alone', async ({ page, ser
   await expectDark(page)
 })
 
-test("dark mode is on before the app's own code runs", async ({ page }) => {
-  await openInDark(page, '/')
-  let release = () => {}
-  const held = new Promise<void>((resolve) => (release = resolve))
-  await page.route('**/*.js', async (route) => {
-    await held
-    await route.continue()
-  })
-  await page.reload({ waitUntil: 'commit' })
+test('the theme outlasts signing out and a restart of the browser, and the next person gets it (R43)', async ({
+  page,
+  openWith,
+}) => {
+  await openInDark(page, '/contacts')
+  await signOut(page)
   await expectDark(page)
-  await expect(page.locator('#root')).toBeEmpty()
-  release()
-  await expect(toggle(page, 'Light')).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('region', { name: 'Sign in' })).toBeVisible()
+  await expectDark(page)
+
+  // Only what the browser saves to disk is left after it restarts.
+  const reopened = await openWith(await page.context().storageState())
+  await reopened.goto('/')
+  await reopened.getByRole('button', { name: 'Jordan Lee' }).click()
+  await expect(menuButton(reopened)).toHaveAccessibleName('Your menu, Jordan Lee')
+  await expectDark(reopened)
+  await menuButton(reopened).click()
+  await expect(theme(reopened, 'Dark')).toBeChecked()
 })
+
+test('System follows the device while the app is open, signed in or out (R42)', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/')
+  await expect(menuButton(page)).toBeVisible()
+  await expectLight(page)
+  await choose(page, 'System')
+  await expectDark(page)
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expectLight(page)
+
+  await page.reload()
+  await expect(menuButton(page)).toBeVisible()
+  await expectLight(page)
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expectDark(page)
+  await menuButton(page).click()
+  await expect(theme(page, 'System')).toBeChecked()
+  await page.keyboard.press('Escape')
+
+  await signOut(page)
+  await expectDark(page)
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expectLight(page)
+  await page.reload()
+  await expect(page.getByRole('region', { name: 'Sign in' })).toBeVisible()
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expectDark(page)
+})
+
+for (const chosen of ['Dark', 'System'] as const) {
+  test(`with ${chosen} chosen, dark mode is on before the app's own code runs`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: chosen === 'System' ? 'dark' : 'light' })
+    await page.goto('/')
+    await choose(page, chosen)
+    await expectDark(page)
+    const release = await holdBackTheApp(page)
+    await page.reload({ waitUntil: 'commit' })
+    await expectDark(page)
+    await expect(page.locator('#root')).toBeEmpty()
+    release()
+    await expect(menuButton(page)).toBeVisible()
+    await expectDark(page)
+  })
+}
 
 test('the empty page is dark before the colors load', async ({ page, expectedErrors }) => {
   await openInDark(page, '/')
@@ -163,7 +251,7 @@ test('the empty page is dark before the colors load', async ({ page, expectedErr
   await page.route('**/*.css', (route) => route.abort())
   await page.reload()
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
-  await toggle(page, 'Light').click()
+  await choose(page, 'Light')
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'normal')
 })
 
@@ -172,14 +260,14 @@ test('switching loses nothing that was typed or filtered', async ({ page, app })
   await app.search('contacts', 'willow vets')
   await page.getByRole('button', { name: 'Customer 1' }).click()
   await app.expectNames(['Anika Shah'])
-  await toggle(page, 'Dark').click()
+  await choose(page, 'Dark')
   await expectDark(page)
   await app.expectNames(['Anika Shah'])
   await expect(page.getByRole('searchbox', { name: 'Search contacts' })).toHaveValue('willow vets')
 
   await page.goto('/contacts/1')
   await page.getByLabel('Description').fill('Half a thought')
-  await toggle(page, 'Light').click()
+  await choose(page, 'Light')
   await expectLight(page)
   await expect(page.getByLabel('Description')).toHaveValue('Half a thought')
 })
@@ -201,7 +289,7 @@ test('forms, questions, messages and chart labels can be read in dark mode', asy
   await page.getByRole('dialog').getByRole('button', { name: 'Add deal' }).click()
   await expect(page.getByText('Choose an organization, or type a new name.')).toBeVisible()
   expect(await faintText(page.getByRole('dialog'))).toEqual([])
-  await page.getByRole('combobox', { name: 'Organization' }).fill('Har')
+  await page.getByRole('combobox', { name: 'Organization', exact: true }).fill('Har')
   await expect(page.getByRole('option', { name: 'Harbor Foods' })).toBeVisible()
   expect(await faintText(page.getByRole('listbox'))).toEqual([])
 
@@ -221,4 +309,21 @@ test('forms, questions, messages and chart labels can be read in dark mode', asy
   const label = page.getByText(/reached \w+ in the last 12 months/)
   await expect(label).toBeVisible()
   expect(await faintText(label)).toEqual([])
+})
+
+test('the menu, the search results and the sign-in screen can be read in dark mode', async ({ page }) => {
+  await openInDark(page, '/')
+  await menuButton(page).click()
+  await expect(theme(page, 'Dark')).toBeChecked()
+  expect(await faintText(page.getByRole('menu').locator('..'))).toEqual([])
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('combobox', { name: 'Search organizations, contacts and deals' }).fill('harbor')
+  await expect(page.getByRole('option', { name: 'Harbor Foods' })).toBeVisible()
+  expect(await faintText(page.getByRole('listbox'))).toEqual([])
+  await page.keyboard.press('Escape')
+
+  await signOut(page)
+  await expectDark(page)
+  expect(await faintText(page.locator('body'))).toEqual([])
 })

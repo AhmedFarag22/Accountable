@@ -2,6 +2,7 @@ from fastapi import APIRouter
 from sqlalchemy import Connection, delete, func, select, update
 
 from backend import clock
+from backend.auth.guard import CurrentPerson
 from backend.crm import schemas
 from backend.crm.stages import OPEN_STAGES
 from backend.db.database import Db, add_row
@@ -50,7 +51,7 @@ def _get(connection: Connection, organization_id: int):
     return row
 
 
-def find_or_create(connection: Connection, organization_id: int | None, new_name: str | None) -> int:
+def find_or_create(connection: Connection, organization_id: int | None, new_name: str | None, saved_by: str) -> int:
     """The organization chosen in a form: an existing one, or a new name.
 
     A new name that's already in use, ignoring case, means the existing one, so
@@ -65,7 +66,7 @@ def find_or_create(connection: Connection, organization_id: int | None, new_name
     for row in connection.execute(select(organizations.c.id, organizations.c.name).order_by(organizations.c.id)):
         if row.name.casefold() == new_name.casefold():
             return row.id
-    return add_row(connection, organizations, {"name": new_name, "created_at": clock.now()})
+    return add_row(connection, organizations, {"name": new_name, "created_at": clock.now(), "created_by": saved_by})
 
 
 @router.get("", response_model=list[schemas.Organization])
@@ -75,9 +76,9 @@ def list_organizations(db: Db):
 
 
 @router.post("", response_model=schemas.Organization, status_code=201)
-def create_organization(body: schemas.OrganizationIn, db: Db):
+def create_organization(body: schemas.OrganizationIn, db: Db, person: CurrentPerson):
     with db.write() as connection:
-        values = body.model_dump() | {"created_at": clock.now()}
+        values = body.model_dump() | {"created_at": clock.now(), "created_by": person.email}
         new_id = add_row(connection, organizations, values)
         saved = _get(connection, new_id)
     return saved
@@ -90,10 +91,11 @@ def get_organization(organization_id: int, db: Db):
 
 
 @router.patch("/{organization_id}", response_model=schemas.Organization)
-def update_organization(organization_id: int, body: schemas.OrganizationIn, db: Db):
+def update_organization(organization_id: int, body: schemas.OrganizationIn, db: Db, person: CurrentPerson):
     with db.write() as connection:
         _get(connection, organization_id)
-        connection.execute(update(organizations).where(organizations.c.id == organization_id).values(body.model_dump()))
+        values = body.model_dump() | {"updated_by": person.email}
+        connection.execute(update(organizations).where(organizations.c.id == organization_id).values(values))
         saved = _get(connection, organization_id)
     return saved
 

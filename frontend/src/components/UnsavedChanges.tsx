@@ -19,6 +19,8 @@ type Guard = {
   watch: (id: string, hasChanges: () => boolean) => () => void
   /** Runs `leave` straight away, or after asking if this form has unsaved changes. */
   ask: (id: string, leave: () => void) => void
+  /** The same, if any open form has unsaved changes. */
+  askAboutEvery: (leave: () => void) => void
   /** Leaves without asking, because what the changes were for has been deleted. */
   forget: () => void
 }
@@ -51,17 +53,18 @@ export function UnsavedChangesGuard({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('beforeunload', beforeClosing)
   }, [])
 
-  const guard = useMemo<Guard>(
-    () => ({
+  const guard = useMemo<Guard>(() => {
+    const askIf = (hasChanges: boolean, go: () => void) => (hasChanges ? setLeave({ go }) : go())
+    return {
       watch: (id, hasChanges) => {
         forms.current.set(id, hasChanges)
         return () => void forms.current.delete(id)
       },
-      ask: (id, go) => (forms.current.get(id)?.() ? setLeave({ go }) : go()),
+      ask: (id, go) => askIf(!!forms.current.get(id)?.(), go),
+      askAboutEvery: (go) => askIf(anyChanges(forms.current), go),
       forget: () => forms.current.clear(),
-    }),
-    [],
-  )
+    }
+  }, [])
 
   const stay = () => {
     setLeave(null)
@@ -100,11 +103,14 @@ export function UnsavedChangesGuard({ children }: { children: ReactNode }) {
 
 function useGuard(): Guard {
   const guard = use(GuardContext)
-  if (!guard) throw new Error('This form is outside UnsavedChangesGuard.')
+  if (!guard) throw new Error('This component is outside UnsavedChangesGuard.')
   return guard
 }
 
 export const useForgetChanges = () => useGuard().forget
+
+/** Returns how to leave everything on the page safely, as signing out does. */
+export const useAskBeforeLeaving = () => useGuard().askAboutEvery
 
 /** Tells the guard whether this form has changes, and returns how to leave it safely. */
 export function useUnsavedChanges(changed: boolean, form: RefObject<HTMLFormElement | null>) {

@@ -135,7 +135,8 @@ test('every deal, contact and activity listed opens its record', async ({ page }
   // Open one from each list, and check it's the right record.
   for (const name of ['Follow-ups', 'Recent activity']) {
     const link = panel(page, name).getByRole('link').last()
-    const text = (await link.locator('[title]:not([role=img])').innerText()).trim()
+    const title = link.locator('[title]:not([role=img])').first()
+    const text = (await title.innerText()).trim()
     await link.click()
     const entry = page.getByRole('region', { name: 'Timeline' }).locator('li[aria-current]')
     await expect(entry).toContainText(text)

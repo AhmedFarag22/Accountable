@@ -10,6 +10,7 @@ import {
   lateText,
   nowForInput,
   plural,
+  setTimeZone,
   today,
 } from './dates'
 
@@ -44,6 +45,29 @@ test('the time zones in these tests really are different', () => {
   expect(today(moment)).toBe('2026-12-24')
   process.env.TZ = 'Pacific/Auckland'
   expect(today(moment)).toBe('2026-12-25')
+})
+
+describe("in the team's time zone (R4)", () => {
+  test("today and now are the team's, wherever the browser is", () => {
+    process.env.TZ = 'America/Los_Angeles'
+    const moment = new Date('2026-12-31T13:05:00Z')
+    expect(nowForInput(moment)).toBe('2026-12-31T05:05')
+    setTimeZone('Pacific/Auckland')
+    expect(today(moment)).toBe('2027-01-01')
+    expect(nowForInput(moment)).toBe('2027-01-01T02:05')
+  })
+
+  test('midnight is the start of the day, not hour 24', () => {
+    setTimeZone('America/New_York')
+    expect(nowForInput(new Date('2026-12-25T05:00:00Z'))).toBe('2026-12-25T00:00')
+  })
+
+  test("a blank zone is the computer's own", () => {
+    process.env.TZ = 'America/Los_Angeles'
+    setTimeZone('Pacific/Auckland')
+    setTimeZone('')
+    expect(today(new Date('2026-12-25T02:00:00Z'))).toBe('2026-12-24')
+  })
 })
 
 test('late, closing and due are worded for the number of days', () => {

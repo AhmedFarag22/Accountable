@@ -14,6 +14,8 @@ const SCREENS = [
   { name: 'A deal', path: '/deals/1', ready: 'section[aria-label=Timeline] li' },
 ]
 
+const TOP_BAR_SEARCH = 'Search organizations, contacts and deals'
+
 const middle = (times: number[]) => [...times].sort((a, b) => a - b)[Math.floor(times.length / 2)]
 
 /** The usual time of several, so one hiccup on the computer doesn't decide it. */
@@ -25,17 +27,17 @@ async function usual(what: string, limit: number, measure: () => Promise<number>
 }
 
 /** Does something in the page and times it until the result has been drawn. */
-const timeInPage = (page: Page, action: { search?: string; click?: string }, done: string) =>
+const timeInPage = (page: Page, action: { type: string; into: string } | { click: string }, done: string) =>
   page.evaluate(
     ([action, done]) =>
       new Promise<number>((resolve) => {
         const isDone = new Function(`return ${done}`) as () => boolean
         const start = performance.now()
-        if (action.search !== undefined) {
-          const box = document.querySelector<HTMLInputElement>('input[type=search]')!
-          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(box, action.search)
+        if ('type' in action) {
+          const box = document.querySelector<HTMLInputElement>(`input[aria-label="${action.into}"]`)!
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(box, action.type)
           box.dispatchEvent(new Event('input', { bubbles: true }))
-        } else document.querySelector<HTMLElement>(action.click!)!.click()
+        } else document.querySelector<HTMLElement>(action.click)!.click()
         const look = () =>
           isDone() ? requestAnimationFrame(() => resolve(performance.now() - start)) : requestAnimationFrame(look)
         look()
@@ -46,13 +48,10 @@ const timeInPage = (page: Page, action: { search?: string; click?: string }, don
 test('each screen is usable within 1 second', async ({ page, servers }) => {
   servers.fillWithLargeData()
   test.setTimeout(120_000)
-  await page.goto('/')
-  const counts = await page.evaluate(() =>
-    Promise.all(
-      ['organizations', 'contacts', 'deals'].map(async (kind) => (await (await fetch(`/api/${kind}`)).json()).length),
-    ),
-  )
-  expect(counts).toEqual([500, 500, 500])
+  for (const kind of ['organizations', 'contacts', 'deals']) {
+    await page.goto(`/${kind}`)
+    await expect(page.getByRole('status')).toHaveText(`500 ${kind}`)
+  }
   for (const { name, path, ready } of SCREENS) {
     await page.goto(path)
     await page.locator(ready).first().waitFor()
@@ -102,10 +101,14 @@ test('searching and sorting respond within 200 ms', async ({ page, servers }) =>
       async () => {
         const time = await timeInPage(
           page,
-          { search: `large ${word} 49` },
+          { type: `large ${word} 49`, into: `Search ${kind}` },
           `document.querySelectorAll('tbody tr').length < 50`,
         )
-        await timeInPage(page, { search: '' }, `document.querySelectorAll('tbody tr').length === 50`)
+        await timeInPage(
+          page,
+          { type: '', into: `Search ${kind}` },
+          `document.querySelectorAll('tbody tr').length === 50`,
+        )
         return time
       },
       5,
@@ -114,8 +117,16 @@ test('searching and sorting respond within 200 ms', async ({ page, servers }) =>
       `${kind}, search cleared`,
       200,
       async () => {
-        await timeInPage(page, { search: `large ${word} 49` }, `document.querySelectorAll('tbody tr').length < 50`)
-        return timeInPage(page, { search: '' }, `document.querySelectorAll('tbody tr').length === 50`)
+        await timeInPage(
+          page,
+          { type: `large ${word} 49`, into: `Search ${kind}` },
+          `document.querySelectorAll('tbody tr').length < 50`,
+        )
+        return timeInPage(
+          page,
+          { type: '', into: `Search ${kind}` },
+          `document.querySelectorAll('tbody tr').length === 50`,
+        )
       },
       5,
     )
@@ -143,4 +154,28 @@ test('searching and sorting respond within 200 ms', async ({ page, servers }) =>
       5,
     )
   }
+})
+
+test('the search in the top bar responds within 200 ms', async ({ page, servers }) => {
+  servers.fillWithLargeData()
+  await page.goto('/')
+  const box = page.getByLabel(TOP_BAR_SEARCH, { exact: true })
+  await box.focus()
+
+  // Each text is new, so no answer has been kept from an earlier search.
+  const searchFor = async (text: string, results: number) => {
+    // Until the answer comes, the last results can stay up beside "Searching...".
+    const answered = `!document.querySelector('header').textContent.includes('Searching...')`
+    const shown = `document.querySelectorAll('[role=option]').length === ${results}`
+    const time = await timeInPage(page, { type: text, into: TOP_BAR_SEARCH }, `${answered} && ${shown}`)
+    await box.fill('')
+    await expect(page.getByRole('option')).toHaveCount(0)
+    return time
+  }
+  for (const word of ['organization', 'contact', 'deal']) {
+    let number = 400
+    await usual(`top bar, search for one ${word}`, 200, () => searchFor(`large ${word} ${++number}`, 1), 5)
+  }
+  let letters = 0
+  await usual('top bar, search that fills every group', 200, () => searchFor('large'.slice(0, ++letters), 15), 5)
 })

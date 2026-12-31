@@ -1,6 +1,7 @@
-import subprocess
-import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+import pytest
 
 from backend import clock
 
@@ -11,19 +12,28 @@ def test_fixed_date(monkeypatch):
     assert clock.today() == date(2027, 1, 1)
 
 
-def test_today_is_the_local_date_when_utc_has_another(monkeypatch):
+@pytest.fixture
+def real_time(monkeypatch):
+    monkeypatch.delenv("ACCOUNTABLE_NOW")
+
+
+def test_today_is_the_teams_date_when_the_server_has_another(real_time, monkeypatch):
     """A zone 14 hours ahead and one 12 hours behind never share a date, so at
-    least one of them differs from UTC whenever this runs."""
-    code = (
-        "from datetime import datetime, timezone; from backend import clock;"
-        "print(clock.today(), datetime.now().date(), datetime.now(timezone.utc).date())"
-    )
-    differs = 0
-    for zone in ("AAA-14", "BBB+12"):
-        monkeypatch.setenv("TZ", zone)
-        monkeypatch.delenv("ACCOUNTABLE_NOW", raising=False)
-        result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
-        today, local, utc = result.stdout.split()
-        assert today == local
-        differs += today != utc
-    assert differs >= 1
+    least one of them differs from this computer's whenever this runs."""
+    dates = []
+    for zone in ("Pacific/Kiritimati", "Etc/GMT+12"):
+        monkeypatch.setenv("ACCOUNTABLE_TIME_ZONE", zone)
+        dates.append(clock.today())
+        assert datetime.now(ZoneInfo(zone)).replace(tzinfo=None) - clock.now() < timedelta(seconds=5)
+    ahead, behind = dates
+    assert ahead > behind
+
+
+def test_without_a_time_zone_the_computers_own_is_used(real_time):
+    assert abs(datetime.now() - clock.now()) < timedelta(seconds=5)
+
+
+def test_times_have_no_zone_or_fractions(real_time, monkeypatch):
+    monkeypatch.setenv("ACCOUNTABLE_TIME_ZONE", "America/New_York")
+    assert clock.now().tzinfo is None
+    assert clock.now().microsecond == 0

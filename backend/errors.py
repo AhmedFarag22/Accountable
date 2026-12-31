@@ -9,7 +9,10 @@ from starlette.exceptions import HTTPException
 
 logger = logging.getLogger("accountable")
 
-UNEXPECTED = "Something went wrong and nothing was saved. Try again. If it keeps happening, restart Accountable."
+UNEXPECTED = (
+    "Something went wrong and nothing was saved. Try again. "
+    "If it keeps happening, tell the person who set up Accountable."
+)
 
 
 class AppError(Exception):

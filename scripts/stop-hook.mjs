@@ -3,6 +3,7 @@
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { json } from 'node:stream/consumers'
+import { waitForBrowserTests } from './browser-tests.mjs'
 
 // Claude Code shortens a hook's output beyond 10,000 characters.
 const MAX_REPORT = 8000
@@ -31,7 +32,10 @@ function runCheck(command) {
 const { stop_hook_active: alreadyBlocked } = await json(process.stdin)
 
 if (!alreadyBlocked) {
-  const command = process.argv[2]
+  // Only the tests give more than the command: a results folder and short times of their own.
+  const [command, results, ...times] = process.argv.slice(2)
+  // While browser tests run, the secrets check would take their practice sign-in tokens for real secrets.
+  await waitForBrowserTests(results, ...times.map(Number))
   const { passed, output } = runCheck(command)
   if (!passed) {
     console.error(`\`${command}\` failed. Find the root cause and fix it.\n`)
