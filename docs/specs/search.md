@@ -5,7 +5,7 @@ Part of the Accountable spec. The summary and index are in `docs/spec.md`. This 
 ## Rules
 
 - **R49** The search box is in the top bar on every page. Results appear below it as you type, in four groups: Organizations, Contacts, Deals and Products. Choosing one opens its page and clears the box. Ctrl+click (Cmd+click on a Mac) or a middle click opens it in a new tab instead, and leaves this page as it was.
-- **R50** Search finds any organization, contact, deal or active product whose name contains the text, in any case, including accented letters: "é" finds "É". Spaces at either end are ignored, and `%` and `_` are ordinary characters. The box takes up to 200 characters, the longest a name can be (R14). It works the same on SQLite and Postgres.
+- **R50** Search finds any organization, contact, deal or active product whose name contains the text, in any case, including accented letters: "é" finds "É", however the accent is stored. "Cafe" doesn't find "Café". Spaces at either end are ignored, and `%` and `_` are ordinary characters. The box takes up to 200 characters, the longest a name can be (R14). It works the same on SQLite and Postgres.
 
 ## Results
 

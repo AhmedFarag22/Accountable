@@ -84,6 +84,16 @@ test('search filters as you type, ignoring case, and the counts follow it', asyn
   expect(router.state.location.search).toBe('?q=BE')
 })
 
+test.each(['CAF\u00c9', 'CAFE\u0301'])('search finds an accented letter however it is stored: %j', (text) => {
+  // É can be one character, or an E and then an accent. Both look the same.
+  const names = ['Caf\u00e9 Alba', 'Cafe\u0301 Bruno', 'Cafe Plain']
+  show(names.map((name, index) => ({ ...ROWS[0], id: index, name })))
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: text } })
+  expect(column(0)).toEqual(names.slice(0, 2))
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'cafe' } })
+  expect(column(0)).toEqual(['Cafe Plain'])
+})
+
 test('a search with no matches says so and can be cleared', async () => {
   show()
   await userEvent.type(screen.getByRole('searchbox'), 'zzz')

@@ -11,6 +11,7 @@ import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Search } from 'lucide-re
 import { createContext, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { plural } from '../lib/dates'
+import { comparable } from '../lib/names'
 import { Button } from './Button'
 import { Empty } from './messages'
 
@@ -109,9 +110,9 @@ export function DataTable<Row extends { id: number }>({
   }
 
   const found = useMemo(() => {
-    const wanted = search.trim().toLowerCase()
+    const wanted = comparable(search.trim())
     if (!wanted) return rows
-    return rows.filter((row) => searchIn(row).some((text) => text?.toLowerCase().includes(wanted)))
+    return rows.filter((row) => searchIn(row).some((text) => text && comparable(text).includes(wanted)))
   }, [rows, search, searchIn])
   const { start, options, chosen, shown } = useFilter(filter, params, found)
   const choice = (option: string) => (filter ? { [filter.name]: option === start ? null : option } : {})

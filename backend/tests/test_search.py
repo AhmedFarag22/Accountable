@@ -95,6 +95,15 @@ def test_accented_letters_match_in_any_case(add, names):
     assert names("STRASSE") == ["Straße Tours"]
 
 
+@pytest.mark.parametrize("text", ["CAF\u00c9", "CAFE\u0301"])
+def test_an_accented_letter_matches_however_it_is_stored(add, names, text):
+    """É can be one character, or an E and then an accent. Both look the same."""
+    in_one, apart = "Caf\u00e9 Alba", "Cafe\u0301 Bruno"
+    add("New Caf\u00e9", "Cafe Plain", apart, in_one)
+    assert names(text) == [in_one, apart, "New Caf\u00e9"]
+    assert names("cafe") == ["Cafe Plain"]
+
+
 @pytest.mark.parametrize(("text", "found"), [("%", "100% Cotton"), ("_", "Under_score"), ("\\", "Back\\slash")])
 def test_no_character_is_special(add, names, text, found):
     add("100% Cotton", "Under_score", "Back\\slash", "Harbor Foods")

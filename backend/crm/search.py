@@ -7,6 +7,7 @@ from fastapi import APIRouter, Query
 from pydantic import BaseModel
 from sqlalchemy import BigInteger, String, cast, false, literal, null, select, union_all
 
+from backend.crm.names import comparable
 from backend.crm.schemas import Stage
 from backend.db.database import Db
 from backend.db.tables import contacts, deals, organizations, products
@@ -88,11 +89,11 @@ def _records(table, **its_columns):
 
 def _best_matches(records, wanted: str) -> dict:
     """Compared here, not in the database, because SQLite ignores case only from A to Z."""
-    text = wanted.casefold()
-    matches = [record for record in records if text in record["name"].casefold()]
+    text = comparable(wanted)
+    matches = [record for record in records if text in comparable(record["name"])]
     matches.sort(
         key=lambda record: (
-            not record["name"].casefold().startswith(text),
+            not comparable(record["name"]).startswith(text),
             _alphabetical(record["name"]),
             # Postgres gives edited rows in another order.
             record["id"],
