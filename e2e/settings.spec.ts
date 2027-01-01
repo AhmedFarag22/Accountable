@@ -1,6 +1,6 @@
 // R55 to R59: the company's details for its documents, shared by the whole team.
 import type { Locator, Page } from '@playwright/test'
-import { expect, JORDAN, test } from './fixtures'
+import { expect, hold, JORDAN, test } from './fixtures'
 
 const CHANGES = [
   ['Company name', 'Northwind Trading'],
@@ -184,20 +184,9 @@ test('leaving asks first when something is not saved, whichever way it is done (
   await expect(page).toHaveURL(/\/deals$/)
 })
 
-/** Holds back every request of one kind for the settings, until the returned function is called. */
-async function hold(page: Page, method: 'GET' | 'PATCH') {
-  let release = () => {}
-  const released = new Promise<void>((resolve) => (release = resolve))
-  await page.route('**/api/company-settings', async (route) => {
-    if (route.request().method() === method) await released
-    await route.continue()
-  })
-  return release
-}
-
 test('leaving during a save says that it goes on, and it does (R19)', async ({ page, app }) => {
   await page.goto('/settings')
-  const release = await hold(page, 'PATCH')
+  const release = await hold(page, 'PATCH', 'company-settings')
   const duringSave = page.getByRole('alertdialog', { name: 'Leave before the save finishes?' })
   const phone = field(page, 'Phone')
   const deals = page.getByRole('link', { name: 'Deals' })
@@ -221,7 +210,7 @@ test('leaving during a save says that it goes on, and it does (R19)', async ({ p
 
 test('a save that works while the question is open opens the page that was asked for (R19)', async ({ page }) => {
   await page.goto('/settings')
-  const release = await hold(page, 'PATCH')
+  const release = await hold(page, 'PATCH', 'company-settings')
   await field(page, 'Tax rate (%)').fill('8.500')
   await saveChanges(page).click()
   await page.getByRole('link', { name: 'Deals' }).click()
@@ -241,7 +230,7 @@ test("coming back to the page never shows settings from before a teammate's save
   await field(jordansPage, 'Phone').fill('(518) 555-0100')
   await save(jordansPage)
 
-  const release = await hold(page, 'GET')
+  const release = await hold(page, 'GET', 'company-settings')
   await page.getByRole('button', { name: /^Your menu/ }).click()
   await page.getByRole('menuitem', { name: 'Settings' }).click()
   await expect(page.getByText('Loading the settings')).toBeAttached()

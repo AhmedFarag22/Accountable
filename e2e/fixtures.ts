@@ -76,6 +76,17 @@ export const test = base.extend<TestFixtures, { servers: Servers }>({
   openAs: async ({ openWith, servers }, use) => use(async (email) => openWith(await servers.signedIn(email))),
 })
 
+/** Holds back every request of one kind to an address, until the returned function is called. */
+export async function hold(page: Page, method: 'GET' | 'POST' | 'PATCH', address: string) {
+  let release = () => {}
+  const released = new Promise<void>((resolve) => (release = resolve))
+  await page.route(`**/api/${address}`, async (route) => {
+    if (route.request().method() === method) await released
+    await route.continue()
+  })
+  return release
+}
+
 /** The things most tests do with a table and a form. */
 export class App {
   readonly page: Page

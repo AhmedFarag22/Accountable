@@ -42,7 +42,7 @@ const hasHalfTypedDate = (form: HTMLFormElement | null) =>
  */
 export function UnsavedChangesGuard({ children }: { children: ReactNode }) {
   const forms = useRef(new Map<string, () => boolean>())
-  const [leave, setLeave] = useState<{ go: () => void } | null>(null)
+  const [leave, setLeave] = useState<{ go: () => void; oneForm?: boolean } | null>(null)
   const [saves, setSaves] = useState(0)
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -58,13 +58,14 @@ export function UnsavedChangesGuard({ children }: { children: ReactNode }) {
   }, [])
 
   const guard = useMemo<Guard>(() => {
-    const askIf = (hasChanges: boolean, go: () => void) => (hasChanges ? setLeave({ go }) : go())
+    const askIf = (hasChanges: boolean, go: () => void, oneForm = false) =>
+      hasChanges ? setLeave({ go, oneForm }) : go()
     return {
       watch: (id, hasChanges) => {
         forms.current.set(id, hasChanges)
         return () => void forms.current.delete(id)
       },
-      ask: (id, go) => askIf(!!forms.current.get(id)?.(), go),
+      ask: (id, go) => askIf(!!forms.current.get(id)?.(), go, true),
       askAboutEvery: (go) => askIf(anyChanges(forms.current), go),
       startSave: () => {
         setSaves((count) => count + 1)
@@ -84,6 +85,8 @@ export function UnsavedChangesGuard({ children }: { children: ReactNode }) {
     if (blocker.state === 'blocked') blocker.proceed()
   }
   const isAsking = leave !== null || blocker.state === 'blocked'
+  // A panel can't be closed during its own save, so any save running then is another form's.
+  const isSaving = saves > 0 && !leave?.oneForm
 
   // A save that works while the question is open leaves nothing to ask about.
   const goIfSaved = useEffectEvent(() => {
@@ -94,7 +97,7 @@ export function UnsavedChangesGuard({ children }: { children: ReactNode }) {
   return (
     <GuardContext value={guard}>
       {children}
-      {isAsking && <LeaveQuestion isSaving={saves > 0} onStay={stay} onLeave={go} />}
+      {isAsking && <LeaveQuestion isSaving={isSaving} onStay={stay} onLeave={go} />}
     </GuardContext>
   )
 }
@@ -117,7 +120,7 @@ function LeaveQuestion({ isSaving, onStay, onLeave }: { isSaving: boolean; onSta
       }
     >
       {isSaving
-        ? "Your changes are being saved, and leaving won't stop that. If the save fails, they'll be lost, and so will anything you've typed since."
+        ? "Your changes are being saved, and leaving won't stop that. They'll be lost if the save fails, and anything else you've typed will be lost either way."
         : "What you typed hasn't been saved and will be lost."}
     </Question>
   )

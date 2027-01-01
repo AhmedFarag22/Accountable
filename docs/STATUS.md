@@ -4,7 +4,7 @@ The first version of Accountable is built: all seven phases of `docs/changes/mvp
 
 Dark mode is built too: all four phases of `docs/changes/dark-mode/plan.md`, with screenshots of both modes beside it. The theme is chosen in the user menu, at the right of the top bar.
 
-Sign-in, a shared database, search and a user menu are built on the `multi-user` branch, following `docs/changes/multi-user/plan.md`. The full `npm test` passed after each of these steps, and again after the review fixes:
+Sign-in, a shared database, search and a user menu are built too, following `docs/changes/multi-user/plan.md`. The `multi-user` branch was merged on 2026-12-31. The full `npm test` passed after each of these steps, and again after the review fixes:
 
 - **Step 1:** the database can be SQLite for practice or Postgres for the team.
 - **Step 2:** signing in.
@@ -12,11 +12,11 @@ Sign-in, a shared database, search and a user menu are built on the `multi-user`
 - **Step 5:** the top bar, with a search for organizations, contacts and deals.
 - **Step 6:** the user menu, with the theme (Light, Dark or System) and signing out.
 
-Two steps aren't finished. Step 4, running against Supabase the way Render does, still needs a real person to sign in. Step 7 is the last checks, the review and the merge, which puts the app on Render for the first time.
+Two checks are left, both listed under "Not checked": a real person saving a record in the team database, and the live address on Render.
 
-On the `prepare` branch, the code that any business area needs has moved out of the CRM's, so that areas such as products, settings and invoices can be built beside it. The app does the same as before. `docs/specs/technical.md` lists what is shared and where it is.
+The `prepare` branch is merged into `main` too. In it, the code that any business area needs moved out of the CRM's, so that areas such as products, settings and invoices can be built beside it. The app does the same as before. `docs/specs/technical.md` lists what is shared and where it is.
 
-Company settings are built on the `company-settings` branch, following `docs/changes/company-settings/plan.md`. The Settings page, opened from the user menu, holds the company's details for quotes and invoices, which come later. They're in a new `company_settings` table, added by migration 0004. The branch has been reviewed, and the Important findings are fixed. It hasn't been merged or tried on the team database. **Until it's merged, don't run `npm start`, `npm run seed` or `npm run clear` from it.** They would move the team database to version 0004, and the live app on `main` refuses to start on a newer version.
+Company settings are built on the `company-settings` branch, following `docs/changes/company-settings/plan.md`. The Settings page, opened from the user menu, holds the company's details for quotes and invoices, which come later. They're in a new `company_settings` table, added by migration 0004. The branch has been reviewed, and the Important findings are fixed. It hasn't been merged or tried on the team database. **Until it's merged, don't run `npm start`, `npm run seed` or `npm run clear` from it.** They would move the team database to version 0004, and the app on `main`, live or not, refuses to start on a newer version.
 
 ## Set up
 
@@ -61,8 +61,8 @@ After changing backend code, restart `npm run dev`. After changing frontend code
 
 ## Hooks
 
-- **Before each commit:** lefthook formats the staged files, then runs lint, types and gitleaks, in about 12 seconds. A failure stops the commit. `npm install` sets it up, or run `npx lefthook install`.
-- **When Claude Code finishes a turn:** `npm run check:quick` runs, in about 2 minutes. A failure goes back to Claude Code to fix, once. If browser tests are running, it first waits for them to end, for up to 4 minutes, because the secrets check would take their practice sign-in tokens for real secrets. A browser run that was killed can leave a `.playwright-artifacts` folder in `test-results/`, and then every turn waits the full 4 minutes until that folder is deleted.
+- **Before each commit:** lefthook formats the staged files, then runs lint, types and gitleaks, in about 20 seconds. A failure stops the commit. `npm install` sets it up, or run `npx lefthook install`.
+- **When Claude Code finishes a turn:** `npm run check:quick` runs, in about two and a half minutes. A failure goes back to Claude Code to fix, once. If browser tests are running, it first waits for them to end, for up to 4 minutes, because the secrets check would take their practice sign-in tokens for real secrets. A browser run that was killed can leave a `.playwright-artifacts` folder in `test-results/`, and then every turn waits the full 4 minutes until that folder is deleted.
 - **When Claude Code tries to edit `.env`:** it's blocked, as is any shell command that names the file. Edit `.env` yourself.
 
 The two Claude Code hooks are in `.claude/settings.json`, and other coding agents don't run them.
@@ -99,7 +99,7 @@ At Deploy, after the review fixes and before the merge, `docs/IMPROVE.md` turns 
 - The team's time zone, Africa/Cairo: the backend and the browser code agree for every half hour of 2026 and 2027, including Egypt's clock changes.
 - The Settings page and the user menu, on 2027-01-01, by the ui-check subagent in practice: in light and dark, at 1440 x 900 and 1280 x 900, with the errors, the saved message and the leave question. It found one fault, now fixed: after a refused save, the top bar hid the label of the field to change.
 - The screens, on 2026-12-28, by the ui-check subagent in practice: every screen in light and dark, at 1440 x 900 and 1280 x 900, with the top bar, search results, user menu and sign-in screen. There were no console errors or failed requests, and nothing hid behind the bar. The email and password form was looked at separately, with `npm start`, in both themes. These were also looked at in practice, in light and dark, at 1280 x 800: the loading state on Contacts, the error states on Deals and in the search box, and the "Sign in again" dialog over a half-filled contact form, which kept what was typed. With System chosen, the app was light on a light device and dark on a dark one.
-- Public sign-ups are off in Supabase, by its own `/auth/v1/settings` address on 2026-12-31. The backend's token check also loads the project's real signing key, and its issuer matches the project's. The security advisors show only the two accepted notices.
+- Public sign-ups are off in Supabase, by its own `/auth/v1/settings` address on 2027-01-01. The backend's token check also loads the project's real signing key, and its issuer matches the project's. The security advisors show only the two accepted notices, also on 2027-01-01.
 
 These were checked before sign-in and the top bar were added:
 
@@ -111,8 +111,8 @@ These were checked before sign-in and the top bar were added:
 
 ## Not checked
 
-- **A real person signing in**, with an email and a password, and saving a record.
-- **Render.** The app has never run there. Its documents say that every native runtime includes Node.js, so the build command can use npm beside Python. Check the live address straight after the merge.
+- **A real person saving a record in the team database.** Supabase shows that the one account signed in on 2026-12-31, but on 2027-01-01 no record there had been added or changed by a person.
+- **Render.** `render.yaml` has been on `main` since 2026-12-31, but nothing here records that the app runs there. Check the live address. Render's documents say that every native runtime includes Node.js, so the build command can use npm beside Python.
 - By eye, since sign-in and the top bar were added: the dashboard's and pipeline's own loading and error states.
 - **The company settings on Postgres.** The tests use SQLite and read the migration's Postgres SQL as text. Straight before the merge, or with a separate Supabase project, start the app with `npm start`, save the settings with a real account, and check Supabase's security advisors.
 - Mac, Linux, and browsers other than Chrome. CI runs the unit tests on Linux.
@@ -184,7 +184,7 @@ Found on 2026-12-31 by reviewing the branch again. It found no Important bug in 
 | Severity | Finding | Where it stands |
 |---|---|---|
 | Important | Public sign-ups were recorded as still on in Supabase | They're off, checked on the live project |
-| Important | No real account has signed in and saved a record | Still to do by hand, before the merge |
+| Important | No real account has signed in and saved a record | The account signed in on 2026-12-31. Saving a record is still to do |
 | Nit | If Supabase refuses to renew a session in its last minute, and the person signs out within a minute of that and after it runs out, this tab isn't signed out and shows no message | Not fixed. Confirmed by running the library against a stand-in for Supabase |
 
 ### Company settings review
@@ -197,4 +197,4 @@ Found on 2027-01-01 by reviewing the branch against `docs/REVIEW.md`. The fixes 
 | Important | Coming back to the Settings page showed the last visit's settings while the latest loaded, and saving then could undo a teammate's change | Fixed. Each visit waits for the latest settings |
 | Nit | If a teammate saves while something is unsaved here, and it's then put back as it was, the fields stay old until the window is next returned to | Not fixed |
 | Nit | The page accepts an email address over 320 characters, which the backend refuses | Not fixed |
-| Nit | The "Log an activity" form also offers to discard changes that are already being saved. So do the add and edit panels, on the browser's Back button. Found by reading the code while fixing the first finding | Not fixed |
+| Nit | The "Log an activity" form also offers to discard changes that are already being saved. So do the add and edit panels, on the browser's Back button. Found while fixing the first finding, and confirmed with a temporary test | Fixed, with a test for each form. Closing a panel still asks only about that panel while another form is saving |

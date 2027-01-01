@@ -13,13 +13,17 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Checks
 
-Run `npm test` before you call a piece of work finished, and fix what it finds. Never weaken a rule to make it pass; if a rule doesn't suit the project, ask first. It checks formatting, lint rules, complexity, types and secrets, and runs every unit test (scripts, backend and frontend), which must cover at least 80% of the code. If all of that passes, it runs every end-to-end test. It fails if anything fails. `npm run check` is the same command. It takes about 5 minutes, needs Google Chrome and [gitleaks](https://github.com/gitleaks/gitleaks#installing), and never touches the app's own data.
+Run `npm test` before you call a piece of work finished, and fix what it finds. Never weaken a rule to make it pass; if a rule doesn't suit the project, ask first. It checks formatting, lint rules, complexity, types and secrets, and runs every unit test (scripts, backend and frontend), which must cover at least 80% of the code. If all of that passes, it runs every end-to-end test. It fails if anything fails. `npm run check` is the same command. It takes about 8 minutes, needs Google Chrome and [gitleaks](https://github.com/gitleaks/gitleaks#installing), and never touches the app's own data.
 
 Fix the cause of a failure; never skip, delete or loosen a test to make it pass.
 
 Prove that a new test or screenshot checks what it claims to. Break the code a test covers, see it fail for that reason, then restore the code. Look at each screenshot before you rely on it. Check that a test doesn't pass by luck of where it looks: try a scrolled page, and other settings in the terminal
 
 Test scrolling and focus in an end-to-end test. Unit tests have no real layout, so both can behave differently in Chrome
+
+Test the wait, not only the result. For each new load or save, hold back the reply in a test. While it waits, leave the page, come back to it and use whatever still works. Nothing old may look current, and nothing on the page may say something untrue
+
+When a test checks that something is in view, check that nothing covers it, such as the top bar or a message. Check its label and the text beside it too
 
 Before you state what a library does, in a finding, a document or a comment, run it or follow its code to the end, including what it does after an error
 

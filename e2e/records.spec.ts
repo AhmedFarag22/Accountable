@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, hold, test } from './fixtures'
 
 test('organizations can be added, found, sorted, edited and deleted, and changes are kept', async ({
   page,
@@ -149,4 +149,35 @@ test('Back returns to the same view of a table', async ({ page, app }) => {
   await app.expectNames(names)
   await page.goBack()
   await expect(page).toHaveTitle('Dashboard | Accountable')
+})
+
+test('going back while a panel is saving says that the save goes on, and it does (R19)', async ({ page, app }) => {
+  const duringSave = page.getByRole('alertdialog', { name: 'Leave before the save finishes?' })
+  await page.goto('/contacts')
+  await page.getByRole('link', { name: 'Organizations', exact: true }).click()
+  await app.button('Add organization').click()
+  await page.getByLabel('Name', { exact: true }).fill('Zephyr Kites')
+  const releaseAdd = await hold(page, 'POST', 'organizations')
+  await page.getByRole('dialog').getByRole('button', { name: 'Add organization' }).click()
+  await page.goBack()
+  await expect(duringSave).toBeVisible()
+  await expect(app.button('Discard changes')).toHaveCount(0)
+  await app.button('Leave').click()
+  await expect(page).toHaveURL(/\/contacts$/)
+  releaseAdd()
+  await page.getByRole('link', { name: 'Organizations', exact: true }).click()
+  await expect(app.row('Zephyr Kites')).toBeVisible()
+
+  // This time the save works while the question is open, so the page that was asked for opens.
+  await app.button('Edit Zephyr Kites').click()
+  await page.getByLabel('Industry').fill('Toys')
+  const releaseEdit = await hold(page, 'PATCH', 'organizations/*')
+  await app.button('Save changes').click()
+  await page.goBack()
+  await expect(duringSave).toBeVisible()
+  releaseEdit()
+  await expect(page).toHaveURL(/\/contacts$/)
+  await expect(page.getByRole('alertdialog')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Organizations', exact: true }).click()
+  await expect(app.row('Zephyr Kites')).toContainText('Toys')
 })
