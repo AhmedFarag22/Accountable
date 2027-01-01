@@ -12,11 +12,13 @@ from backend import config, startup
 from backend.crm import sample_data
 from backend.db import migrate
 from backend.db.database import Database, DatabaseError
-from backend.db.tables import RECORD_TABLES, activities, contacts, deals, metadata
+from backend.db.tables import RECORD_TABLES, activities, contacts, deals, metadata, organizations, products
 
 NOW = datetime(2026, 12, 25, 10)
 JANE = "jane.smith@example.com"
-SAMPLE = [25, 60, 70, 200]
+SAMPLE = [25, 60, 70, 200, 12]
+# The tables from before products. Migration 0003 gave these a person, and products starts with one.
+FIRST_TABLES = (organizations, contacts, deals, activities)
 
 
 @pytest.fixture
@@ -93,6 +95,8 @@ FIRST_RECORDS = {
                    "created_at": NOW, "occurred_at": NOW},
 }  # fmt: skip
 
+PRODUCT = {"id": 1, "name": "Crew app license", "unit_price_cents": 12_400, "created_at": NOW}
+
 
 @pytest.fixture
 def first_version(database):
@@ -110,27 +114,28 @@ def assert_records_kept(database):
         assert {key: row[key] for key in values} == values
 
 
-@pytest.mark.parametrize("version", ["0002", "0003", "0004"])
+@pytest.mark.parametrize("version", ["0002", "0003", "0004", "0005"])
 def test_existing_records_keep_their_links(first_version, version):
     migrate_to(first_version, version)
     assert version_of(first_version) == version
     assert_records_kept(first_version)
 
 
-def test_a_database_already_in_use_gets_blank_company_settings(first_version):
-    """Never the made-up company's, which could end up on a real invoice (R59)."""
-    migrate_to(first_version, "0003")
+@pytest.mark.parametrize("version", ["0003", "0004"])
+def test_a_database_already_in_use_gets_blank_company_settings(first_version, version):
+    """Never the made-up company's, which could end up on a real invoice (R63)."""
+    migrate_to(first_version, version)
     with first_version.write() as connection:
         startup.mark_set_up(connection)
     startup.prepare(first_version)
-    assert version_of(first_version) == "0004"
+    assert version_of(first_version) == "0005"
     assert rows_of(first_version, "company_settings") == []
     assert_records_kept(first_version)
 
 
 def test_existing_records_become_sample_data_that_nobody_has_changed(first_version):
     migrate_to(first_version)
-    for table in RECORD_TABLES:
+    for table in FIRST_TABLES:
         [row] = rows_of(first_version, table.name)
         assert (row["created_by"], row["updated_by"]) == ("sample", None)
 
@@ -140,7 +145,27 @@ def test_a_record_without_the_person_who_added_it_is_refused(database, table):
     migrate_to(database)
     refused = pytest.raises(IntegrityError, match=f"NOT NULL constraint failed: {table.name}.created_by")
     with refused, database.write() as connection:
-        connection.execute(insert(table).values(FIRST_RECORDS[table.name]))
+        connection.execute(insert(table).values((FIRST_RECORDS | {"products": PRODUCT})[table.name]))
+
+
+def test_a_product_with_a_negative_price_is_refused(database):
+    migrate_to(database)
+    with pytest.raises(IntegrityError, match="ck_products_unit_price"), database.write() as connection:
+        connection.execute(insert(products).values(PRODUCT | {"created_by": JANE, "unit_price_cents": -1}))
+
+
+def test_a_database_from_before_products_keeps_its_records_and_gets_no_sample_products(database):
+    """Like the team's, which mustn't get invented prices (R37)."""
+    migrate_to(database, "0003")
+    with database.write() as connection:
+        for name, values in FIRST_RECORDS.items():
+            table = Table(name, MetaData(), autoload_with=connection)
+            connection.execute(insert(table).values(values | {"created_by": JANE}))
+        startup.mark_set_up(connection)
+    startup.prepare(database)
+    assert version_of(database) == "0005"
+    assert_records_kept(database)
+    assert counts(database) == [1, 1, 1, 1, 0]
 
 
 @pytest.fixture

@@ -11,6 +11,9 @@ export function formatValue(cents: number): string {
   return (cents % 100 === 0 ? dollars : dollarsAndCents).format(cents / 100)
 }
 
+/** A product's price, which always shows its cents: $49.50, $1,200.00 or $0.00 (R57). */
+export const formatPrice = (cents: number) => dollarsAndCents.format(cents / 100)
+
 /** A total, rounded to the dollar. Pass the unrounded sum. */
 export function formatTotal(cents: number): string {
   return dollars.format(Math.round(cents / 100))
@@ -37,6 +40,9 @@ export function parseMoney(text: string): number | null {
 export function moneyInput(cents: number): string {
   return formatValue(cents).slice(1)
 }
+
+/** A product's price as it appears in a form field. */
+export const priceInput = (cents: number) => formatPrice(cents).slice(1)
 
 export function expectedCents(deal: { value_cents: number; probability: number }): number {
   return (deal.value_cents * deal.probability) / 100

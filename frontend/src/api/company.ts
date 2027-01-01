@@ -17,7 +17,7 @@ export type CompanySettingsInput = {
   invoice_prefix: string | null
 }
 
-/** One set for the whole team (R55). Everything is null until someone fills them in. */
+/** One set for the whole team (R59). Everything is null until someone fills them in. */
 export type CompanySettings = CompanySettingsInput & {
   updated_at: string | null
   updated_by_name: string | null

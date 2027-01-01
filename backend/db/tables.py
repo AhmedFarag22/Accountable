@@ -104,6 +104,19 @@ activities = Table(
     CheckConstraint(f"to_stage IS NULL OR to_stage IN {STAGE_LIST}", name="to_stage"),
 )
 
+products = Table(
+    "products",
+    metadata,
+    Column("id", Integer, primary_key=True),
+    Column("created_at", DateTime, nullable=False),
+    *_people(),
+    Column("name", String(200), nullable=False),
+    Column("description", Text),
+    Column("unit_price_cents", BigInteger, nullable=False),
+    Column("archived", Boolean(create_constraint=False), nullable=False, server_default=false()),
+    CheckConstraint("unit_price_cents >= 0", name="unit_price"),
+)
+
 app_meta = Table(
     "app_meta",
     metadata,
@@ -114,7 +127,7 @@ app_meta = Table(
 company_settings = Table(
     "company_settings",
     metadata,
-    # Only 1 is allowed, so there can't be a second row (R55).
+    # Only 1 is allowed, so there can't be a second row (R59).
     Column("id", Integer, primary_key=True, autoincrement=False, default=1),
     Column("name", String(200), nullable=False),
     Column("address", String(500)),
@@ -133,4 +146,4 @@ company_settings = Table(
     CheckConstraint("payment_terms_days BETWEEN 0 AND 365", name="payment_terms"),
 )
 
-RECORD_TABLES = (organizations, contacts, deals, activities)
+RECORD_TABLES = (organizations, contacts, deals, activities, products)

@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router'
-import { ContactsIcon, DashboardIcon, DealsIcon, OrganizationsIcon, PipelineIcon } from './icons'
+import { ContactsIcon, DashboardIcon, DealsIcon, OrganizationsIcon, PipelineIcon, ProductsIcon } from './icons'
 import { Logo } from './Logo'
 
 const SECTIONS = [
@@ -8,6 +8,7 @@ const SECTIONS = [
   { to: '/contacts', label: 'Contacts', Icon: ContactsIcon },
   { to: '/deals', label: 'Deals', Icon: DealsIcon },
   { to: '/pipeline', label: 'Pipeline', Icon: PipelineIcon },
+  { to: '/products', label: 'Products', Icon: ProductsIcon },
 ]
 
 const LINK =

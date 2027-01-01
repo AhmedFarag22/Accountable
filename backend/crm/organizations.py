@@ -4,6 +4,7 @@ from sqlalchemy import Connection, delete, func, select, update
 from backend import clock
 from backend.auth.guard import CurrentPerson
 from backend.crm import schemas
+from backend.crm.names import comparable
 from backend.crm.stages import OPEN_STAGES
 from backend.db.database import Db, add_row
 from backend.db.tables import contacts, deals, organizations
@@ -54,8 +55,8 @@ def _get(connection: Connection, organization_id: int):
 def find_or_create(connection: Connection, organization_id: int | None, new_name: str | None, saved_by: str) -> int:
     """The organization chosen in a form: an existing one, or a new name.
 
-    A new name that's already in use, ignoring case, means the existing one, so
-    a double click can't create two.
+    A new name that's already in use, ignoring case and how accents are stored,
+    means the existing one, so a double click can't create two.
     """
     if organization_id is not None:
         if connection.scalar(select(organizations.c.id).where(organizations.c.id == organization_id)) is None:
@@ -64,7 +65,7 @@ def find_or_create(connection: Connection, organization_id: int | None, new_name
     if new_name is None:
         raise field_error("organization_id", "Choose an organization, or type a new name.")
     for row in connection.execute(select(organizations.c.id, organizations.c.name).order_by(organizations.c.id)):
-        if row.name.casefold() == new_name.casefold():
+        if comparable(row.name) == comparable(new_name):
             return row.id
     return add_row(connection, organizations, {"name": new_name, "created_at": clock.now(), "created_by": saved_by})
 

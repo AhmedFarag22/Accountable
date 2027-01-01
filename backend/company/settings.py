@@ -1,4 +1,4 @@
-"""The company's details for its documents, one set for the whole team (R55)."""
+"""The company's details for its documents, one set for the whole team (R59)."""
 
 from fastapi import APIRouter
 from sqlalchemy import Connection, insert, select, update

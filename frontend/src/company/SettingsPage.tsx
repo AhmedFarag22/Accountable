@@ -17,7 +17,7 @@ import { useUnsavedChanges } from '../components/UnsavedChanges'
 import { formatDateAndTime } from '../lib/dates'
 import { parseTaxRate, taxRateInput } from './taxRate'
 
-/** The company's details for its documents (R55 to R59). */
+/** The company's details for its documents (R59 to R63). */
 export function SettingsPage() {
   const { data, isError, error, refetch, dataUpdatedAt } = useCompanySettings()
   return (
@@ -70,7 +70,7 @@ const prefixRules = (example: string) => ({
     /^[A-Za-z0-9-]{0,10}$/.test(value.trim()) || `Use up to 10 letters, digits and hyphens, such as ${example}.`,
 })
 
-/** The limits in R56. The backend checks them too. */
+/** The limits in R60. The backend checks them too. */
 const RULES = {
   name: NAME_RULES,
   address: upTo(500),
@@ -98,7 +98,7 @@ function showSaved({ getValues, reset, setValue }: UseFormReturn<Values>, sent: 
   for (const name of unchanged) setValue(name, saved[name], { shouldDirty: true })
 }
 
-/** New values reach the fields only when nothing in them is unsaved (R57). */
+/** New values reach the fields only when nothing in them is unsaved (R61). */
 function useNewValues(
   { formState, getValues, reset }: UseFormReturn<Values>,
   settings: CompanySettings,
@@ -179,7 +179,7 @@ const Pair = ({ children }: { children: ReactNode }) => (
   <div className="grid grid-cols-2 items-start gap-4">{children}</div>
 )
 
-/** Who last changed the settings, and when (R58, R59). */
+/** Who last changed the settings, and when (R62, R63). */
 function lastChange({ updated_at, updated_by_name, is_sample }: CompanySettings): string {
   if (!updated_at) return 'Nobody has filled in these details yet.'
   const when = formatDateAndTime(updated_at)

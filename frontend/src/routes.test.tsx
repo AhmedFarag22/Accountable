@@ -46,12 +46,18 @@ test('an edit form belongs to its own contact, so going back to another one clos
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 
-const topBarSearch = () => screen.getByRole('combobox', { name: 'Search organizations, contacts and deals' })
+const topBarSearch = () => screen.getByRole('combobox', { name: 'Search organizations, contacts, deals and products' })
 
 const userMenu = () => screen.getByRole('button', { name: 'Your menu, Alex Rivera' })
 
 test('the search and the user menu are in the top bar on every page (R48, R49)', async () => {
-  mockApi({ 'GET /organizations': [], 'GET /contacts': [], 'GET /deals': [], 'GET /company-settings': {} })
+  mockApi({
+    'GET /organizations': [],
+    'GET /contacts': [],
+    'GET /deals': [],
+    'GET /products': [],
+    'GET /company-settings': {},
+  })
   const { router } = renderRoutes(routes, '/nothing-here')
   const box = topBarSearch()
   const menu = userMenu()
@@ -63,6 +69,8 @@ test('the search and the user menu are in the top bar on every page (R48, R49)',
     '/deals',
     '/deals/1',
     '/pipeline',
+    '/products',
+    '/products/1',
     '/settings',
   ]) {
     await act(async () => router.navigate(path))
@@ -78,7 +86,7 @@ test('/settings has its own title, and no section is marked as the current one (
   expect(await screen.findByLabelText('Company name')).toHaveValue('Northwind Trading')
   expect(document.title).toBe('Settings | Accountable')
   const sections = within(screen.getByRole('navigation', { name: 'Sections' })).getAllByRole('link')
-  expect(sections).toHaveLength(5)
+  expect(sections).toHaveLength(6)
   for (const section of sections) expect(section).not.toHaveAttribute('aria-current')
 })
 
@@ -94,6 +102,7 @@ async function typeThenOpenAnother() {
       organizations: { total: 0, shown: [] },
       contacts: { total: 1, shown: [{ id: 8, name: 'Omar Haddad', organization_name: null }] },
       deals: { total: 0, shown: [] },
+      products: { total: 0, shown: [] },
     },
   })
   const { router } = renderRoutes(routes, '/contacts/7')

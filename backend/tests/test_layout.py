@@ -1,4 +1,4 @@
-"""Business areas sit beside each other, so what they share can't be inside one of them."""
+"""Business areas sit side by side, so what they share can't be inside one of them."""
 
 import ast
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 BACKEND = Path(__file__).parents[1]
-AREAS = ("crm", "company")
+AREAS = ("crm", "products", "company")
 # These put the app together, so they know every area.
 KNOW_EVERY_AREA = {"main.py", "startup.py"}
 

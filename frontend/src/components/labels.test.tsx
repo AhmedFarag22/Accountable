@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { STATUSES } from '../api/types'
 import { daysBetween, today } from '../lib/dates'
 import { STAGES } from '../lib/stages'
-import { AlertLabel, LateLabel, MissingLink, StageLabel, StatusLabel } from './labels'
+import { AlertLabel, ArchivedLabel, LateLabel, MissingLink, StageLabel, StatusLabel } from './labels'
 
 test('every stage and status label has its word, not only a color', () => {
   for (const stage of STAGES) {
@@ -16,6 +16,11 @@ test('every stage and status label has its word, not only a color', () => {
     expect(screen.getByText(status)).toBeVisible()
     unmount()
   }
+})
+
+test('the archived label has its word', () => {
+  render(<ArchivedLabel />)
+  expect(screen.getByText('Archived')).toBeVisible()
 })
 
 test('late and overdue labels say so in words', () => {

@@ -29,7 +29,7 @@ Below the button it says: "Need an account or a new password? Ask the person who
 
 ## User menu
 
-- **R48** A round button with the person's initials is at the right of the top bar on every page. It opens a menu with their name and email, "Settings", the theme (Light, Dark or System, with the current one ticked) and "Sign out". "Settings" opens the company settings (R55). Choosing a theme leaves the menu open. Signing out:
+- **R48** A round button with the person's initials is at the right of the top bar on every page. It opens a menu with their name and email, "Settings", the theme (Light, Dark or System, with the current one ticked) and "Sign out". "Settings" opens the company settings (R59). Choosing a theme leaves the menu open. Signing out:
   - asks first if there are unsaved changes (R19)
   - signs out every tab in this browser, but not the person's other devices
   - removes the loaded records from the browser's memory, so the next person starts from the dashboard with their own session

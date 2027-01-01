@@ -113,7 +113,7 @@ test('the whole form is saved as the API expects it, and then nothing is unsaved
   expect(screen.getByText('Another page')).toBeVisible()
 })
 
-test('saved settings fill the fields, and saving them unchanged still counts (R58)', async () => {
+test('saved settings fill the fields, and saving them unchanged still counts (R62)', async () => {
   const { sent } = await open(SAVED)
   expect(field('Address')).toHaveValue('12 Long Lane\nAlbany, NY 12207')
   expect(field('Tax rate (%)')).toHaveValue('8.1')
@@ -139,7 +139,7 @@ test.each([
   ['Quote prefix', `${LETTERS} QT-.`, 'Q_'],
   ['Quote prefix', `${LETTERS} QT-.`, 'ABCDEFGH-12'],
   ['Invoice prefix', `${LETTERS} INV-.`, 'É-'],
-])('%s: "%s" shows beside the field, and nothing is sent (R56)', async (label, message, text) => {
+])('%s: "%s" shows beside the field, and nothing is sent (R60)', async (label, message, text) => {
   const { sent } = await open(SAVED)
   await fill(label, text)
   await pressSave()
@@ -193,7 +193,7 @@ test.each([
     'Last changed by Sample data on Jan 4, 2027 at 9:40 AM.',
   ],
   ['nobody yet', BLANK, 'Nobody has filled in these details yet.'],
-])('the page says who last changed the settings: %s (R58, R59)', async (_, changes, line) => {
+])('the page says who last changed the settings: %s (R62, R63)', async (_, changes, line) => {
   await open({ ...SAVED, ...changes })
   expect(screen.getByText(line)).toBeVisible()
 })
@@ -213,7 +213,7 @@ test.each([
 
 const TEAMMATES = { ...SAVED, name: 'Renamed by Sam', phone: '1', updated_by_name: 'Sam Patel' }
 
-test("with nothing unsaved, a teammate's changes reach the fields (R57)", async () => {
+test("with nothing unsaved, a teammate's changes reach the fields (R61)", async () => {
   const { backend } = await open(SAVED)
   backend.settings = TEAMMATES
   await comeBackToTheWindow()
@@ -222,7 +222,7 @@ test("with nothing unsaved, a teammate's changes reach the fields (R57)", async 
   expect(field('Phone')).toHaveValue('1')
 })
 
-test("with something unsaved, every field stays as it is and the line shows the teammate's name (R57)", async () => {
+test("with something unsaved, every field stays as it is and the line shows the teammate's name (R61)", async () => {
   const { backend, router } = await open(SAVED)
   await fill('Company name', 'Half a thought')
   backend.settings = TEAMMATES

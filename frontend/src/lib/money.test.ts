@@ -1,11 +1,30 @@
 import { expect, test } from 'vitest'
-import { expectedCents, formatAxis, formatTotal, formatValue, moneyInput, parseMoney } from './money'
+import {
+  expectedCents,
+  formatAxis,
+  formatPrice,
+  formatTotal,
+  formatValue,
+  moneyInput,
+  parseMoney,
+  priceInput,
+} from './money'
 
 test('a value shows cents only when it has some', () => {
   expect(formatValue(4_800_000)).toBe('$48,000')
   expect(formatValue(4_800_050)).toBe('$48,000.50')
   expect(formatValue(5)).toBe('$0.05')
   expect(formatValue(0)).toBe('$0')
+})
+
+test('a price always shows its cents (R57)', () => {
+  expect([0, 4_950, 120_000, 1, 10_000_000_000_000].map(formatPrice)).toEqual([
+    '$0.00',
+    '$49.50',
+    '$1,200.00',
+    '$0.01',
+    '$100,000,000,000.00',
+  ])
 })
 
 test('totals are rounded once, after adding', () => {
@@ -34,6 +53,11 @@ test.each(['', '$', '.', '-5', '12.345', 'abc', '1,00', '1e5', '48 000', '9'.rep
 
 test('a form field reads back what it shows', () => {
   for (const cents of [0, 5, 1999, 4_800_000, 123_456_789]) expect(parseMoney(moneyInput(cents))).toBe(cents)
+})
+
+test('a price in a form shows its cents, and reads back as the same amount', () => {
+  expect([0, 4_950, 120_000].map(priceInput)).toEqual(['0.00', '49.50', '1,200.00'])
+  for (const cents of [0, 5, 1999, 120_000, 10_000_000_000_000]) expect(parseMoney(priceInput(cents))).toBe(cents)
 })
 
 test('axis labels are short', () => {

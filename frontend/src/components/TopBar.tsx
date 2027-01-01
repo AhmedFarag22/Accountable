@@ -8,7 +8,8 @@ import { UserMenu } from './UserMenu'
 export function TopBar() {
   return (
     <header className="sticky top-0 z-10 flex h-bar items-end justify-between bg-page px-7 pb-3 shadow-[0_-1px_var(--color-page)]">
-      <div className="w-[440px]">
+      {/* Room for all of the search box's words. */}
+      <div className="w-[512px]">
         <SearchBox />
       </div>
       <UserMenu />

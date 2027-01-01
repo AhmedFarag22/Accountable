@@ -13,6 +13,8 @@ import { DealsPage } from './deals/DealsPage'
 import { OrganizationPage } from './organizations/OrganizationPage'
 import { OrganizationsPage } from './organizations/OrganizationsPage'
 import { PipelinePage } from './pipeline/PipelinePage'
+import { ProductPage } from './products/ProductPage'
+import { ProductsPage } from './products/ProductsPage'
 
 function Layout() {
   const { pathname } = useLocation()
@@ -61,6 +63,8 @@ export const routes: RouteObject[] = [
       { path: '/deals', element: <DealsPage /> },
       { path: '/deals/:id', element: <DealPage /> },
       { path: '/pipeline', element: <PipelinePage /> },
+      { path: '/products', element: <ProductsPage /> },
+      { path: '/products/:id', element: <ProductPage /> },
       { path: '/settings', element: <SettingsPage /> },
       { path: '*', element: <NotFound /> },
     ],

@@ -1,6 +1,6 @@
 # Plan: company settings
 
-This plan builds `intent.md`, as `docs/specs/company-settings.md` (R55 to R59) and the other area files describe it. It ends when the build is finished and `npm run check` passes.
+This plan builds `intent.md`, as `docs/specs/company-settings.md` (R59 to R63) and the other area files describe it. It ends when the build is finished and `npm run check` passes.
 
 **The approach.** A new `company/` folder sits beside `crm/` in the backend, and another in the frontend. One table holds one row, and no row means that nobody has filled in the settings. The page is a form that's always open. It reuses the existing fields, checks, messages and unsaved-changes question. There are no new dependencies.
 
@@ -12,9 +12,9 @@ This plan builds `intent.md`, as `docs/specs/company-settings.md` (R55 to R59) a
 |---|---|
 | New `backend/company/__init__.py` | Makes the folder a package |
 | New `backend/company/settings.py` | GET and PATCH `/api/company-settings`. A save updates the row, or adds it if there's none, inside `database.write()`. |
-| New `backend/company/schemas.py` | The request, with each limit and message in R56, and the reply |
+| New `backend/company/schemas.py` | The request, with each limit and message in R60, and the reply |
 | New `backend/company/sample_data.py` | Larkfield Business Systems (R41) |
-| New `backend/db/migrations/versions/0004_company_settings.py` | Adds the empty table, with row-level security on |
+| New `backend/db/migrations/versions/0005_company_settings.py` | Adds the empty table, with row-level security on |
 | `backend/db/tables.py` | `company_settings`. Its `id` can only be 1, and the database checks the ranges of the rate and the days. It isn't in `RECORD_TABLES`. |
 | `backend/schemas.py` | The "who last changed it" name becomes a type of its own, so `company/` can use it without "who added it" |
 | `backend/startup.py` | Filling adds the sample settings, and clearing removes the row |
@@ -58,7 +58,7 @@ A step is done when its tests are written, each new test has been seen to fail f
 - Every check in those tests stays. If a test covers two things, it can become two tests. Aim for under 0.7 seconds, to leave room for a busy computer.
 
 **Step 2. Database and API** (done)
-- The table and migration 0004 first, then the sample settings, filling and clearing, then the addresses, then the warning.
+- The table and migration 0005 first, then the sample settings, filling and clearing, then the addresses, then the warning.
 - The page depends on these:
   - The reply has `name`, `address`, `email`, `phone`, `tax_label`, `tax_rate_thousandths`, `payment_terms_days`, `quote_prefix`, `invoice_prefix`, `updated_at`, `updated_by_name` and `is_sample`. With no row, `is_sample` is false and the rest are null.
   - `is_sample` lets the page say "Sample data, added on" without comparing names.
@@ -68,7 +68,7 @@ A step is done when its tests are written, each new test has been seen to fail f
 **Step 3. The page** (done)
 - `taxRate.ts` and the date format, then the page, then the menu and the address.
 - After a save, the fields show what was saved, such as 8.5 for 8.500. Anything typed while the save was running stays, and counts as unsaved.
-- When new values arrive, they reach the fields only if nothing is unsaved (R57). The line about who last changed the settings always updates.
+- When new values arrive, they reach the fields only if nothing is unsaved (R61). The line about who last changed the settings always updates.
 - Before building on React Hook Form's reset, run it to see what it does to unsaved fields and to what counts as changed.
 
 **Step 4. End-to-end tests and documents** (done)
@@ -78,12 +78,12 @@ A step is done when its tests are written, each new test has been seen to fail f
 
 ## Risks
 
-1. **Trying this branch on the team database can stop the live app.** `npm start` would move that database to version 0004. The code on `main` refuses to start on a newer version, and Render restarts the app each time it wakes up. The team could be locked out until this branch is merged. So nothing in this plan runs `npm start`, `npm run seed` or `npm run clear`. `docs/specs/testing.md` asks for a check against Supabase before a merge that touches the database. Do that straight before the merge, or with a separate Supabase project.
+1. **Trying this branch on the team database can stop the live app.** `npm start` would move that database to version 0005. The code on `main` refuses to start on a newer version, and Render restarts the app each time it wakes up. The team could be locked out until this branch is merged. So nothing in this plan runs `npm start`, `npm run seed` or `npm run clear`. `docs/specs/testing.md` asks for a check against Supabase before a merge that touches the database. Do that straight before the merge, or with a separate Supabase project.
 2. **Something works on SQLite and fails on Postgres.** The tests have no Postgres. The table is kept simple: its `id` is set by the app, so there's no counter to move on, and saving uses no database-specific command. The migration's Postgres SQL is checked as text.
 3. **Typing is lost when data reloads.** The app reloads its data whenever the window regains focus, and this is the first form that stays open after a save. Steps 3 and 4 test this in both directions.
 4. **The tax rate changes by a tiny amount.** Computers can't hold many decimals exactly, such as 8.1. The rate is a whole number of thousandths everywhere, and the page works from the typed digits.
 5. **Blank turns into 0.** That would mean "no tax" instead of "not decided". Tests cover blank and 0 separately, on the page, in the API and in the database.
-6. **An unclear message from the API.** The backend's usual wording for a number is "Enter a valid number." Each limit in R56 needs its own message, and the tests compare the exact words.
+6. **An unclear message from the API.** The backend's usual wording for a number is "Enter a valid number." Each limit in R60 needs its own message, and the tests compare the exact words.
 7. **The menu opens somewhere new.** With "Settings" first, it should have the focus when the menu opens by keyboard, where "Light" does now. Three existing tests expect "Light": one each in `UserMenu.test.tsx`, `user-menu.spec.ts` and `mode.spec.ts`. They change because the spec did, and still check the same things.
 8. **The warning's words change.** `test_commands.py` checks the exact sentence, so it changes with R53 and still covers the whole warning.
 9. **New tests are slow.** The page has nine fields, and typing into all of them is slow in a unit test. Only one unit test fills in the whole form. The others change one field each.
@@ -105,7 +105,7 @@ A step is done when its tests are written, each new test has been seen to fail f
   - who and when come from the person signed in and the team's clock, even when no value is different
   - a save with no row adds one, and the database refuses a second row, a rate over 100 and terms over 365
 - `test_commands.py`: seed puts the made-up company back; clear leaves the settings blank, also after a restart; a seed that fails partway keeps the old settings; the warning names the company settings; any answer but `yes` keeps them.
-- `test_migrations.py`: a database at 0003 that's already in use gets blank settings and keeps its records.
+- `test_migrations.py`: a database at 0003 or 0004 that's already in use gets blank settings and keeps its records.
 - `test_postgres_sql.py`: row-level security on the new table, which the existing test picks up; the table's `id` has no counter; seeding adds the settings.
 - `test_layout.py`: nothing outside `company/` imports it except `main.py` and `startup.py`, and `crm/` and `company/` never import each other.
 - `test_sign_in.py` needs no change. It reads the app's own list of addresses, so it covers the new one. See that it does.

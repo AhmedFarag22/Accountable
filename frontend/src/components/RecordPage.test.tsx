@@ -1,12 +1,22 @@
 import { screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { routes } from '../routes'
-import { makeContact, makeDeal, makeOrganization, mockApi, Refused, renderRoutes, setupUser } from '../testing'
+import {
+  makeContact,
+  makeDeal,
+  makeOrganization,
+  makeProduct,
+  mockApi,
+  Refused,
+  renderRoutes,
+  setupUser,
+} from '../testing'
 
 const RECORDS = {
   'GET /organizations': [makeOrganization({ id: 1, open_value_cents: 4_650_000, won_value_cents: 100_000 })],
   'GET /contacts': [makeContact({ id: 1 })],
   'GET /deals': [makeDeal({ id: 1, close_date: '2020-01-01', is_late: true })],
+  'GET /products': [makeProduct({ id: 1 })],
   'GET /contacts/1/timeline': [],
   'GET /deals/1/timeline': [],
 }
@@ -15,6 +25,7 @@ describe.each([
   ['organizations', 'organization', 'Harbor Foods'],
   ['contacts', 'contact', 'Dana Reyes'],
   ['deals', 'deal', 'Kitchen refit'],
+  ['products', 'product', 'Crew app license'],
 ])('a page in %s', (kind, noun, name) => {
   test('shows the record', async () => {
     mockApi(RECORDS)

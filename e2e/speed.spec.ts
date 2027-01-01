@@ -9,13 +9,15 @@ const SCREENS = [
   { name: 'Contacts', path: '/contacts', ready: 'tbody tr:nth-child(50)' },
   { name: 'Deals', path: '/deals', ready: 'tbody tr:nth-child(50)' },
   { name: 'Pipeline', path: '/pipeline', ready: '[data-deal="500"]' },
+  { name: 'Products', path: '/products', ready: 'tbody tr:nth-child(50)' },
   { name: 'An organization', path: '/organizations/1', ready: 'section[aria-label=Deals] li' },
   { name: 'A contact', path: '/contacts/1', ready: 'section[aria-label=Timeline] li' },
   { name: 'A deal', path: '/deals/1', ready: 'section[aria-label=Timeline] li' },
+  { name: 'A product', path: '/products/1', ready: 'section[aria-label=Details] dd' },
   { name: 'Settings', path: '/settings', ready: 'main form input' },
 ]
 
-const TOP_BAR_SEARCH = 'Search organizations, contacts and deals'
+const TOP_BAR_SEARCH = 'Search organizations, contacts, deals and products'
 
 const middle = (times: number[]) => [...times].sort((a, b) => a - b)[Math.floor(times.length / 2)]
 
@@ -53,6 +55,8 @@ test('each screen is usable within 1 second', async ({ page, servers }) => {
     await page.goto(`/${kind}`)
     await expect(page.getByRole('status')).toHaveText(`500 ${kind}`)
   }
+  await page.goto('/products')
+  await expect(page.getByRole('status')).toHaveText('498 of 500 products')
   for (const { name, path, ready } of SCREENS) {
     await page.goto(path)
     await page.locator(ready).first().waitFor()
@@ -69,7 +73,7 @@ test('each screen is usable within 1 second', async ({ page, servers }) => {
     )
   }
   const sections = page.getByRole('navigation', { name: 'Sections' })
-  for (const { name, ready } of SCREENS.slice(0, 5)) {
+  for (const { name, ready } of SCREENS.slice(0, 6)) {
     await usual(
       `${name}, from another section`,
       1000,
@@ -93,6 +97,7 @@ test('searching and sorting respond within 200 ms', async ({ page, servers }) =>
     ['organizations', 'organization'],
     ['contacts', 'contact'],
     ['deals', 'deal'],
+    ['products', 'product'],
   ]) {
     await page.goto(`/${kind}`)
     await page.locator('tbody tr:nth-child(50)').waitFor()
@@ -173,10 +178,10 @@ test('the search in the top bar responds within 200 ms', async ({ page, servers 
     await expect(page.getByRole('option')).toHaveCount(0)
     return time
   }
-  for (const word of ['organization', 'contact', 'deal']) {
+  for (const word of ['organization', 'contact', 'deal', 'product']) {
     let number = 400
     await usual(`top bar, search for one ${word}`, 200, () => searchFor(`large ${word} ${++number}`, 1), 5)
   }
   let letters = 0
-  await usual('top bar, search that fills every group', 200, () => searchFor('large'.slice(0, ++letters), 15), 5)
+  await usual('top bar, search that fills every group', 200, () => searchFor('large'.slice(0, ++letters), 20), 5)
 })

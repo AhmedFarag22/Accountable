@@ -1,4 +1,4 @@
-"""The shapes of the company settings' request and reply, with the limits in R56."""
+"""The shapes of the company settings' request and reply, with the limits in R60."""
 
 import re
 from datetime import datetime

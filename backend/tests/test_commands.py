@@ -14,8 +14,8 @@ from backend.crm import sample_data
 from backend.db.database import Database
 from backend.db.tables import RECORD_TABLES, app_meta, company_settings, contacts, organizations
 
-SAMPLE = [25, 60, 70, 200]
-EMPTY = [0, 0, 0, 0]
+SAMPLE = [25, 60, 70, 200, 12]
+EMPTY = [0, 0, 0, 0, 0]
 SAMPLE_COMPANY = "Larkfield Business Systems"
 OWN_COMPANY = "My own company"
 SERVER = "aws-0-us-east-1.pooler.supabase.com"

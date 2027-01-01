@@ -1,4 +1,4 @@
-// R55 to R59: the company's details for its documents, shared by the whole team.
+// R59 to R63: the company's details for its documents, shared by the whole team.
 import type { Locator, Page } from '@playwright/test'
 import { expect, hold, JORDAN, test } from './fixtures'
 
@@ -43,7 +43,7 @@ async function expectChanges(page: Page) {
   await expect(lastChange(page)).toHaveText('Last changed by Alex Rivera on Dec 25, 2026 at 10:00 AM.')
 }
 
-test('every setting can be changed by keyboard alone, and is kept and shared (R2, R6, R55)', async ({
+test('every setting can be changed by keyboard alone, and is kept and shared (R2, R6, R59)', async ({
   page,
   servers,
   openAs,
@@ -81,7 +81,7 @@ test('every setting can be changed by keyboard alone, and is kept and shared (R2
   await expectChanges(jordansPage)
 })
 
-test('values out of range are refused, and the first wrong field is in view with the focus (R56)', async ({ page }) => {
+test('values out of range are refused, and the first wrong field is in view with the focus (R60)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 400 })
   await page.goto('/settings')
   await field(page, 'Company name').fill('')
@@ -119,7 +119,7 @@ test('values out of range are refused, and the first wrong field is in view with
   await expect(lastChange(page)).toHaveText(/^Sample data/)
 })
 
-test('a refused save shows which field is empty, in a window of the usual height (R56)', async ({ page }) => {
+test('a refused save shows which field is empty, in a window of the usual height (R60)', async ({ page }) => {
   await page.goto('/settings')
   const name = field(page, 'Company name')
   await name.fill('')
@@ -129,7 +129,7 @@ test('a refused save shows which field is empty, in a window of the usual height
   await expect(name).toHaveAccessibleDescription('This is required.')
 })
 
-test("a teammate's save never replaces what's typed here, and appears when nothing is (R57)", async ({
+test("a teammate's save never replaces what's typed here, and appears when nothing is (R61)", async ({
   page,
   openAs,
 }) => {
@@ -161,7 +161,7 @@ test('leaving asks first when something is not saved, whichever way it is done (
   const ways = [
     () => page.getByRole('link', { name: 'Deals' }).click(),
     async () => {
-      await page.getByRole('combobox', { name: 'Search organizations, contacts and deals' }).fill('harbor')
+      await page.getByRole('combobox', { name: 'Search organizations, contacts, deals and products' }).fill('harbor')
       await page.getByRole('option', { name: 'Harbor Foods' }).click()
     },
     async () => {
@@ -221,7 +221,7 @@ test('a save that works while the question is open opens the page that was asked
   await expect(page.getByText('Settings saved.')).toBeVisible()
 })
 
-test("coming back to the page never shows settings from before a teammate's save (R57)", async ({ page, openAs }) => {
+test("coming back to the page never shows settings from before a teammate's save (R61)", async ({ page, openAs }) => {
   await page.goto('/settings')
   await expect(field(page, 'Phone')).toHaveValue('(212) 555-0142')
   await page.getByRole('link', { name: 'Deals' }).click()

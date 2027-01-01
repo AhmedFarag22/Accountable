@@ -8,6 +8,7 @@ from backend.crm import sample_data
 from backend.db import migrate
 from backend.db.database import Database, continue_ids
 from backend.db.tables import RECORD_TABLES, app_meta, company_settings
+from backend.products import sample_data as sample_products
 
 SET_UP = "set_up"
 
@@ -24,6 +25,7 @@ def mark_set_up(connection: Connection) -> None:
 
 def fill_with_sample_data(connection: Connection) -> None:
     sample_data.fill(connection, clock.now())
+    sample_products.fill(connection, clock.now())
     sample_company.fill(connection, clock.now())
     continue_ids(connection)
 
