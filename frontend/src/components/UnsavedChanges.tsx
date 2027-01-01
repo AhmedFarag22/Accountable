@@ -5,6 +5,7 @@ import {
   use,
   useCallback,
   useEffect,
+  useEffectEvent,
   useId,
   useMemo,
   useRef,
@@ -21,6 +22,8 @@ type Guard = {
   ask: (id: string, leave: () => void) => void
   /** The same, if any open form has unsaved changes. */
   askAboutEvery: (leave: () => void) => void
+  /** Notes that a save has started. Returns how to note that it has ended. */
+  startSave: () => () => void
   /** Leaves without asking, because what the changes were for has been deleted. */
   forget: () => void
 }
@@ -40,6 +43,7 @@ const hasHalfTypedDate = (form: HTMLFormElement | null) =>
 export function UnsavedChangesGuard({ children }: { children: ReactNode }) {
   const forms = useRef(new Map<string, () => boolean>())
   const [leave, setLeave] = useState<{ go: () => void } | null>(null)
+  const [saves, setSaves] = useState(0)
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       anyChanges(forms.current) && currentLocation.pathname !== nextLocation.pathname,
@@ -62,6 +66,10 @@ export function UnsavedChangesGuard({ children }: { children: ReactNode }) {
       },
       ask: (id, go) => askIf(!!forms.current.get(id)?.(), go),
       askAboutEvery: (go) => askIf(anyChanges(forms.current), go),
+      startSave: () => {
+        setSaves((count) => count + 1)
+        return () => setSaves((count) => count - 1)
+      },
       forget: () => forms.current.clear(),
     }
   }, [])
@@ -70,34 +78,48 @@ export function UnsavedChangesGuard({ children }: { children: ReactNode }) {
     setLeave(null)
     if (blocker.state === 'blocked') blocker.reset()
   }
-  const discard = () => {
+  const go = () => {
     leave?.go()
     setLeave(null)
     if (blocker.state === 'blocked') blocker.proceed()
   }
+  const isAsking = leave !== null || blocker.state === 'blocked'
+
+  // A save that works while the question is open leaves nothing to ask about.
+  const goIfSaved = useEffectEvent(() => {
+    if (isAsking && saves === 0 && !anyChanges(forms.current)) go()
+  })
+  useEffect(() => goIfSaved(), [saves])
 
   return (
     <GuardContext value={guard}>
       {children}
-      {(leave || blocker.state === 'blocked') && (
-        <Question
-          title="Leave without saving?"
-          onClose={stay}
-          actions={
-            <>
-              <Button look="secondary" onClick={stay}>
-                Keep editing
-              </Button>
-              <Button look="danger" onClick={discard}>
-                Discard changes
-              </Button>
-            </>
-          }
-        >
-          What you typed hasn't been saved and will be lost.
-        </Question>
-      )}
+      {isAsking && <LeaveQuestion isSaving={saves > 0} onStay={stay} onLeave={go} />}
     </GuardContext>
+  )
+}
+
+/** During a save it can't offer to discard the changes, because they've already been sent. */
+function LeaveQuestion({ isSaving, onStay, onLeave }: { isSaving: boolean; onStay: () => void; onLeave: () => void }) {
+  return (
+    <Question
+      title={isSaving ? 'Leave before the save finishes?' : 'Leave without saving?'}
+      onClose={onStay}
+      actions={
+        <>
+          <Button look="secondary" onClick={onStay}>
+            Keep editing
+          </Button>
+          <Button look="danger" onClick={onLeave}>
+            {isSaving ? 'Leave' : 'Discard changes'}
+          </Button>
+        </>
+      }
+    >
+      {isSaving
+        ? "Your changes are being saved, and leaving won't stop that. If the save fails, they'll be lost, and so will anything you've typed since."
+        : "What you typed hasn't been saved and will be lost."}
+    </Question>
   )
 }
 
@@ -113,9 +135,10 @@ export const useForgetChanges = () => useGuard().forget
 export const useAskBeforeLeaving = () => useGuard().askAboutEvery
 
 /** Tells the guard whether this form has changes, and returns how to leave it safely. */
-export function useUnsavedChanges(changed: boolean, form: RefObject<HTMLFormElement | null>) {
+export function useUnsavedChanges(changed: boolean, form: RefObject<HTMLFormElement | null>, isSaving = false) {
   const guard = useGuard()
   const id = useId()
   useEffect(() => guard.watch(id, () => changed || hasHalfTypedDate(form.current)), [guard, id, changed, form])
+  useEffect(() => (isSaving ? guard.startSave() : undefined), [guard, isSaving])
   return useCallback((leave: () => void) => guard.ask(id, leave), [guard, id])
 }

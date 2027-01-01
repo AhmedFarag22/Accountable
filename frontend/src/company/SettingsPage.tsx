@@ -119,7 +119,7 @@ function SettingsForm({ settings, arrivedAt }: { settings: CompanySettings; arri
   const element = useRef<HTMLFormElement>(null)
   const form = useForm({ defaultValues: toValues(settings) })
   const { errors, isDirty, isSubmitting } = form.formState
-  useUnsavedChanges(isDirty, element)
+  useUnsavedChanges(isDirty, element, isSubmitting)
   useNewValues(form, settings, arrivedAt)
 
   const submit = form.handleSubmit(async (values) => {

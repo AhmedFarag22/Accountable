@@ -183,3 +183,71 @@ test('leaving asks first when something is not saved, whichever way it is done (
   await expect(page.getByRole('heading', { level: 1, name: 'Deals' })).toBeVisible()
   await expect(page).toHaveURL(/\/deals$/)
 })
+
+/** Holds back every request of one kind for the settings, until the returned function is called. */
+async function hold(page: Page, method: 'GET' | 'PATCH') {
+  let release = () => {}
+  const released = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/api/company-settings', async (route) => {
+    if (route.request().method() === method) await released
+    await route.continue()
+  })
+  return release
+}
+
+test('leaving during a save says that it goes on, and it does (R19)', async ({ page, app }) => {
+  await page.goto('/settings')
+  const release = await hold(page, 'PATCH')
+  const duringSave = page.getByRole('alertdialog', { name: 'Leave before the save finishes?' })
+  const phone = field(page, 'Phone')
+  const deals = page.getByRole('link', { name: 'Deals' })
+  await phone.fill('(518) 555-0100')
+  await saveChanges(page).click()
+  await deals.click()
+  await expect(duringSave).toBeVisible()
+  await expect(app.button('Discard changes')).toHaveCount(0)
+  await app.button('Keep editing').click()
+  await expect(duringSave).toHaveCount(0)
+  await expect(page).toHaveURL(/\/settings$/)
+
+  await deals.click()
+  await app.button('Leave').click()
+  await expect(page).toHaveURL(/\/deals$/)
+  release()
+  await expect(page.getByText('Settings saved.')).toBeVisible()
+  await page.goto('/settings')
+  await expect(phone).toHaveValue('(518) 555-0100')
+})
+
+test('a save that works while the question is open opens the page that was asked for (R19)', async ({ page }) => {
+  await page.goto('/settings')
+  const release = await hold(page, 'PATCH')
+  await field(page, 'Tax rate (%)').fill('8.500')
+  await saveChanges(page).click()
+  await page.getByRole('link', { name: 'Deals' }).click()
+  await expect(page.getByRole('alertdialog')).toBeVisible()
+  release()
+  await expect(page).toHaveURL(/\/deals$/)
+  await expect(page.getByRole('alertdialog')).toHaveCount(0)
+  await expect(page.getByText('Settings saved.')).toBeVisible()
+})
+
+test("coming back to the page never shows settings from before a teammate's save (R57)", async ({ page, openAs }) => {
+  await page.goto('/settings')
+  await expect(field(page, 'Phone')).toHaveValue('(212) 555-0142')
+  await page.getByRole('link', { name: 'Deals' }).click()
+  const jordansPage = await openAs(JORDAN)
+  await jordansPage.goto('/settings')
+  await field(jordansPage, 'Phone').fill('(518) 555-0100')
+  await save(jordansPage)
+
+  const release = await hold(page, 'GET')
+  await page.getByRole('button', { name: /^Your menu/ }).click()
+  await page.getByRole('menuitem', { name: 'Settings' }).click()
+  await expect(page.getByText('Loading the settings')).toBeAttached()
+  await expect(field(page, 'Phone')).toHaveCount(0)
+  await expect(lastChange(page)).toHaveCount(0)
+  release()
+  await expect(field(page, 'Phone')).toHaveValue('(518) 555-0100')
+  await expect(lastChange(page)).toHaveText(/^Last changed by Jordan Lee/)
+})

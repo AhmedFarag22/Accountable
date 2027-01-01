@@ -16,7 +16,7 @@ Two steps aren't finished. Step 4, running against Supabase the way Render does,
 
 On the `prepare` branch, the code that any business area needs has moved out of the CRM's, so that areas such as products, settings and invoices can be built beside it. The app does the same as before. `docs/specs/technical.md` lists what is shared and where it is.
 
-Company settings are built on the `company-settings` branch, following `docs/changes/company-settings/plan.md`. The Settings page, opened from the user menu, holds the company's details for quotes and invoices, which come later. They're in a new `company_settings` table, added by migration 0004. The branch hasn't been reviewed, merged or tried on the team database. **Until it's merged, don't run `npm start`, `npm run seed` or `npm run clear` from it.** They would move the team database to version 0004, and the live app on `main` refuses to start on a newer version.
+Company settings are built on the `company-settings` branch, following `docs/changes/company-settings/plan.md`. The Settings page, opened from the user menu, holds the company's details for quotes and invoices, which come later. They're in a new `company_settings` table, added by migration 0004. The branch has been reviewed, and the Important findings are fixed. It hasn't been merged or tried on the team database. **Until it's merged, don't run `npm start`, `npm run seed` or `npm run clear` from it.** They would move the team database to version 0004, and the live app on `main` refuses to start on a newer version.
 
 ## Set up
 
@@ -186,3 +186,15 @@ Found on 2026-12-31 by reviewing the branch again. It found no Important bug in 
 | Important | Public sign-ups were recorded as still on in Supabase | They're off, checked on the live project |
 | Important | No real account has signed in and saved a record | Still to do by hand, before the merge |
 | Nit | If Supabase refuses to renew a session in its last minute, and the person signs out within a minute of that and after it runs out, this tab isn't signed out and shows no message | Not fixed. Confirmed by running the library against a stand-in for Supabase |
+
+### Company settings review
+
+Found on 2027-01-01 by reviewing the branch against `docs/REVIEW.md`. The fixes have unit tests and end-to-end tests.
+
+| Severity | Finding | Where it stands |
+|---|---|---|
+| Important | Leaving the Settings page during a save offered to discard changes that had already been sent | Fixed. The question says that the save goes on |
+| Important | Coming back to the Settings page showed the last visit's settings while the latest loaded, and saving then could undo a teammate's change | Fixed. Each visit waits for the latest settings |
+| Nit | If a teammate saves while something is unsaved here, and it's then put back as it was, the fields stay old until the window is next returned to | Not fixed |
+| Nit | The page accepts an email address over 320 characters, which the backend refuses | Not fixed |
+| Nit | The "Log an activity" form also offers to discard changes that are already being saved. So do the add and edit panels, on the browser's Back button. Found by reading the code while fixing the first finding | Not fixed |

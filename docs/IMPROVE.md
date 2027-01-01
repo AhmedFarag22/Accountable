@@ -20,3 +20,5 @@ Run this at Deploy, after the review fixes and before the merge.
 - **company-settings:** unit tests took twice as long and one failed, because another worktree was running its own tests at the same time. Times are worth taking only when the computer is quiet.
 - **company-settings:** a screenshot showed the "Settings saved." message covering the line beside the button. No test noticed.
 - **company-settings:** the ui-check found a label hidden behind the top bar after a refused save. The end-to-end test checked only the field, not its label.
+- **company-settings:** a review found that the question about unsaved changes was wrong during a save. The tests had left the page before and after a save, never during one.
+- **company-settings:** a review found that a page showed cached data as current on a second visit. The tests opened the page only once.

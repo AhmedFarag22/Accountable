@@ -139,7 +139,7 @@ All addresses start with `/api`.
 
 - Addresses are `/`, `/organizations`, `/contacts`, `/deals`, `/pipeline`, `/settings`, and `/<section>/<id>` for an organization, contact or deal. An unknown address or a deleted record says so and links back.
 - When a request gets a 401, the browser renews its token and tries once more. If that fails too, it asks the person to sign in again (R46).
-- After a save, all affected data is loaded again, including the dashboard. Data also reloads when the window regains focus, which keeps "late" and "overdue" right after midnight and brings in other people's changes. On the Settings page, new values reach the fields only when nothing there is unsaved (R57).
+- After a save, all affected data is loaded again, including the dashboard. Data also reloads when the window regains focus, which keeps "late" and "overdue" right after midnight and brings in other people's changes. On the Settings page, new values reach the fields only when nothing there is unsaved, and each visit loads its own copy instead of showing the last one while it waits (R57).
 - Board moves show at once and are sent one at a time, so quick moves are saved in order.
 - Add and edit forms open in a panel at the side, so the page behind stays in view. The company settings are the exception: their form is the page.
 - The theme is applied before the page first shows, so dark mode never flashes white on loading, including when System chooses it. It's saved under the same name as before, so an earlier choice of light or dark still counts. If the browser won't store the choice, the menu still works until the page is reloaded.

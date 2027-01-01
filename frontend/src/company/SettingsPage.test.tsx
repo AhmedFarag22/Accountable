@@ -324,6 +324,115 @@ test('a save shows even when the settings cannot be loaded again', async () => {
   expect(screen.getByText(/^Last changed by Alex Rivera/)).toBeVisible()
 })
 
+/** A reply that waits until the test gives it. */
+function held<T>() {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>((give) => (resolve = give))
+  return { promise, resolve }
+}
+
+/** Changes the phone number, saves, and leaves before the backend has answered. `finish` lets it answer. */
+async function leaveDuringASave(phone: string, reply?: Refused) {
+  const { promise: waiting, resolve: finish } = held<void>()
+  const view = await open(SAVED, {
+    [PATCH]: async (call: Call) => {
+      await waiting
+      return reply ?? view.save(call)
+    },
+  })
+  await fill('Phone', phone)
+  await pressSave()
+  void view.router.navigate('/elsewhere')
+  const question = await screen.findByRole('alertdialog')
+  return { ...view, question, finish: () => act(async () => finish()) }
+}
+
+const LEAVE_DURING_SAVE = 'Leave before the save finishes?'
+
+test('leaving during a save never offers to discard it, and the save goes on (R19)', async () => {
+  const { question, backend, finish } = await leaveDuringASave('2')
+  expect(question).toHaveAccessibleName(LEAVE_DURING_SAVE)
+  expect(question).toHaveTextContent("leaving won't stop that")
+  expect(screen.queryByRole('button', { name: 'Discard changes' })).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Leave' }))
+  expect(await screen.findByText('Another page')).toBeVisible()
+  await finish()
+  expect(backend.settings.phone).toBe('2')
+})
+
+test('once the save works, the page asked for opens without an answer (R19)', async () => {
+  const { finish } = await leaveDuringASave('2')
+  await finish()
+  expect(await screen.findByText('Another page')).toBeVisible()
+  expect(screen.queryByRole('alertdialog')).toBeNull()
+})
+
+test('if the save fails while the question is open, it says that the changes will be lost (R19)', async () => {
+  const { finish } = await leaveDuringASave('2', new Refused(500, 'Something went wrong.'))
+  await finish()
+  expect(await screen.findByRole('alertdialog', { name: 'Leave without saving?' })).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Keep editing' }))
+  expect(field('Phone')).toHaveValue('2')
+  expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong.')
+})
+
+/** Opens the page, leaves, and comes back while `reply` is what the backend answers. */
+async function comeBackToThePage(reply: () => unknown) {
+  let isBack = false
+  const view = await open(SAVED, { [GET]: () => (isBack ? reply() : SAVED) })
+  await act(async () => view.router.navigate('/elsewhere'))
+  isBack = true
+  await act(async () => view.router.navigate('/'))
+  return view
+}
+
+test('on coming back, the old settings are never shown while the latest ones load', async () => {
+  const { promise, resolve } = held<CompanySettings>()
+  await comeBackToThePage(() => promise)
+  expect(screen.getByRole('status')).toHaveTextContent('Loading the settings')
+  expect(screen.queryByRole('button', { name: 'Save changes' })).toBeNull()
+  expect(screen.queryByText(/^Last changed by/)).toBeNull()
+  await act(async () => resolve(TEAMMATES))
+  expect(await screen.findByDisplayValue('Renamed by Sam')).toBeVisible()
+  expect(screen.getByText(/^Last changed by Sam Patel/)).toBeVisible()
+})
+
+test('on coming back, a failed load shows the problem and not the old settings (R5)', async () => {
+  await comeBackToThePage(() => new Refused(500, 'Something went wrong.'))
+  expect(await screen.findByRole('alert')).toHaveTextContent("Your settings couldn't be loaded")
+  expect(screen.queryByRole('button', { name: 'Save changes' })).toBeNull()
+})
+
+test('a save that ends after leaving is not kept to show as current later', async () => {
+  const { backend, router, finish } = await leaveDuringASave('2')
+  await user.click(screen.getByRole('button', { name: 'Leave' }))
+  await finish()
+  backend.settings = TEAMMATES
+  await act(async () => void router.navigate('/'))
+  expect(screen.queryByDisplayValue('2')).toBeNull()
+  expect(await screen.findByDisplayValue('Renamed by Sam')).toBeVisible()
+})
+
+test('a save that ends after coming back reaches the fields, even if the settings loaded are older', async () => {
+  const { promise: loading, resolve: load } = held<CompanySettings>()
+  const { promise: saving, resolve: save } = held<CompanySettings>()
+  let loads = 0
+  const saved = { ...SAVED, phone: '2', updated_by_name: 'Alex Rivera' }
+  const { router } = await open(SAVED, {
+    [GET]: () => [SAVED, loading][loads++] ?? new Refused(500, 'Something went wrong.'),
+    [PATCH]: () => saving,
+  })
+  await fill('Phone', '2')
+  await pressSave()
+  void router.navigate('/elsewhere')
+  await user.click(await screen.findByRole('button', { name: 'Leave' }))
+  await act(async () => void router.navigate('/'))
+  await act(async () => save(saved))
+  await act(async () => load(SAVED))
+  expect(await screen.findByText(/^Last changed by Alex Rivera/)).toBeVisible()
+  expect(field('Phone')).toHaveValue('2')
+})
+
 test('it shows that it is loading, and a failed load can be tried again (R5)', async () => {
   let reply: unknown = new Refused(500, 'Something went wrong.')
   mockApi({ [GET]: () => reply })

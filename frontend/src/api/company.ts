@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { request } from './client'
 import { useReloadAll } from './records'
 
@@ -26,8 +27,15 @@ export type CompanySettings = CompanySettingsInput & {
 const KEY = ['company-settings']
 const PATH = '/company-settings'
 
-export const useCompanySettings = () =>
-  useQuery({ queryKey: KEY, queryFn: () => request<CompanySettings>('GET', PATH) })
+/** Each visit to the page loads its own copy, so settings from an earlier visit never look current. */
+export function useCompanySettings() {
+  const [visit] = useState(() => crypto.randomUUID())
+  return useQuery({
+    queryKey: [...KEY, visit],
+    queryFn: () => request<CompanySettings>('GET', PATH),
+    gcTime: 0,
+  })
+}
 
 export function useSaveCompanySettings() {
   const client = useQueryClient()
@@ -36,7 +44,7 @@ export function useSaveCompanySettings() {
     mutationFn: (input: CompanySettingsInput) => request<CompanySettings>('PATCH', PATH, input),
     onSuccess: (saved) => {
       // Shown even if loading again fails.
-      client.setQueryData(KEY, saved)
+      client.setQueriesData({ queryKey: KEY }, saved)
       return reloadAll()
     },
   })
