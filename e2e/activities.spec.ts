@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, hold, test } from './fixtures'
 
 for (const { path, on } of [
   { path: '/contacts/1', on: 'a contact' },
@@ -98,4 +98,23 @@ test('leaving with only a half-typed date asks first', async ({ page, app }) => 
   await app.button('Delete contact').click()
   await expect(page).toHaveURL(/\/contacts$/)
   await expect(question).toHaveCount(0)
+})
+
+test('leaving while an activity is saving says that the save goes on, and it does (R19)', async ({ page, app }) => {
+  await page.goto('/contacts/1')
+  const release = await hold(page, 'POST', 'activities')
+  await page.getByLabel('Description').fill('Talked about ovens')
+  await app.button('Log call').click()
+  await page.getByRole('link', { name: 'Deals', exact: true }).click()
+  await expect(page.getByRole('alertdialog', { name: 'Leave before the save finishes?' })).toBeVisible()
+  await expect(app.button('Discard changes')).toHaveCount(0)
+  await app.button('Leave').click()
+  await expect(page).toHaveURL(/\/deals$/)
+  const saved = page.waitForResponse((response) => response.request().method() === 'POST')
+  release()
+  expect((await saved).ok()).toBe(true)
+  await page.goto('/contacts/1')
+  await expect(page.getByRole('region', { name: 'Timeline' }).getByRole('listitem').first()).toContainText(
+    'Talked about ovens',
+  )
 })

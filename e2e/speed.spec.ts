@@ -14,6 +14,7 @@ const SCREENS = [
   { name: 'A contact', path: '/contacts/1', ready: 'section[aria-label=Timeline] li' },
   { name: 'A deal', path: '/deals/1', ready: 'section[aria-label=Timeline] li' },
   { name: 'A product', path: '/products/1', ready: 'section[aria-label=Details] dd' },
+  { name: 'Settings', path: '/settings', ready: 'main form input' },
 ]
 
 const TOP_BAR_SEARCH = 'Search organizations, contacts, deals and products'

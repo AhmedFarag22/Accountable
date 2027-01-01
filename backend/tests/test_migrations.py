@@ -114,10 +114,22 @@ def assert_records_kept(database):
         assert {key: row[key] for key in values} == values
 
 
-@pytest.mark.parametrize("version", ["0002", "0003", "0004"])
+@pytest.mark.parametrize("version", ["0002", "0003", "0004", "0005"])
 def test_existing_records_keep_their_links(first_version, version):
     migrate_to(first_version, version)
     assert version_of(first_version) == version
+    assert_records_kept(first_version)
+
+
+@pytest.mark.parametrize("version", ["0003", "0004"])
+def test_a_database_already_in_use_gets_blank_company_settings(first_version, version):
+    """Never the made-up company's, which could end up on a real invoice (R63)."""
+    migrate_to(first_version, version)
+    with first_version.write() as connection:
+        startup.mark_set_up(connection)
+    startup.prepare(first_version)
+    assert version_of(first_version) == "0005"
+    assert rows_of(first_version, "company_settings") == []
     assert_records_kept(first_version)
 
 
@@ -151,7 +163,7 @@ def test_a_database_from_before_products_keeps_its_records_and_gets_no_sample_pr
             connection.execute(insert(table).values(values | {"created_by": JANE}))
         startup.mark_set_up(connection)
     startup.prepare(database)
-    assert version_of(database) == "0004"
+    assert version_of(database) == "0005"
     assert_records_kept(database)
     assert counts(database) == [1, 1, 1, 1, 0]
 

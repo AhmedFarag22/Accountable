@@ -16,6 +16,9 @@ vi.stubGlobal(
   },
 )
 
+// jsdom loads its CSS engine the first time it's asked for a style. Here, no test has to wait for it.
+void getComputedStyle(document.body).overflow
+
 /** Someone is signed in, unless a test says otherwise. */
 class AlreadySignedIn extends Session {
   token = async () => 'made-up-token'

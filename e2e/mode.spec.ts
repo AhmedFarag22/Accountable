@@ -18,6 +18,7 @@ const PAGES = [
   // With an archived product in each, for its label.
   '/products?status=All',
   '/products/1',
+  '/settings',
   '/no-such-page',
 ]
 
@@ -124,6 +125,8 @@ test('the theme can be changed by keyboard, and is remembered after a reload', a
   await expectLight(page)
   await tabTo(page, menuButton(page))
   await page.keyboard.press('Enter')
+  await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeFocused()
+  await page.keyboard.press('ArrowDown')
   await expect(theme(page, 'Light')).toBeFocused()
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
@@ -136,6 +139,7 @@ test('the theme can be changed by keyboard, and is remembered after a reload', a
   await page.keyboard.press('Space')
   await expect(theme(page, 'Dark')).toBeChecked()
   await page.keyboard.press('Home')
+  await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Space')
   await expectLight(page)
   await expect(theme(page, 'Light')).toBeChecked()
@@ -168,6 +172,7 @@ test('in a short window, the menu stays in view and every section can be reached
   await expect(last).toBeInViewport({ ratio: 1 })
   await expect(menuButton(page)).toBeInViewport({ ratio: 1 })
   await menuButton(page).click()
+  await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeInViewport({ ratio: 1 })
   await expect(theme(page, 'System')).toBeInViewport({ ratio: 1 })
   await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeInViewport({ ratio: 1 })
 })
@@ -312,6 +317,24 @@ test('forms, questions, messages and chart labels can be read in dark mode', asy
   const label = page.getByText(/reached \w+ in the last 12 months/)
   await expect(label).toBeVisible()
   expect(await faintText(label)).toEqual([])
+})
+
+test("the settings' problems and message can be read in dark mode", async ({ page, app }) => {
+  await openInDark(page, '/settings')
+  const form = page.locator('main form')
+  await page.getByLabel('Company name').fill('')
+  await page.getByLabel('Tax rate (%)').fill('150')
+  await app.button('Save changes').click()
+  await expect(form.getByText('This is required.')).toBeVisible()
+  expect(await faintText(form)).toEqual([])
+
+  await page.getByLabel('Company name').fill('Northwind Trading')
+  await page.getByLabel('Tax rate (%)').fill('15')
+  await app.button('Save changes').click()
+  const message = page.getByRole('status').filter({ hasText: 'Settings saved.' })
+  await expect(message).toBeVisible()
+  expect(await faintText(message)).toEqual([])
+  expect(await faintText(form)).toEqual([])
 })
 
 test('the menu, the search results and the sign-in screen can be read in dark mode', async ({ page }) => {

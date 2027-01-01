@@ -16,7 +16,11 @@ test('the menu shows who is signed in, and works by keyboard (R48)', async ({ pa
   await menuButton(page).focus()
   await page.keyboard.press('Enter')
   await expect(page.getByText('alex.rivera@example.com')).toBeInViewport({ ratio: 1 })
-  await expect(page.getByRole('menuitemradio', { name: 'Light' })).toBeFocused()
+  await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeFocused()
+  for (const name of ['Light', 'Dark', 'System']) {
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByRole('menuitemradio', { name })).toBeFocused()
+  }
   await page.keyboard.press('Escape')
   await expect(page.getByRole('menu')).toHaveCount(0)
   await expect(menuButton(page)).toBeFocused()
@@ -38,6 +42,7 @@ test('a long email stays inside the menu', async ({ page }) => {
   await expect(page.getByText(email)).toBeInViewport({ ratio: 1 })
   const popover = page.getByRole('menu').locator('..')
   expect(await popover.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0)
+  await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeInViewport({ ratio: 1 })
   await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeInViewport({ ratio: 1 })
 })
 

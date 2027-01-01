@@ -1,4 +1,5 @@
 import { screen, waitFor } from '@testing-library/react'
+import type { ComponentProps } from 'react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import type { Deal } from '../api/types'
 import { today } from '../lib/dates'
@@ -13,24 +14,37 @@ const LISTS = {
     makeContact({ id: 3, name: 'Tomas Lind', organization_id: 2, organization_name: 'Juniper Hotels' }),
   ],
 }
+const HARBOR = { id: 1, name: 'Harbor Foods' }
+const DANA = { id: 1, name: 'Dana Reyes' }
 const SAVED = makeDeal({ id: 9, stage: 'Proposal', probability: 60, close_date: '2030-01-14' })
 
 let user: ReturnType<typeof setupUser>
 beforeEach(() => void (user = setupUser()))
 
-function show(deal?: Deal, replies: Record<string, unknown> = {}) {
+function show(
+  deal?: Deal,
+  replies: Record<string, unknown> = {},
+  start: Pick<ComponentProps<typeof DealForm>, 'organization' | 'contact'> = {},
+) {
   const calls = mockApi({ ...LISTS, 'POST /deals': SAVED, 'PATCH /deals/9': SAVED, ...replies })
   const onClose = vi.fn()
-  const view = renderAt(<DealForm deal={deal} onClose={onClose} />)
+  const view = renderAt(<DealForm deal={deal} onClose={onClose} {...start} />)
   return { onClose, ...view, saves: () => calls.filter((call: Call) => call.method !== 'GET') }
 }
 
 const field = (name: string) => screen.getByLabelText(name, { selector: 'input, select' })
 const combo = (name: string) => screen.getByRole<HTMLInputElement>('combobox', { name })
-/** Types over whatever the field holds, then chooses from the list. */
+/** Puts text in a field at once. The form is drawn again after every key, so typing a long text is slow. */
+const fill = async (input: HTMLElement, text: string) => {
+  await user.click(input)
+  await user.paste(text)
+}
+/** Replaces whatever the field holds, then chooses from the list. */
 const pick = async (name: string, text: string, option: string) => {
   const input = combo(name)
-  await user.type(input, text, { initialSelectionStart: 0, initialSelectionEnd: input.value.length })
+  await user.click(input)
+  input.select()
+  await user.paste(text)
   await user.click(await screen.findByRole('option', { name: option }))
 }
 const submit = (name = 'Add deal') => user.click(screen.getByRole('button', { name }))
@@ -46,26 +60,45 @@ test('required fields are named beside each field and nothing is sent', async ()
   expect(saves()).toEqual([])
 })
 
-test('a deal can be saved with a new organization and contact', async () => {
-  const { onClose, saves } = show()
-  await user.type(field('Name'), 'Refit')
-  expect(combo('Main contact')).toBeDisabled()
-  await pick('Organization', 'Fern', 'Create "Fern"')
-  await pick('Main contact', 'Mei', 'Create "Mei"')
-  await user.type(field('Value in US dollars'), '$1,250.50')
-  await user.type(field('Expected close date'), '2030-02-01')
+test('a new deal is saved as it was typed', async () => {
+  const { onClose, saves } = show(undefined, {}, { organization: HARBOR, contact: DANA })
+  await fill(field('Name'), 'Refit')
+  await fill(field('Value in US dollars'), '$1,250.50')
+  await fill(field('Expected close date'), '2030-02-01')
   await submit()
   await waitFor(() => expect(onClose).toHaveBeenCalled())
+  expect(saves()[0]).toMatchObject({ method: 'POST', path: '/deals' })
   expect(saves()[0].body).toEqual({
     name: 'Refit',
-    organization_id: null,
-    new_organization_name: 'Fern',
-    contact_id: null,
-    new_contact_name: 'Mei',
+    organization_id: 1,
+    new_organization_name: null,
+    contact_id: 1,
+    new_contact_name: null,
     stage: 'New',
     value_cents: 125_050,
     probability: 10,
     close_date: '2030-02-01',
+  })
+})
+
+test('a deal can be saved with a new organization and contact', async () => {
+  const nobody = { organization_id: null, organization_name: null, contact_id: null, contact_name: null }
+  const { onClose, saves } = show({ ...SAVED, ...nobody })
+  expect(combo('Main contact')).toBeDisabled()
+  await pick('Organization', 'Fern', 'Create "Fern"')
+  await pick('Main contact', 'Mei', 'Create "Mei"')
+  await submit('Save changes')
+  await waitFor(() => expect(onClose).toHaveBeenCalled())
+  expect(saves()[0].body).toEqual({
+    name: 'Kitchen refit',
+    organization_id: null,
+    new_organization_name: 'Fern',
+    contact_id: null,
+    new_contact_name: 'Mei',
+    stage: 'Proposal',
+    value_cents: 4_650_000,
+    probability: 60,
+    close_date: '2030-01-14',
   })
 })
 
@@ -74,8 +107,12 @@ test('"Create" is offered only for a new name', async () => {
   await user.type(combo('Organization'), 'harbor')
   expect(await screen.findByRole('option', { name: 'Harbor Foods' })).toBeVisible()
   expect(screen.getByRole('option', { name: 'Create "harbor"' })).toBeVisible()
-  // The whole name of an existing record chooses that record.
-  await user.type(combo('Organization'), ' FOODS')
+})
+
+test('typing the whole name of an existing record chooses that record', async () => {
+  show()
+  await fill(combo('Organization'), 'harbor FOOD')
+  await user.keyboard('S')
   await user.click(screen.getByRole('button', { name: /Show every organization/ }))
   expect(await screen.findByRole('option', { name: 'Harbor Foods' })).toHaveAttribute('aria-selected', 'true')
   expect(screen.queryByRole('option', { name: /Create/ })).toBeNull()

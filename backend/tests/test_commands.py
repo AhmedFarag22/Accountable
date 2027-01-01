@@ -5,16 +5,19 @@ import traceback
 from datetime import datetime
 
 import pytest
-from sqlalchemy import func, insert, select
+from sqlalchemy import func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
 from backend import commands, config, startup
+from backend.company import sample_data as sample_company
 from backend.crm import sample_data
 from backend.db.database import Database
-from backend.db.tables import RECORD_TABLES, app_meta, contacts, organizations
+from backend.db.tables import RECORD_TABLES, app_meta, company_settings, contacts, organizations
 
 SAMPLE = [25, 60, 70, 200, 12]
 EMPTY = [0, 0, 0, 0, 0]
+SAMPLE_COMPANY = "Larkfield Business Systems"
+OWN_COMPANY = "My own company"
 SERVER = "aws-0-us-east-1.pooler.supabase.com"
 
 
@@ -26,6 +29,12 @@ def counts(database):
 def names(database):
     with database.read() as connection:
         return connection.scalars(select(organizations.c.name)).all()
+
+
+def company(database):
+    """The company name in the settings, or None when they're blank."""
+    with database.read() as connection:
+        return connection.scalar(select(company_settings.c.name))
 
 
 def add_own_record(connection, name="My first customer"):
@@ -41,6 +50,7 @@ def app_open():
     startup.prepare(database)
     with database.write() as connection:
         add_own_record(connection)
+        connection.execute(update(company_settings).values(name=OWN_COMPANY, updated_by="jane.smith@example.com"))
     yield database
     database.close()
 
@@ -67,6 +77,7 @@ def test_a_new_database_gets_sample_data():
     database = Database(config.database_url())
     startup.prepare(database)
     assert counts(database) == SAMPLE
+    assert company(database) == SAMPLE_COMPANY
     database.close()
 
 
@@ -74,16 +85,19 @@ def test_practice_seed_while_the_app_is_open(app_open, capsys):
     assert commands.main(["seed:practice"]) == 0
     assert counts(app_open) == SAMPLE
     assert "My first customer" not in names(app_open)
+    assert company(app_open) == SAMPLE_COMPANY
     assert "sample data" in capsys.readouterr().out
 
 
 def test_practice_clear_stays_empty_after_a_restart(app_open):
     assert commands.main(["clear:practice"]) == 0
     assert counts(app_open) == EMPTY
+    assert company(app_open) is None
     app_open.close()
     restarted = Database(config.database_url())
     startup.prepare(restarted)
     assert counts(restarted) == EMPTY
+    assert company(restarted) is None
     restarted.close()
 
 
@@ -121,6 +135,20 @@ def test_other_saved_values_are_left_alone(app_open):
         assert connection.scalar(select(app_meta.c.value).where(app_meta.c.key == "other")) == "kept"
 
 
+def test_a_seed_after_a_clear_brings_the_made_up_company_back(app_open):
+    assert commands.main(["clear:practice"]) == 0
+    assert commands.main(["seed:practice"]) == 0
+    assert company(app_open) == SAMPLE_COMPANY
+
+
+def test_a_seed_that_fails_at_the_settings_changes_nothing(app_open, monkeypatch):
+    monkeypatch.setitem(sample_company.LARKFIELD, "payment_terms_days", 400)
+    before = counts(app_open)
+    assert commands.main(["seed:practice"]) == 1
+    assert counts(app_open) == before
+    assert company(app_open) == OWN_COMPANY
+
+
 def test_a_seed_that_fails_partway_changes_nothing(app_open, capsys, monkeypatch):
     rows = sample_data.build(datetime(2026, 12, 25, 10))
     rows["activities"][-1]["type"] = "not allowed"
@@ -130,6 +158,7 @@ def test_a_seed_that_fails_partway_changes_nothing(app_open, capsys, monkeypatch
     assert "Nothing was changed" in capsys.readouterr().err
     assert counts(app_open) == before
     assert "My first customer" in names(app_open)
+    assert company(app_open) == OWN_COMPANY
 
 
 def test_a_failed_save_never_shows_what_was_being_saved(app_open):
@@ -145,14 +174,18 @@ def test_a_failed_save_never_shows_what_was_being_saved(app_open):
     assert "Dana Reyes" not in "".join(traceback.format_exception(caught.value))
 
 
-@pytest.mark.parametrize(("command", "left"), [("seed", SAMPLE), ("clear", EMPTY)])
-def test_yes_changes_the_team_database(team, monkeypatch, capsys, command, left):
+@pytest.mark.parametrize(
+    ("command", "left", "left_company"), [("seed", SAMPLE, SAMPLE_COMPANY), ("clear", EMPTY, None)]
+)
+def test_yes_changes_the_team_database(team, monkeypatch, capsys, command, left, left_company):
     monkeypatch.setattr("sys.stdin", Terminal("yes\n"))
     assert commands.main([command]) == 0
     assert counts(team) == left
+    assert company(team) == left_company
     shown = capsys.readouterr().out
     assert SERVER in shown and "abcdefgh" in shown
-    assert "Every record will be deleted for the whole team" in shown and "can't be brought back" in shown
+    assert "Every record and the company settings will be deleted for the whole team" in shown
+    assert "They can't be brought back." in shown
     assert "s3cr3t" not in shown
 
 
@@ -163,6 +196,7 @@ def test_any_other_answer_changes_nothing(team, monkeypatch, capsys, command, an
     monkeypatch.setattr("sys.stdin", Terminal(answer))
     assert commands.main([command]) == 1
     assert counts(team) == before
+    assert company(team) == OWN_COMPANY
     assert "Nothing was changed" in capsys.readouterr().out
 
 

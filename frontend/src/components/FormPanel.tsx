@@ -20,7 +20,7 @@ type Props = {
 export function FormPanel({ title, submitLabel, form, onSubmit, onClose, children }: Props) {
   const { isDirty, isSubmitting, errors } = form.formState
   const element = useRef<HTMLFormElement>(null)
-  const leave = useUnsavedChanges(isDirty, element)
+  const leave = useUnsavedChanges(isDirty, element, isSubmitting)
   const close = () => !isSubmitting && leave(onClose)
 
   return (

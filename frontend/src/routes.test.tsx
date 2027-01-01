@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { createAppRouter, routes } from './routes'
 import { Entrance } from './sign-in/entrance'
@@ -13,7 +13,7 @@ test('an unknown address says so and links to the dashboard', async () => {
   expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page')
 })
 
-test.each(['/', '/contacts', '/deals/5', '/pipeline', '/nothing-here'])(
+test.each(['/', '/contacts', '/deals/5', '/pipeline', '/settings', '/nothing-here'])(
   'signed out, %s shows the sign-in screen and asks for no records (R44)',
   async (path) => {
     window.history.replaceState(null, '', path)
@@ -51,7 +51,13 @@ const topBarSearch = () => screen.getByRole('combobox', { name: 'Search organiza
 const userMenu = () => screen.getByRole('button', { name: 'Your menu, Alex Rivera' })
 
 test('the search and the user menu are in the top bar on every page (R48, R49)', async () => {
-  mockApi({ 'GET /organizations': [], 'GET /contacts': [], 'GET /deals': [], 'GET /products': [] })
+  mockApi({
+    'GET /organizations': [],
+    'GET /contacts': [],
+    'GET /deals': [],
+    'GET /products': [],
+    'GET /company-settings': {},
+  })
   const { router } = renderRoutes(routes, '/nothing-here')
   const box = topBarSearch()
   const menu = userMenu()
@@ -65,6 +71,7 @@ test('the search and the user menu are in the top bar on every page (R48, R49)',
     '/pipeline',
     '/products',
     '/products/1',
+    '/settings',
   ]) {
     await act(async () => router.navigate(path))
     expect(topBarSearch(), path).toBe(box)
@@ -72,7 +79,19 @@ test('the search and the user menu are in the top bar on every page (R48, R49)',
   }
 })
 
-test('opening a search result asks before losing what was typed (R19)', async () => {
+test('/settings has its own title, and no section is marked as the current one (R1)', async () => {
+  mockApi({ 'GET /company-settings': { name: 'Northwind Trading' } })
+  renderRoutes(routes, '/settings')
+  expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
+  expect(await screen.findByLabelText('Company name')).toHaveValue('Northwind Trading')
+  expect(document.title).toBe('Settings | Accountable')
+  const sections = within(screen.getByRole('navigation', { name: 'Sections' })).getAllByRole('link')
+  expect(sections).toHaveLength(6)
+  for (const section of sections) expect(section).not.toHaveAttribute('aria-current')
+})
+
+/** Types a description for a contact's activity, then opens another contact from the search. */
+async function typeThenOpenAnother() {
   const user = setupUser()
   mockApi({
     'GET /contacts': [makeContact({ id: 7 }), makeContact({ id: 8, name: 'Omar Haddad' })],
@@ -87,19 +106,23 @@ test('opening a search result asks before losing what was typed (R19)', async ()
     },
   })
   const { router } = renderRoutes(routes, '/contacts/7')
-  await user.type(await screen.findByLabelText('Description'), 'Agreed the scope')
-  const search = async () => {
-    await user.click(topBarSearch())
-    await user.paste('omar')
-    await user.click(await screen.findByRole('option', { name: 'Omar Haddad' }))
-  }
+  await user.click(await screen.findByLabelText('Description'))
+  await user.paste('Agreed the scope')
+  await user.click(topBarSearch())
+  await user.paste('omar')
+  await user.click(await screen.findByRole('option', { name: 'Omar Haddad' }))
+  return { user, router }
+}
 
-  await search()
+test('opening a search result asks before losing what was typed (R19)', async () => {
+  const { user, router } = await typeThenOpenAnother()
   await user.click(await screen.findByRole('button', { name: 'Keep editing' }))
   expect(router.state.location.pathname).toBe('/contacts/7')
   expect(screen.getByLabelText('Description')).toHaveValue('Agreed the scope')
+})
 
-  await search()
+test('discarding what was typed opens the search result', async () => {
+  const { user } = await typeThenOpenAnother()
   await user.click(await screen.findByRole('button', { name: 'Discard changes' }))
   expect(await screen.findByRole('heading', { name: 'Omar Haddad' })).toBeVisible()
 })
@@ -109,7 +132,8 @@ test('signing out from the menu asks before losing what was typed on the page (R
   const signedOut = vi.spyOn(currentSession(), 'signOut')
   mockApi({ 'GET /contacts': [makeContact({ id: 7 })], 'GET /deals': [], 'GET /contacts/7/timeline': [] })
   renderRoutes(routes, '/contacts/7')
-  await user.type(await screen.findByLabelText('Description'), 'Agreed the scope')
+  await user.click(await screen.findByLabelText('Description'))
+  await user.paste('Agreed the scope')
   const signOut = async () => {
     await user.click(userMenu())
     await user.click(await screen.findByRole('menuitem', { name: 'Sign out' }))

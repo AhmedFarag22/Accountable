@@ -29,3 +29,28 @@ test('clear, start with your own data, then reset, all with the app open', async
   await page.goto('/products')
   await expect(page.getByRole('status')).toHaveText('10 of 12 products')
 })
+
+test('a clear leaves the company settings blank, and a seed brings the made-up company back (R63)', async ({
+  page,
+  app,
+  servers,
+}) => {
+  servers.command('clear')
+  await page.goto('/settings')
+  await expect(page.getByText('Nobody has filled in these details yet.')).toBeVisible()
+  const name = page.getByLabel('Company name')
+  await expect(name).toHaveValue('')
+  await app.button('Save changes').click()
+  await expect(name).toHaveAccessibleDescription('This is required.')
+  await name.fill('My own company')
+  await app.button('Save changes').click()
+  await expect(page.getByText('Settings saved.')).toBeVisible()
+  await page.reload()
+  await expect(name).toHaveValue('My own company')
+  await expect(page.getByText(/^Last changed by Alex Rivera on /)).toBeVisible()
+
+  servers.command('seed')
+  await page.reload()
+  await expect(name).toHaveValue('Larkfield Business Systems')
+  await expect(page.getByText(/^Sample data, added on /)).toBeVisible()
+})

@@ -8,12 +8,21 @@ const LISTS = { 'GET /organizations': [makeOrganization({ id: 1 })] }
 let user: ReturnType<typeof setupUser>
 beforeEach(() => void (user = setupUser()))
 
-test('a contact starts as a lead and can be saved with only a name and organization', async () => {
+test('a contact starts as a lead', () => {
+  mockApi(LISTS)
+  renderAt(<ContactForm onClose={vi.fn()} />)
+  expect(screen.getByLabelText('Status')).toHaveValue('Lead')
+})
+
+test('a contact can be saved with only a name and organization', async () => {
   const calls = mockApi({ ...LISTS, 'POST /contacts': makeContact() })
   const onClose = vi.fn()
   renderAt(<ContactForm onClose={onClose} />)
-  await user.type(screen.getByLabelText('Name'), 'Mei Tanaka')
-  await user.type(screen.getByRole('combobox', { name: 'Organization' }), 'harb')
+  // Pasted, because the form is drawn again after every key.
+  await user.click(screen.getByLabelText('Name'))
+  await user.paste('Mei Tanaka')
+  await user.click(screen.getByRole('combobox', { name: 'Organization' }))
+  await user.paste('harb')
   await user.click(await screen.findByRole('option', { name: 'Harbor Foods' }))
   await user.click(screen.getByRole('button', { name: 'Add contact' }))
   await waitFor(() => expect(onClose).toHaveBeenCalled())

@@ -10,6 +10,7 @@ const PAGES = [
   '/organizations/1',
   '/contacts/1',
   '/deals/1',
+  '/settings',
   '/no-such-page',
 ]
 

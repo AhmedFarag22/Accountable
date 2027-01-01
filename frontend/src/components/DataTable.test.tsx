@@ -1,9 +1,8 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 import { STAGES } from '../lib/stages'
-import { renderAt } from '../testing'
+import { renderAt, setupUser } from '../testing'
 import { type Column, DataTable } from './DataTable'
 
 type Row = { id: number; name: string; city: string | null; stage: (typeof STAGES)[number]; size: number }
@@ -36,12 +35,15 @@ const show = (rows = ROWS, path = '/things', filter: ComponentProps<typeof DataT
     path,
   )
 
-const column = (index: number) =>
-  screen
-    .getAllByRole('row')
-    .slice(1)
-    .map((row) => within(row).getAllByRole('cell')[index].textContent)
-const sortBy = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+let user: ReturnType<typeof setupUser>
+beforeEach(() => void (user = setupUser()))
+
+/** Reads the table's own rows. Searching each of 50 rows by role is slow. */
+const column = (index: number) => {
+  const [body] = screen.getByRole<HTMLTableElement>('table').tBodies
+  return [...body.rows].map((row) => row.cells[index].textContent)
+}
+const sortBy = (name: string) => user.click(screen.getByRole('button', { name }))
 
 test('sorts by the default column, ignoring case', () => {
   show()
@@ -76,7 +78,7 @@ test('stages sort in pipeline order', async () => {
 
 test('search filters as you type, ignoring case, and the counts follow it', async () => {
   const { router } = show()
-  await userEvent.type(screen.getByRole('searchbox', { name: 'Search things' }), 'BE')
+  await user.type(screen.getByRole('searchbox', { name: 'Search things' }), 'BE')
   expect(column(0)).toEqual(['beta', 'Gamma'])
   expect(screen.getByRole('status')).toHaveTextContent('2 of 3 things')
   expect(screen.getByRole('button', { name: 'All 2' })).toBeVisible()
@@ -96,16 +98,16 @@ test.each(['CAF\u00c9', 'CAFE\u0301'])('search finds an accented letter however 
 
 test('a search with no matches says so and can be cleared', async () => {
   show()
-  await userEvent.type(screen.getByRole('searchbox'), 'zzz')
+  await user.type(screen.getByRole('searchbox'), 'zzz')
   expect(screen.getByText('No things match')).toBeVisible()
-  await userEvent.click(screen.getByRole('button', { name: 'Show every thing' }))
+  await user.click(screen.getByRole('button', { name: 'Show every thing' }))
   expect(column(0)).toHaveLength(3)
   expect(screen.getByRole('searchbox')).toHaveValue('')
 })
 
 test('the filter shows one group', async () => {
   show()
-  await userEvent.click(screen.getByRole('button', { name: 'Won 1' }))
+  await user.click(screen.getByRole('button', { name: 'Won 1' }))
   expect(column(0)).toEqual(['beta'])
   expect(screen.getByRole('button', { name: 'Won 1' })).toHaveAttribute('aria-pressed', 'true')
 })
@@ -124,10 +126,10 @@ test('a filter can start on an option, with All last and kept in the address', a
   expect(column(0)).toEqual(['beta'])
   expect(screen.getByRole('status')).toHaveTextContent('1 of 3 things')
 
-  await userEvent.click(screen.getByRole('button', { name: 'All 3' }))
+  await user.click(screen.getByRole('button', { name: 'All 3' }))
   expect(column(0)).toHaveLength(3)
   expect(router.state.location.search).toBe('?stage=All')
-  await userEvent.click(screen.getByRole('button', { name: 'Won 1' }))
+  await user.click(screen.getByRole('button', { name: 'Won 1' }))
   expect(column(0)).toEqual(['beta'])
   expect(router.state.location.search).toBe('')
 })
@@ -142,10 +144,10 @@ test('a filter that starts on an option takes another from the address, and igno
 
 test('when the view a filter starts on has no match, the counts show where there is one, and every row can be shown', async () => {
   const { router } = show(ROWS, '/things', STARTS_ON_WON)
-  await userEvent.type(screen.getByRole('searchbox'), 'alpha')
+  await user.type(screen.getByRole('searchbox'), 'alpha')
   expect(screen.getByText('No things match')).toBeVisible()
   expect(choices().map((choice) => choice.textContent)).toEqual(['Won 0', 'New 1', 'All 1'])
-  await userEvent.click(screen.getByRole('button', { name: 'Show every thing' }))
+  await user.click(screen.getByRole('button', { name: 'Show every thing' }))
   expect(column(0)).toHaveLength(3)
   expect(router.state.location.search).toBe('?stage=All')
 })
@@ -161,15 +163,15 @@ const MANY = Array.from({ length: 120 }, (_, i): Row => ({
 test('shows 50 rows a page, and a new search starts at page 1', async () => {
   const { router } = show(MANY)
   expect(column(0)).toHaveLength(50)
-  await userEvent.click(screen.getByRole('button', { name: 'Next' }))
-  await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+  await user.click(screen.getByRole('button', { name: 'Next' }))
+  await user.click(screen.getByRole('button', { name: 'Next' }))
   expect(column(0)).toHaveLength(20)
   expect(column(0)[0]).toBe('Row 101')
   expect(screen.getByText('101 to 120 of 120')).toBeVisible()
   expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
   expect(router.state.location.search).toBe('?page=3')
 
-  await userEvent.type(screen.getByRole('searchbox'), 'oslo')
+  await user.type(screen.getByRole('searchbox'), 'oslo')
   expect(column(0)[0]).toBe('Row 1')
   expect(router.state.location.search).toBe('?q=oslo')
 })
@@ -187,7 +189,7 @@ test('changing the view replaces the address, so Back leaves in one step', async
   const { router } = show()
   await router.navigate('/things')
   await router.navigate('/other')
-  await userEvent.type(screen.getByRole('searchbox'), 'al')
+  await user.type(screen.getByRole('searchbox'), 'al')
   await sortBy('City')
   expect(router.state.location.search).toBe('?q=al&sort=city')
   await router.navigate(-1)

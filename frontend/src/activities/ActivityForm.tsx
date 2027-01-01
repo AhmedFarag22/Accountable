@@ -100,7 +100,7 @@ export function LogActivity({ parent }: { parent: Parent }) {
   const { isDirty, isSubmitting, dirtyFields } = form.formState
   // Choosing a type isn't something to lose, so only the rest counts as a change.
   const element = useRef<HTMLFormElement>(null)
-  useUnsavedChanges(isDirty && Object.keys(dirtyFields).some((name) => name !== 'type'), element)
+  useUnsavedChanges(isDirty && Object.keys(dirtyFields).some((name) => name !== 'type'), element, isSubmitting)
 
   const submit = form.handleSubmit(async (values) => {
     if (await saveOrShowErrors(form, () => save.mutateAsync(toInput(values)))) {

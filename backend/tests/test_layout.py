@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 BACKEND = Path(__file__).parents[1]
-AREAS = ("crm", "products")
+AREAS = ("crm", "products", "company")
 # These put the app together, so they know every area.
 KNOW_EVERY_AREA = {"main.py", "startup.py"}
 
@@ -23,7 +23,7 @@ def _imported(path: Path) -> set[str]:
 
 @pytest.mark.parametrize("area", AREAS)
 def test_nothing_outside_an_area_needs_it_except_what_puts_the_app_together(area):
-    """That includes the other areas."""
+    """So the areas never import each other either."""
     importers = set()
     for path in BACKEND.rglob("*.py"):
         place = path.relative_to(BACKEND)

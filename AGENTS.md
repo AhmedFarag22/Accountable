@@ -21,6 +21,10 @@ Prove that a new test or screenshot checks what it claims to. Break the code a t
 
 Test scrolling and focus in an end-to-end test. Unit tests have no real layout, so both can behave differently in Chrome
 
+Test the wait, not only the result. For each new load or save, hold back the reply in a test. While it waits, leave the page, come back to it and use whatever still works. Nothing old may look current, and nothing on the page may say something untrue
+
+When a test checks that something is in view, check that nothing covers it, such as the top bar or a message. Check its label and the text beside it too
+
 Before you state what a library does, in a finding, a document or a comment, run it or follow its code to the end, including what it does after an error
 
 While you work, `npm run check:quick` runs everything except the end-to-end tests, and `npm run format` fixes the formatting.

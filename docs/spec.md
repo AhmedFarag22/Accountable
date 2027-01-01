@@ -13,6 +13,7 @@ Read the files for the areas you're working on. Known limits are in the file for
 | File in `docs/specs/` | Covers | Requirements |
 |---|---|---|
 | `app.md` | Rules for every screen: saving, money, dates, errors, keyboard, speed and theme | R1 to R7, R42, R43 |
+| `company-settings.md` | The Settings page: the business's own details for its documents | R59 to R63 |
 | `sign-in.md` | People and their names, signing in and out, the user menu, practice sign-in | R44 to R48 |
 | `search.md` | The search box in the top bar | R49, R50 |
 | `records.md` | Rules shared by every record: tables, forms, deleting, record pages and who added what | R8 to R11, R14, R16, R18 to R20, R51 |
@@ -23,7 +24,7 @@ Read the files for the areas you're working on. Known limits are in the file for
 | `activities.md` | Notes, calls, emails, follow-ups and timelines | R31, R32 |
 | `pipeline.md` | The board, its figures and its layout | R23 to R27 |
 | `dashboard.md` | Figures, charts, lists and layout | R33 to R36 |
-| `data.md` | The team and practice databases, commands, sample data, settings and Render | R37 to R41, R52 to R54 |
+| `data.md` | The team and practice databases, commands, sample data, environment settings and Render | R37 to R41, R52 to R54 |
 | `look-and-feel.md` | Screen size, mockup, type, colors, surfaces, sidebar, top bar, sign-in screen, motion and words | None |
 | `technical.md` | Architecture, security, libraries, database, API and frontend behavior | None |
 | `testing.md` | What each kind of test covers | None |
@@ -47,7 +48,7 @@ It has six sections:
 - **Pipeline**: the deals as cards on a board, one column per stage.
 - **Products**: what the business sells, with each one's price.
 
-A top bar on every page has a search box, which finds any organization, contact, deal or active product by name, and a menu under the person's initials, with the theme and signing out.
+A top bar on every page has a search box, which finds any organization, contact, deal or active product by name, and a menu under the person's initials, with the company settings, the theme and signing out.
 
 It keeps five kinds of record:
 
@@ -56,6 +57,8 @@ It keeps five kinds of record:
 - **Deal**: a potential sale to an organization, with a main contact.
 - **Activity**: a note, call or email with a contact or deal, which can have a follow-up date. A follow-up is a task until it's marked done. Accountable also adds an entry by itself when a deal changes stage.
 - **Product**: something the business sells, with a description and a unit price. It's active or archived. Products aren't linked to the other records yet.
+
+It also keeps one set of **company settings** for the whole team: the business's name and contact details, its sales tax, its payment terms and the prefixes for its quote and invoice numbers. Anyone on the team can change them on the Settings page.
 
 ### Goals
 
@@ -67,14 +70,16 @@ It keeps five kinds of record:
 
 - Roles and permissions: everyone can do everything
 - A sign-up page, a password reset, or signing in with Google or magic links
-- A full history of changes. Each record keeps only who added it and who last changed it
+- Quotes and invoices. The company settings are ready for them, but nothing uses them yet
+- More than one tax rate, or a company logo
+- A full history of changes. Each record keeps only who added it and who last changed it, and the company settings only who last changed them and when
 - Showing other people's changes as they happen
 - Undo, backups or saved copies
 - A layout for phones
 - AI features
 - Email, calendar, phone or other integrations
 - Currencies other than US dollars
-- Products on deals, and quotes or invoices
+- Products on deals
 - Stock levels, product categories, units of measure or variants
 - Discounts, or different prices for different customers
 - Reports beyond the dashboard

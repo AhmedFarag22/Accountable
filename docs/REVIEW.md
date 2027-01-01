@@ -14,6 +14,11 @@ Make a separate pass over every change for each of these:
 - **Described in the spec:** flag any code that does something the spec doesn't describe, and any area file, or summary or index in `docs/spec.md`, that the change leaves out of date.
 - **Follows STANDARDS.md:** the code follows the guidelines in `docs/STANDARDS.md`.
 
+## Before you report a finding
+
+- **Look for the same fault elsewhere.** If it's in code that other screens share, such as a hook, search for everything else that uses it, and name each place that has the fault too.
+- **Check what a document or comment says before you rely on it.** It can be out of date or incomplete. Check the code before you call something the only or first case. If it's about a service you can't reach, such as Supabase, say that it's unchecked.
+
 ## Important
 
 An Important finding must be fixed before the change merges. A finding is Important if the change breaks behavior that should work, leaks data or breaks a rule in AGENTS.md.

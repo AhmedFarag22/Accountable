@@ -16,6 +16,7 @@ beforeEach(() => {
 
 const button = () => screen.getByRole('button', { name: /^Your menu/, hidden: true })
 const theme = (name: string) => screen.getByRole('menuitemradio', { name })
+const settings = () => screen.getByRole('menuitem', { name: 'Settings' })
 const signOut = () => user.click(screen.getByRole('menuitem', { name: 'Sign out' }))
 const watchSignOut = () => vi.spyOn(currentSession(), 'signOut')
 
@@ -56,13 +57,30 @@ test('the current theme is ticked, and choosing another leaves the menu open (R4
   expect(currentTheme()).toBe('light')
 })
 
+test('"Settings" comes first, and opens the page (R48)', async () => {
+  const { router } = renderAt(<UserMenu />)
+  const menu = await openMenu()
+  expect([...menu.querySelectorAll('[role^=menuitem]')].map((item) => item.textContent)).toEqual([
+    'Settings',
+    'Light',
+    'Dark',
+    'System',
+    'Sign out',
+  ])
+  await user.click(settings())
+  expect(router.state.location.pathname).toBe('/settings')
+  expect(screen.queryByRole('menu')).toBeNull()
+})
+
 test('everything in the menu works by keyboard, and Escape goes back to the button (R6)', async () => {
   const signedOut = watchSignOut()
   renderAt(<UserMenu />)
   await user.tab()
   expect(button()).toHaveFocus()
   await user.keyboard('{Enter}')
-  await waitFor(() => expect(theme('Light')).toHaveFocus())
+  await waitFor(() => expect(settings()).toHaveFocus())
+  await user.keyboard('{ArrowDown}')
+  expect(theme('Light')).toHaveFocus()
   await user.keyboard('{ArrowDown}{Enter}')
   expect(currentTheme()).toBe('dark')
   expect(theme('Dark')).toBeChecked()
@@ -115,6 +133,21 @@ test.each(['First', 'Second'])('signing out asks before losing what was typed in
   await user.click(screen.getByRole('button', { name: 'Keep editing' }))
   expect(signedOut).not.toHaveBeenCalled()
   expect(screen.getByLabelText(label)).toHaveValue('a')
+})
+
+test('opening the settings asks before losing what was typed (R19)', async () => {
+  const { router } = renderWithForms()
+  await user.type(screen.getByLabelText('First'), 'a')
+  await openMenu()
+  await user.click(settings())
+  await user.click(await screen.findByRole('button', { name: 'Keep editing' }))
+  expect(router.state.location.pathname).toBe('/')
+  expect(screen.getByLabelText('First')).toHaveValue('a')
+
+  await openMenu()
+  await user.click(settings())
+  await user.click(await screen.findByRole('button', { name: 'Discard changes' }))
+  expect(router.state.location.pathname).toBe('/settings')
 })
 
 test('signing out asks about an earlier form when a later one has been cleared (R19)', async () => {
