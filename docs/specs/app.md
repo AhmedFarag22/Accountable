@@ -4,8 +4,8 @@ Part of the Accountable spec. The summary and index are in `docs/spec.md`. Color
 
 ## Rules for the whole app
 
-- **R1** The sidebar links to Dashboard, Organizations, Contacts, Deals and Pipeline. `/` opens the dashboard.
-- **R2** Every change to a record is saved to the database before the app reports it as saved. It's still there after a refresh and a restart.
+- **R1** The sidebar links to Dashboard, Organizations, Contacts, Deals and Pipeline. `/` opens the dashboard. The Settings page is opened from the user menu (R48).
+- **R2** Every change to a record or the company settings is saved to the database before the app reports it as saved. It's still there after a refresh and a restart.
 - **R3** Money is US dollars, shown as `$48,000`. Cents appear only when a deal's own value has them. Totals are rounded once, after adding.
 - **R4** "Today" is the date in the team's time zone, wherever each person is. The server and the browser use the same zone for every date and time, including late deals, "Now" and the month a deal was won. It's a setting (`data.md`).
 - **R5** Every screen has loading, empty and error states. An error says what happened and what to do next, and a failed save keeps what was typed.

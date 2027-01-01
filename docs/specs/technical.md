@@ -1,6 +1,6 @@
 # Technical design
 
-Part of the Accountable spec. The summary and index are in `docs/spec.md`. The commands and settings are in `data.md`.
+Part of the Accountable spec. The summary and index are in `docs/spec.md`. The commands and environment settings are in `data.md`.
 
 ## Overview
 
@@ -32,7 +32,7 @@ e2e/         Playwright tests
 data/        the practice database (ignored by git)
 ```
 
-In the backend, `crm/` has the sales features and `db/` the database code. `crm/` uses `db/`, never the reverse. Checking who is signed in is in one place, which both kinds of sign-in go through.
+In the backend, `crm/` has the sales features, `company/` the company settings and `db/` the database code. `crm/` and `company/` use `db/`, never the reverse, and never each other. Checking who is signed in is in one place, which both kinds of sign-in go through.
 
 Each new business area, such as products or invoices, gets a folder of its own beside the CRM and never imports the CRM's code for what every area needs. That code is at the top level:
 
@@ -84,12 +84,15 @@ In the backend, only `main.py` and `startup.py`, which put the app together, imp
 | `contacts` | `name`, `email`, `phone`, `job_title`, `status`, `organization_id` |
 | `deals` | `name`, `organization_id`, `contact_id`, `stage`, `position`, `value_cents`, `probability`, `close_date`, `prior_close_date`, `lost_from_stage` |
 | `activities` | `type`, `contact_id`, `deal_id`, `description`, `occurred_at`, `follow_up_date`, `done`, `from_stage`, `to_stage` |
+| `company_settings` | `name`, `address`, `email`, `phone`, `tax_label`, `tax_rate_thousandths`, `payment_terms_days`, `quote_prefix`, `invoice_prefix`, `updated_at`, `updated_by`. No `created_at`. |
 | `app_meta` | `key` and `value` only |
 
 The first four also have `created_by` and `updated_by` (R51).
 
 - The same tables, migrations and queries work on Postgres and SQLite. Raw SQL is used only for what SQLAlchemy has no words for, which is turning on row-level security.
 - `created_by` and `updated_by` hold the person's email. `created_by` is never blank, and is `sample` for sample data. `updated_by` is blank until someone changes the record. Emails are stored rather than Supabase's user IDs, so a record keeps its name after the person is removed.
+- `company_settings` has one row at most, and the database refuses a second. It has no row until someone saves the settings or the sample data is added, and clearing removes it. `updated_by` is never blank here, and is `sample` for sample data. The database also checks the ranges of the tax rate and payment terms.
+- The tax rate is stored in whole thousandths of a percent, so 8.875% is 8875 and nothing is rounded.
 - Money is stored in whole cents, in a 64-bit column, because Postgres's ordinary integer stops at about $21 million. Dates are plain dates. Times are the clock time in the team's time zone (R4), with no zone stored.
 - `contacts.organization_id`, `deals.organization_id` and `deals.contact_id` become blank when the linked record is deleted. Deleting a contact or deal deletes its activities.
 - An activity has exactly one of `contact_id` and `deal_id`. Its type is `note`, `call`, `email` or `stage_change`. The database checks both rules, and the allowed stages and statuses.
@@ -115,6 +118,7 @@ All addresses start with `/api`.
 | `/activities` | POST |
 | `/activities/{id}` | PATCH, DELETE |
 | `/dashboard` | GET |
+| `/company-settings` | GET, PATCH. Every value is blank until the settings are filled in. |
 | `/search?q=` | GET, with up to five results and the total for each kind (R49) |
 | `/me` | GET, the person's name, email and initials, and the team's time zone |
 | `/health` | GET, open. Says only that the backend is ready. Used at start-up and by Render. |
@@ -124,7 +128,8 @@ All addresses start with `/api`.
 - Lists return every record, and the browser searches, sorts and pages them. This is quick at 500 records and keeps the API small.
 - The search in the top bar runs in the backend. It compares names in Python, as R16 does, because SQLite and Postgres disagree about upper and lower case beyond A to Z.
 - Records and activities come with `created_by_name` and `updated_by_name`, worked out from the email (R47). Requests can't include either.
-- A PATCH to an organization, contact or deal sends the whole form. One to an activity changes only what is sent.
+- The company settings come with `updated_by_name` and `updated_at`, which requests can't include. The tax rate is sent both ways as `tax_rate_thousandths`, a whole number.
+- A PATCH to an organization, contact, deal or the company settings sends the whole form. One to an activity changes only what is sent.
 - Contact and deal requests take either an existing link's ID or a new name (`new_organization_name`, `new_contact_name`). Everything in one request is saved together or not at all.
 - One backend function applies the stage rules (R21), used by create, edit, move and the sample data. A probability or close date sent with the request replaces the default, within R21's limits. The frontend has the same rules, to show the result before it's saved, and both are tested with the same cases.
 - Deal responses include `is_late`, decided in one place in the backend. The board works it out itself only for a card whose move is still being saved.
@@ -132,10 +137,10 @@ All addresses start with `/api`.
 
 ## Frontend behavior
 
-- Addresses are `/`, `/organizations`, `/contacts`, `/deals`, `/pipeline`, and `/<section>/<id>` for an organization, contact or deal. An unknown address or a deleted record says so and links back.
+- Addresses are `/`, `/organizations`, `/contacts`, `/deals`, `/pipeline`, `/settings`, and `/<section>/<id>` for an organization, contact or deal. An unknown address or a deleted record says so and links back.
 - When a request gets a 401, the browser renews its token and tries once more. If that fails too, it asks the person to sign in again (R46).
-- After a save, all affected data is loaded again, including the dashboard. Data also reloads when the window regains focus, which keeps "late" and "overdue" right after midnight and brings in other people's changes.
+- After a save, all affected data is loaded again, including the dashboard. Data also reloads when the window regains focus, which keeps "late" and "overdue" right after midnight and brings in other people's changes. On the Settings page, new values reach the fields only when nothing there is unsaved (R57).
 - Board moves show at once and are sent one at a time, so quick moves are saved in order.
-- Add and edit forms open in a panel at the side, so the page behind stays in view.
+- Add and edit forms open in a panel at the side, so the page behind stays in view. The company settings are the exception: their form is the page.
 - The theme is applied before the page first shows, so dark mode never flashes white on loading, including when System chooses it. It's saved under the same name as before, so an earlier choice of light or dark still counts. If the browser won't store the choice, the menu still works until the page is reloaded.
 - Every color is a token in `frontend/src/theme.css`, with a light and a dark value. Components use the tokens and never check the mode.

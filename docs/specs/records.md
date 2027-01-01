@@ -1,6 +1,6 @@
 # Records: tables, forms and deleting
 
-Part of the Accountable spec. The summary and index are in `docs/spec.md`. These rules are shared. Each record's own columns, fields and delete effects are in `organizations.md`, `contacts.md`, `deals.md` and `activities.md`.
+Part of the Accountable spec. The summary and index are in `docs/spec.md`. These rules are shared. Each record's own columns, fields and delete effects are in `organizations.md`, `contacts.md`, `deals.md` and `activities.md`. The company settings aren't a record. Their limits, and who last changed them, are in `company-settings.md`.
 
 ## Tables
 
@@ -20,7 +20,7 @@ These apply to Organizations, Contacts and Deals.
   - A half-typed date is refused, and so is a year before 1900, such as 27 typed for 2027.
 - **R16** Typing a new name in the organization or contact field offers "Create" and the name. The new record is saved together with the form, so canceling leaves nothing behind. If the name already exists there, ignoring case, the existing record is used.
 - **R18** A link left blank by a delete shows as "No organization" or "No contact". The next edit of that record must fill it in. Moving a card on the board isn't an edit, so it still works.
-- **R19** Closing a form, leaving the page or closing the tab with unsaved changes asks first. A half-typed date counts as a change. Moving to another record closes an open edit form, after the same question if there are changes.
+- **R19** Closing a form, leaving the page or closing the tab with unsaved changes asks first. A half-typed date counts as a change. Moving to another record closes an open edit form, after the same question if there are changes. The Settings page asks too.
 
 ## Deleting
 

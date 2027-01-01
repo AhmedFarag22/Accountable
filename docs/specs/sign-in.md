@@ -1,6 +1,6 @@
 # Sign-in, people and the user menu
 
-Part of the Accountable spec. The summary and index are in `docs/spec.md`. Who added each record (R51) is in `records.md`. The theme (R42, R43) is in `app.md`. The team and practice databases are in `data.md`.
+Part of the Accountable spec. The summary and index are in `docs/spec.md`. Who added each record (R51) is in `records.md`. The theme (R42, R43) is in `app.md`. The Settings page is in `company-settings.md`. The team and practice databases are in `data.md`.
 
 ## People
 
@@ -29,7 +29,7 @@ Below the button it says: "Need an account or a new password? Ask the person who
 
 ## User menu
 
-- **R48** A round button with the person's initials is at the right of the top bar on every page. It opens a menu with their name and email, the theme (Light, Dark or System, with the current one ticked) and "Sign out". Choosing a theme leaves the menu open. Signing out:
+- **R48** A round button with the person's initials is at the right of the top bar on every page. It opens a menu with their name and email, "Settings", the theme (Light, Dark or System, with the current one ticked) and "Sign out". "Settings" opens the company settings (R55). Choosing a theme leaves the menu open. Signing out:
   - asks first if there are unsaved changes (R19)
   - signs out every tab in this browser, but not the person's other devices
   - removes the loaded records from the browser's memory, so the next person starts from the dashboard with their own session
