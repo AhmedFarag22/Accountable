@@ -4,6 +4,7 @@ import { Page, PageTitle } from './components/Page'
 import { Sidebar } from './components/Sidebar'
 import { TopBar } from './components/TopBar'
 import { UnsavedChangesGuard } from './components/UnsavedChanges'
+import { SettingsPage } from './company/SettingsPage'
 import { ContactPage } from './contacts/ContactPage'
 import { ContactsPage } from './contacts/ContactsPage'
 import { DashboardPage } from './dashboard/DashboardPage'
@@ -60,6 +61,7 @@ export const routes: RouteObject[] = [
       { path: '/deals', element: <DealsPage /> },
       { path: '/deals/:id', element: <DealPage /> },
       { path: '/pipeline', element: <PipelinePage /> },
+      { path: '/settings', element: <SettingsPage /> },
       { path: '*', element: <NotFound /> },
     ],
   },

@@ -13,6 +13,7 @@ from backend import config, pages, startup
 from backend.auth import routes as sign_in
 from backend.auth.guard import add_guard
 from backend.auth.tokens import tokens_for
+from backend.company import settings as company_settings
 from backend.crm import activities, contacts, dashboard, deals, organizations, search
 from backend.db.database import Database, DatabaseError
 from backend.errors import add_error_handlers, error_response
@@ -90,7 +91,7 @@ def create_app() -> FastAPI:
     app.include_router(sign_in.router)
     if config.is_practice():
         app.include_router(sign_in.practice_router)
-    for section in (organizations, contacts, deals, activities, dashboard, search):
+    for section in (organizations, contacts, deals, activities, dashboard, search, company_settings):
         app.include_router(section.router)
     if not config.is_practice():
         pages.add_pages(app)

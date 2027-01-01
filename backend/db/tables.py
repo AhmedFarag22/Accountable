@@ -1,4 +1,4 @@
-"""The five tables. A change here needs a new file in migrations/versions."""
+"""Every table. A change here needs a new file in migrations/versions."""
 
 from sqlalchemy import (
     BigInteger,
@@ -109,6 +109,28 @@ app_meta = Table(
     metadata,
     Column("key", String(50), primary_key=True),
     Column("value", Text, nullable=False),
+)
+
+company_settings = Table(
+    "company_settings",
+    metadata,
+    # Only 1 is allowed, so there can't be a second row (R55).
+    Column("id", Integer, primary_key=True, autoincrement=False, default=1),
+    Column("name", String(200), nullable=False),
+    Column("address", String(500)),
+    Column("email", Text),
+    Column("phone", String(200)),
+    Column("tax_label", String(50)),
+    # In thousandths of a percent, so 8.875% is 8875 and nothing is rounded.
+    Column("tax_rate_thousandths", Integer),
+    Column("payment_terms_days", Integer),
+    Column("quote_prefix", String(10)),
+    Column("invoice_prefix", String(10)),
+    Column("updated_at", DateTime, nullable=False),
+    Column("updated_by", Text, nullable=False),
+    CheckConstraint("id = 1", name="one_row"),
+    CheckConstraint("tax_rate_thousandths BETWEEN 0 AND 100000", name="tax_rate"),
+    CheckConstraint("payment_terms_days BETWEEN 0 AND 365", name="payment_terms"),
 )
 
 RECORD_TABLES = (organizations, contacts, deals, activities)

@@ -3,10 +3,11 @@
 from sqlalchemy import Connection, delete, insert, select
 
 from backend import clock
+from backend.company import sample_data as sample_company
 from backend.crm import sample_data
 from backend.db import migrate
 from backend.db.database import Database, continue_ids
-from backend.db.tables import RECORD_TABLES, app_meta
+from backend.db.tables import RECORD_TABLES, app_meta, company_settings
 
 SET_UP = "set_up"
 
@@ -23,14 +24,15 @@ def mark_set_up(connection: Connection) -> None:
 
 def fill_with_sample_data(connection: Connection) -> None:
     sample_data.fill(connection, clock.now())
+    sample_company.fill(connection, clock.now())
     continue_ids(connection)
 
 
 def replace_records(database: Database, with_sample_data: bool) -> None:
-    """In one transaction, so a failure leaves the records as they were (R38)."""
+    """The company settings too. In one transaction, so a failure leaves everything as it was (R38)."""
     with database.write() as connection:
         migrate.migrate(connection)
-        for table in reversed(RECORD_TABLES):
+        for table in (company_settings, *reversed(RECORD_TABLES)):
             connection.execute(delete(table))
         if with_sample_data:
             fill_with_sample_data(connection)

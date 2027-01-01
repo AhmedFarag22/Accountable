@@ -1,9 +1,12 @@
-"""Business areas sit beside crm/, so what they share can't be inside it."""
+"""Business areas sit beside each other, so what they share can't be inside one of them."""
 
 import ast
 from pathlib import Path
 
+import pytest
+
 BACKEND = Path(__file__).parents[1]
+AREAS = ("crm", "company")
 # These put the app together, so they know every area.
 KNOW_EVERY_AREA = {"main.py", "startup.py"}
 
@@ -18,12 +21,14 @@ def _imported(path: Path) -> set[str]:
     return names
 
 
-def test_nothing_outside_crm_needs_it_except_what_puts_the_app_together():
+@pytest.mark.parametrize("area", AREAS)
+def test_nothing_outside_an_area_needs_it_except_what_puts_the_app_together(area):
+    """So the areas never import each other either."""
     importers = set()
     for path in BACKEND.rglob("*.py"):
         place = path.relative_to(BACKEND)
-        if place.parts[0] in ("crm", "tests"):
+        if place.parts[0] in (area, "tests"):
             continue
-        if any(f"{name}.".startswith("backend.crm.") for name in _imported(path)):
+        if any(f"{name}.".startswith(f"backend.{area}.") for name in _imported(path)):
             importers.add(place.as_posix())
     assert importers == KNOW_EVERY_AREA

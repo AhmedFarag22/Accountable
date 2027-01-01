@@ -110,10 +110,21 @@ def assert_records_kept(database):
         assert {key: row[key] for key in values} == values
 
 
-@pytest.mark.parametrize("version", ["0002", "0003"])
+@pytest.mark.parametrize("version", ["0002", "0003", "0004"])
 def test_existing_records_keep_their_links(first_version, version):
     migrate_to(first_version, version)
     assert version_of(first_version) == version
+    assert_records_kept(first_version)
+
+
+def test_a_database_already_in_use_gets_blank_company_settings(first_version):
+    """Never the made-up company's, which could end up on a real invoice (R59)."""
+    migrate_to(first_version, "0003")
+    with first_version.write() as connection:
+        startup.mark_set_up(connection)
+    startup.prepare(first_version)
+    assert version_of(first_version) == "0004"
+    assert rows_of(first_version, "company_settings") == []
     assert_records_kept(first_version)
 
 

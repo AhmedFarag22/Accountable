@@ -73,8 +73,12 @@ def _name_if_any(email: str | None) -> str | None:
     return None if email is None else name_of(email)
 
 
+# Who last changed something, worked out from the email saved with the row. The email is never sent.
+ChangedByName = Annotated[str | None, Field(validation_alias="updated_by"), BeforeValidator(_name_if_any)]
+
+
 class WhoAddedIt(BaseModel):
-    """Names, worked out from the emails saved with the row (R51). The emails are never sent."""
+    """The names of the people behind a record (R51)."""
 
     created_by_name: Annotated[str, Field(validation_alias="created_by"), BeforeValidator(name_of)]
-    updated_by_name: Annotated[str | None, Field(validation_alias="updated_by"), BeforeValidator(_name_if_any)]
+    updated_by_name: ChangedByName

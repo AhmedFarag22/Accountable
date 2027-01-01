@@ -1,6 +1,7 @@
-import { Check, LogOut, type LucideIcon, Monitor, Moon, Sun } from 'lucide-react'
+import { Check, LogOut, type LucideIcon, Monitor, Moon, Settings, Sun } from 'lucide-react'
 import { type ReactNode, useId, useState } from 'react'
 import { Button, Header, Menu, MenuItem, MenuSection, MenuTrigger, Popover } from 'react-aria-components'
+import { useNavigate } from 'react-router'
 import { usePerson } from '../api/me'
 import { currentTheme, setTheme, type Theme, THEMES } from '../lib/mode'
 import { currentSession } from '../sign-in/session'
@@ -18,6 +19,7 @@ export function UserMenu() {
   const { name, email, initials } = usePerson()
   const personId = useId()
   const signOut = useSignOut()
+  const navigate = useNavigate()
   return (
     <MenuTrigger>
       <Button
@@ -32,6 +34,7 @@ export function UserMenu() {
           <p className="text-[13px] text-slate">{email}</p>
         </div>
         <Menu aria-describedby={personId} className="flex flex-col gap-2 outline-none">
+          <Item label="Settings" Icon={Settings} onAction={() => void navigate('/settings')} />
           <Themes />
           <Item label="Sign out" Icon={LogOut} onAction={signOut} />
         </Menu>

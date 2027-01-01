@@ -1,0 +1,43 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { request } from './client'
+import { useReloadAll } from './records'
+
+/** What can be typed. Null is blank, which is kept apart from 0. */
+export type CompanySettingsInput = {
+  name: string | null
+  address: string | null
+  email: string | null
+  phone: string | null
+  tax_label: string | null
+  /** 8.875% is 8875. */
+  tax_rate_thousandths: number | null
+  payment_terms_days: number | null
+  quote_prefix: string | null
+  invoice_prefix: string | null
+}
+
+/** One set for the whole team (R55). Everything is null until someone fills them in. */
+export type CompanySettings = CompanySettingsInput & {
+  updated_at: string | null
+  updated_by_name: string | null
+  is_sample: boolean
+}
+
+const KEY = ['company-settings']
+const PATH = '/company-settings'
+
+export const useCompanySettings = () =>
+  useQuery({ queryKey: KEY, queryFn: () => request<CompanySettings>('GET', PATH) })
+
+export function useSaveCompanySettings() {
+  const client = useQueryClient()
+  const reloadAll = useReloadAll()
+  return useMutation({
+    mutationFn: (input: CompanySettingsInput) => request<CompanySettings>('PATCH', PATH, input),
+    onSuccess: (saved) => {
+      // Shown even if loading again fails.
+      client.setQueryData(KEY, saved)
+      return reloadAll()
+    },
+  })
+}

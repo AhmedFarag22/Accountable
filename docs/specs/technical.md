@@ -38,13 +38,13 @@ Each new business area, such as products or invoices, gets a folder of its own b
 
 | Need | Backend | Frontend, in `frontend/src/` |
 |---|---|---|
-| Who added and last changed a record (R51) | `WhoAddedIt` in `schemas.py` | `WhoAdded` in `api/types.ts`, and `components/AddedBy.tsx` |
+| Who added and last changed a record (R51) | `WhoAddedIt` in `schemas.py`, or `ChangedByName` for who last changed it alone | `WhoAdded` in `api/types.ts`, and `components/AddedBy.tsx` |
 | Checks on what's sent (R14) | Names, text, emails, web addresses, amounts and dates in `schemas.py` | The rules in `components/FormPanel.tsx`, and `registerDate` in `components/fields.tsx` |
 | A save's errors beside its fields | `errors.py` | `saveOrShowErrors` in `components/FormPanel.tsx` |
 | Loading, saving and deleting records | `db/database.py` | `api/records.ts` |
 | A table screen, a record's page and the delete question | | `RecordsPage`, `RecordPage` and `DeleteQuestion` in `components/`. Each area passes in its own words for what a delete does. |
 
-In the backend, only `main.py` and `startup.py`, which put the app together, import `crm/`, and a test checks this. The frontend has no `crm/` folder: each CRM section has its own folder in `frontend/src/`, and `api/crm.ts` loads and saves organizations, contacts and deals.
+In the backend, only `main.py` and `startup.py`, which put the app together, import `crm/` or `company/`, and a test checks this. The frontend has no `crm/` folder: each CRM section has its own folder in `frontend/src/`, and `api/crm.ts` loads and saves organizations, contacts and deals. The Settings page is in `company/` there, and `api/company.ts` loads and saves it.
 
 ## Security
 
@@ -128,8 +128,8 @@ All addresses start with `/api`.
 - Lists return every record, and the browser searches, sorts and pages them. This is quick at 500 records and keeps the API small.
 - The search in the top bar runs in the backend. It compares names in Python, as R16 does, because SQLite and Postgres disagree about upper and lower case beyond A to Z.
 - Records and activities come with `created_by_name` and `updated_by_name`, worked out from the email (R47). Requests can't include either.
-- The company settings come with `updated_by_name` and `updated_at`, which requests can't include. The tax rate is sent both ways as `tax_rate_thousandths`, a whole number.
-- A PATCH to an organization, contact, deal or the company settings sends the whole form. One to an activity changes only what is sent.
+- The company settings come with `updated_by_name`, `updated_at` and `is_sample`, which requests can't include. `is_sample` is true for the made-up company's settings, so the page doesn't have to compare names. The tax rate is sent both ways as `tax_rate_thousandths`, a whole number.
+- A PATCH to an organization, contact, deal or the company settings sends the whole form. For the company settings, a field left out is refused and null means blank, so a partial request can't blank the tax rate by accident. One to an activity changes only what is sent.
 - Contact and deal requests take either an existing link's ID or a new name (`new_organization_name`, `new_contact_name`). Everything in one request is saved together or not at all.
 - One backend function applies the stage rules (R21), used by create, edit, move and the sample data. A probability or close date sent with the request replaces the default, within R21's limits. The frontend has the same rules, to show the result before it's saved, and both are tested with the same cases.
 - Deal responses include `is_late`, decided in one place in the backend. The board works it out itself only for a card whose move is still being saved.

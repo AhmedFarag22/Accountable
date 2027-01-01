@@ -49,13 +49,15 @@ This plan builds `intent.md`, as `docs/specs/company-settings.md` (R55 to R59) a
 
 A step is done when its tests are written, each new test has been seen to fail for the right reason, and `npm run check:quick` passes. Then mark it done here.
 
-**Step 1. Make the slow tests fast**
+**Step 1. Make the slow tests fast** (done)
+- Causes found: the form is drawn again after every key, at 10 to 40 ms each; jsdom loads its CSS engine in the first test of each file, which took over 0.1 seconds; and the table test searched each of 50 rows by role. The tests now paste long texts, `test-setup.ts` loads the CSS engine, and four tests that covered two things are split. `routes.test.tsx` had a slow test too.
+- Timing everything at the end found two more, in `test_sign_in.py`, at up to 1.1 seconds. They built the app's whole OpenAPI description to get a list of addresses. They now read the same list from the routes.
 - Two frontend tests took over a second in both runs on 2027-01-01: a deal saved with a new organization and contact (1.5 and 1.1 seconds), and a contact saved with only a name and organization (1.6 and 1.0). Three more were just over in one run: the contact list for an organization, "Create" for a new name, and 50 rows a page.
 - This comes first, so the new tests don't hide the cause or copy it.
 - Time each part of a slow test to find the cause, then fix that. The first things to look at are the search-and-create field, which draws its list again after each key, and searches by role over a whole page.
 - Every check in those tests stays. If a test covers two things, it can become two tests. Aim for under 0.7 seconds, to leave room for a busy computer.
 
-**Step 2. Database and API**
+**Step 2. Database and API** (done)
 - The table and migration 0004 first, then the sample settings, filling and clearing, then the addresses, then the warning.
 - The page depends on these:
   - The reply has `name`, `address`, `email`, `phone`, `tax_label`, `tax_rate_thousandths`, `payment_terms_days`, `quote_prefix`, `invoice_prefix`, `updated_at`, `updated_by_name` and `is_sample`. With no row, `is_sample` is false and the rest are null.
@@ -63,13 +65,13 @@ A step is done when its tests are written, each new test has been seen to fail f
   - A PATCH must send all nine fields, and null means blank. A field left out is refused, so a partial request can't blank the tax rate by accident.
 - A practice database that already exists gets blank settings. Run `npm run seed:practice` to see the made-up company.
 
-**Step 3. The page**
+**Step 3. The page** (done)
 - `taxRate.ts` and the date format, then the page, then the menu and the address.
 - After a save, the fields show what was saved, such as 8.5 for 8.500. Anything typed while the save was running stays, and counts as unsaved.
 - When new values arrive, they reach the fields only if nothing is unsaved (R57). The line about who last changed the settings always updates.
 - Before building on React Hook Form's reset, run it to see what it does to unsaved fields and to what counts as changed.
 
-**Step 4. End-to-end tests and documents**
+**Step 4. End-to-end tests and documents** (done)
 - Write `settings.spec.ts` and extend the existing specs. Look at the page in light and dark, at 1440 and 1280 pixels wide.
 - Update the documents.
 - Run `npm run check`, then time every unit test again, in three runs. The build ends here.

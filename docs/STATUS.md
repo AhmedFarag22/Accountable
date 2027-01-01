@@ -16,6 +16,8 @@ Two steps aren't finished. Step 4, running against Supabase the way Render does,
 
 On the `prepare` branch, the code that any business area needs has moved out of the CRM's, so that areas such as products, settings and invoices can be built beside it. The app does the same as before. `docs/specs/technical.md` lists what is shared and where it is.
 
+Company settings are built on the `company-settings` branch, following `docs/changes/company-settings/plan.md`. The Settings page, opened from the user menu, holds the company's details for quotes and invoices, which come later. They're in a new `company_settings` table, added by migration 0004. The branch hasn't been reviewed, merged or tried on the team database. **Until it's merged, don't run `npm start`, `npm run seed` or `npm run clear` from it.** They would move the team database to version 0004, and the live app on `main` refuses to start on a newer version.
+
 ## Set up
 
 1. Install [Node.js](https://nodejs.org) 24 or later. npm comes with it.
@@ -51,7 +53,9 @@ Render asks for the first three settings when the service is created from `rende
 | `npm run check:quick` | The same, without the end-to-end tests |
 | `npm run format` | Fixes the formatting |
 
-You can seed or clear while the app is running. Refresh the browser afterwards.
+Seeding also puts the made-up company's settings back, and clearing leaves them blank. You can seed or clear while the app is running. Refresh the browser afterwards.
+
+A practice database from before the company settings has blank ones. Run `npm run seed:practice` to see the made-up company.
 
 After changing backend code, restart `npm run dev`. After changing frontend code, restart it or use `--live`.
 
@@ -87,7 +91,7 @@ At Deploy, after the review fixes and before the merge, `docs/IMPROVE.md` turns 
 ## Checked
 
 - `npm test`: formatting, lint rules, a complexity limit of 15, types, secrets, unit test coverage of at least 80%, and all the tests. It also passes with no Supabase settings in the terminal, and with wrong ones.
-- Every unit test takes under a second when timed on its own. The slowest takes 0.88 seconds.
+- Every unit test takes under a second when timed on its own. The slowest takes 0.77 seconds.
 - Speed, in practice with 500 organizations, 500 contacts, 500 deals and 5,000 activities: every screen opens within 1 second, and searching and sorting take under 0.2 seconds, including the search in the top bar.
 - On the real Supabase project, through the session pooler: the migrations, seeding, search, and adding, editing, moving and deleting records. A stand-in took the place of the token check. Row-level security is on for every table, and Supabase's public Data API returns no rows.
 - `npm start` on the same project: the built app starts in about 7 seconds, refuses requests without a sign-in, and turns away a wrong password with a clear message.
@@ -109,6 +113,7 @@ These were checked before sign-in and the top bar were added:
 - **A real person signing in**, with an email and a password, and saving a record.
 - **Render.** The app has never run there. Its documents say that every native runtime includes Node.js, so the build command can use npm beside Python. Check the live address straight after the merge.
 - By eye, since sign-in and the top bar were added: the dashboard's and pipeline's own loading and error states.
+- **The company settings on Postgres.** The tests use SQLite and read the migration's Postgres SQL as text. Straight before the merge, or with a separate Supabase project, start the app with `npm start`, save the settings with a real account, and check Supabase's security advisors.
 - Mac, Linux, and browsers other than Chrome. CI runs the unit tests on Linux.
 - A screen reader.
 - A person using the app. Adding a contact and logging a call take a script a few seconds each, but nobody has timed them by hand against the 30-second goal, or tried to find what needs attention within a minute.

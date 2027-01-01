@@ -96,6 +96,21 @@ def test_seeding_moves_the_id_counters_on(postgres, monkeypatch):
         assert re.search(r"setval\(.*greatest\(.*nextval\(", sent[moved], re.DOTALL)
 
 
+def test_the_company_settings_have_no_id_counter():
+    """The app sets the id, so there's no counter for seeding to move on."""
+    [table] = re.findall(r"CREATE TABLE company_settings \((.*?)\n\);", migrate.postgres_sql(), re.DOTALL)
+    assert re.search(r"^\s*id INTEGER NOT NULL,", table)
+    assert "SERIAL" not in table and "IDENTITY" not in table
+
+
+def test_seeding_replaces_the_company_settings(postgres, monkeypatch):
+    monkeypatch.setattr(migrate, "migrate", lambda connection: None)
+    startup.replace_records(postgres, with_sample_data=True)
+    sent = postgres.engine.sent
+    assert position(sent, "DELETE FROM company_settings") < position(sent, "INSERT INTO company_settings", "Larkfield")
+    assert not any("setval" in statement and "company_settings" in statement for statement in sent)
+
+
 class RefuseEncryption(socketserver.BaseRequestHandler):
     """A server that answers as Postgres does without encryption, so the connection fails."""
 

@@ -72,13 +72,20 @@ export function formatMonth(month: string, long = false): string {
   return long ? `${MONTHS[number - 1]} ${year}` : MONTHS[number - 1]
 }
 
+/** 9:40 AM */
+function formatTime(moment: string): string {
+  const [hours, minutes] = moment.slice(11, 16).split(':').map(Number)
+  return `${hours % 12 || 12}:${two(minutes)} ${hours < 12 ? 'AM' : 'PM'}`
+}
+
+/** Jan 4, 2027 at 9:40 AM */
+export const formatDateAndTime = (moment: string): string => `${formatDate(moment)} at ${formatTime(moment)}`
+
 /** Today, 9:40 AM. Yesterday, 4:20 PM. Dec 23, 3:45 PM. */
 export function formatMoment(moment: string, from = today()): string {
-  const [hours, minutes] = moment.slice(11, 16).split(':').map(Number)
-  const time = `${hours % 12 || 12}:${two(minutes)} ${hours < 12 ? 'AM' : 'PM'}`
   const days = daysBetween(from, moment)
   const day = days === 0 ? 'Today' : days === -1 ? 'Yesterday' : formatShortDate(moment, from)
-  return `${day}, ${time}`
+  return `${day}, ${formatTime(moment)}`
 }
 
 export const plural = (count: number, word: string, many = `${word}s`) =>

@@ -3,6 +3,8 @@
 import re
 from datetime import timedelta
 
+from fastapi.routing import iter_route_contexts
+
 from backend import startup
 from backend.auth import tokens
 from backend.auth.tokens import KeysUnavailable
@@ -13,12 +15,12 @@ OPEN = {("GET", "/api/health"), ("GET", "/api/sign-in-settings"), ("POST", "/api
 
 
 def addresses(client) -> list[tuple[str, str]]:
-    """Every method and address the app itself lists."""
-    return [
-        (method.upper(), re.sub(r"\{\w+\}", "1", path))
-        for path, methods in client.app.openapi()["paths"].items()
-        for method in methods
-    ]
+    """Every method and address the app itself has. Its OpenAPI page lists them too, but is slow to build."""
+    listed = []
+    for route in iter_route_contexts(client.app.routes):
+        assert route.path and route.methods, "a route this test can't check"
+        listed += [(method, re.sub(r"\{\w+\}", "1", route.path)) for method in route.methods]
+    return listed
 
 
 def test_every_address_but_the_open_ones_refuses_a_request_with_no_token(client):
@@ -101,7 +103,9 @@ def test_the_team_has_no_practice_sign_in(client, team_app):
     signed_in = another_browser(team_app, {"authorization": client.headers["authorization"]})
     assert signed_in.get("/api/me").status_code == 401
     assert team_app.post("/api/practice/sign-in", json={"email": ALEX}).status_code == 401
-    assert "/api/practice/sign-in" not in team_app.app.openapi()["paths"]
+    listed = addresses(team_app)
+    assert ("GET", "/api/me") in listed
+    assert ("POST", "/api/practice/sign-in") not in listed
 
 
 def test_the_team_settings_hold_only_what_a_browser_may_see(team_app):

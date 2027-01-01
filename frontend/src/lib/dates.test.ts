@@ -4,6 +4,7 @@ import {
   daysBetween,
   dueText,
   formatDate,
+  formatDateAndTime,
   formatMoment,
   formatMonth,
   formatShortDate,
@@ -94,6 +95,13 @@ test('moments are given relative to today', () => {
   expect(formatMoment('2026-12-31T16:20:00', now)).toBe('Yesterday, 4:20 PM')
   expect(formatMoment('2026-12-23T00:05:00', now)).toBe('Dec 23, 12:05 AM')
   expect(formatMoment('2026-12-23T12:00:00', now)).toBe('Dec 23, 12:00 PM')
+})
+
+test('a date with its time has both in full', () => {
+  expect(formatDateAndTime('2027-01-04T09:40:00')).toBe('Jan 4, 2027 at 9:40 AM')
+  expect(formatDateAndTime('2026-12-25T12:00:00')).toBe('Dec 25, 2026 at 12:00 PM')
+  expect(formatDateAndTime('2026-12-25T00:05:00')).toBe('Dec 25, 2026 at 12:05 AM')
+  expect(formatDateAndTime('2026-12-25T23:59:00')).toBe('Dec 25, 2026 at 11:59 PM')
 })
 
 test('months and counts', () => {

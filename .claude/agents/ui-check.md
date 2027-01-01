@@ -23,7 +23,7 @@ The app runs at `http://127.0.0.1:5173`. If it doesn't load, stop and say that i
 
 If you're asked about particular pages, check only those. Otherwise check all of them:
 
-- `/`, `/organizations`, `/contacts`, `/deals` and `/pipeline`
+- `/`, `/organizations`, `/contacts`, `/deals`, `/pipeline` and `/settings`, whose area file is `company-settings.md`
 - one organization, one contact and one deal, opened from their tables
 - an address that doesn't exist, such as `/nothing`
 - the open search results: type part of a name, such as `har`, in the top bar's search box

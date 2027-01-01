@@ -31,7 +31,10 @@ def _confirmed(with_sample_data: bool) -> bool:
     """Asks before changing the team's real records (R53)."""
     replaced = " and replaced with the sample data" if with_sample_data else ""
     print(f"This changes the team database:\n{_describe(config.database_url())}\n")
-    print(f"Every record will be deleted for the whole team{replaced}. They can't be brought back.")
+    print(
+        f"Every record and the company settings will be deleted for the whole team{replaced}. "
+        "They can't be brought back."
+    )
     if not sys.stdin.isatty():
         print("It needs someone to type yes, so run it in a terminal.")
         return False
