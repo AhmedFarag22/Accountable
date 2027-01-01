@@ -115,7 +115,7 @@ All addresses start with `/api`.
 | `/deals/{id}/move` | POST `{stage, before_deal_id}`; a blank `before_deal_id` means the end of the column |
 | `/products` | GET, POST |
 | `/products/{id}` | GET, PATCH. There's no DELETE. |
-| `/products/{id}/archive`, `/products/{id}/restore` | POST, with nothing to send. Each gives back the product. |
+| `/products/{id}/archive`, `/products/{id}/restore` | POST `{}`, as there's nothing to send. Each gives back the product. |
 | `/activities` | POST |
 | `/activities/{id}` | PATCH, DELETE |
 | `/dashboard` | GET |

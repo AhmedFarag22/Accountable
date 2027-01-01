@@ -65,7 +65,7 @@ The app is for a laptop or desktop screen. It works from 1280 pixels wide, and o
 
 **Motion.** Short and useful: a card lifts when dragged, and the color blocks above the board change height smoothly. The computer's reduced-motion setting is respected.
 
-**Words.** Short labels and plain sentences. Buttons say what they do: "Add deal", "Log call", "Delete contact", "Archive product", "Sign out". An empty screen reads like "No deals yet. Add your first deal to start your pipeline." or "No products yet. Add the first thing you sell to start your price list."
+**Words.** Short labels and plain sentences. Buttons say what they do: "Add deal", "Log call", "Delete contact", "Archive", "Sign out". An empty screen reads like "No deals yet. Add your first deal to start your pipeline." or "No products yet. Add the first thing you sell to start your price list."
 
 ## Known limits
 

@@ -5,6 +5,7 @@ import pytest
 
 from backend.crm.sample_data import build
 from backend.crm.stages import OPEN_STAGES, STAGES, USUAL_PROBABILITY
+from backend.products.sample_data import build as build_products
 
 DAYS = ["2026-12-25", "2027-01-01", "2028-02-29", "2026-12-31", "2026-03-31"]
 
@@ -84,6 +85,34 @@ def test_no_broken_rules(now):
             last_stage[activity["deal_id"]] = activity["to_stage"]
     for deal_id, stage in last_stage.items():
         assert deals[deal_id]["stage"] == stage
+
+
+def test_the_price_list(now):
+    products = build_products(now)
+    assert len(products) == len({row["name"].casefold() for row in products}) == 12
+    assert sum(row["archived"] for row in products) == 2
+    prices = [row["unit_price_cents"] for row in products]
+    assert prices.count(0) == 1
+    assert any(price % 100 for price in prices)
+    assert all(row["created_at"] <= now and row["created_by"] == "sample" for row in products)
+
+
+@pytest.mark.parametrize(
+    ("product", "count", "deal"),
+    [
+        ("Crew app license", 200, "Crew app licenses"),
+        ("Warehouse scanner", 120, "Warehouse scanners"),
+        ("Cold storage sensor", 200, "Cold storage monitoring"),
+        ("Fleet tracker", 200, "Fleet tracking"),
+        ("Standard support plan", 4, "Annual support plan"),
+        ("Site safety training day", 7, "Site safety training"),
+    ],
+)
+def test_prices_multiply_up_to_the_sample_deals(product, count, deal):
+    now = datetime(2026, 12, 25, 10)
+    prices = {row["name"]: row["unit_price_cents"] for row in build_products(now)}
+    values = {row["name"]: row["value_cents"] for row in build(now)["deals"]}
+    assert prices[product] * count == values[deal]
 
 
 def test_wins_agree_with_the_dates_of_their_timeline_entries():

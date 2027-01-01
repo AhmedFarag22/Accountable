@@ -31,13 +31,14 @@ def add(empty):
     return add
 
 
-NOTHING = {kind: {"total": 0, "shown": []} for kind in ("organizations", "contacts", "deals")}
+NOTHING = {kind: {"total": 0, "shown": []} for kind in ("organizations", "contacts", "deals", "products")}
 
 
 def test_each_kind_comes_with_what_its_second_line_needs(empty, search):
     org = empty.organization("Harbor Foods", industry="Food")
     dana = empty.contact(org, "Dana Harbor", email="dana@example.com")
     deal = empty.deal(dana, "Harbor refit", stage="Proposal")
+    product = empty.product("Harbor survey", unit_price_cents=49_50, description="Not shown.")
     empty.organization("Marlow Legal")
     assert search("harbor") == {
         "organizations": {"total": 1, "shown": [{"id": org["id"], "name": "Harbor Foods", "industry": "Food"}]},
@@ -56,6 +57,10 @@ def test_each_kind_comes_with_what_its_second_line_needs(empty, search):
                 }
             ],
         },
+        "products": {
+            "total": 1,
+            "shown": [{"id": product["id"], "name": "Harbor survey", "unit_price_cents": 49_50}],
+        },
     }
 
 
@@ -63,7 +68,18 @@ def test_only_names_are_searched(empty, search):
     org = empty.organization("Marlow Legal", industry="Harbor law", website="harbor.com", notes="harbor")
     dana = empty.contact(org, email="harbor@example.com", phone="harbor", job_title="Harbor master")
     empty.deal(dana, "Kitchen refit")
+    empty.product(description="harbor")
     assert search("harbor") == NOTHING
+
+
+def test_an_archived_product_is_not_found_until_it_is_restored(empty, search):
+    product = empty.product()
+    found = search("crew")["products"]
+    assert found["total"] == 1
+    empty.client.post(f"/api/products/{product['id']}/archive", json={})
+    assert search("crew") == NOTHING
+    empty.client.post(f"/api/products/{product['id']}/restore", json={})
+    assert search("crew")["products"] == found
 
 
 @pytest.mark.parametrize("text", ["harbor", "HARBOR", "bor fo", "  Harbor Foods "])
@@ -139,16 +155,20 @@ def test_a_search_is_one_trip_to_the_database(empty, search):
 
 
 def test_postgres_is_told_the_type_of_every_column(empty, search):
-    """SQLite doesn't need to know, so only this would show one left out."""
+    """SQLite doesn't need to know, so only this would show one left out. Postgres takes a bare NULL for text, and
+    then refuses a price in the same column."""
     queries = []
     event.listen(empty.client.app.state.database.engine, "before_execute", lambda *sent: queries.append(sent[1]))
     search("harbor")
     [query] = queries
     untyped = [column.name for each in query.selects for column in each.selected_columns if is_untyped(column)]
     assert untyped == []
-    assert "'organizations' AS kind" in str(
-        query.compile(dialect=psycopg.dialect(), compile_kwargs={"literal_binds": True})
-    )
+    sql = str(query.compile(dialect=psycopg.dialect(), compile_kwargs={"literal_binds": True}))
+    assert "'organizations' AS kind" in sql
+    assert " NULL AS " not in sql
+    assert sql.count("CAST(NULL AS BIGINT) AS unit_price_cents") == 3
+    types = [[type(column.type)._type_affinity for column in each.selected_columns] for each in query.selects]
+    assert all(columns == types[0] for columns in types)
 
 
 def is_untyped(column) -> bool:

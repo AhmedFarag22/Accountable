@@ -7,7 +7,7 @@ import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-rout
 import { vi } from 'vitest'
 import { createQueryClient } from './api/client'
 import { PersonContext } from './api/me'
-import type { Contact, Deal, Organization } from './api/types'
+import type { Contact, Deal, Organization, Product } from './api/types'
 import { Notices } from './components/Notices'
 import { UnsavedChangesGuard } from './components/UnsavedChanges'
 import { today } from './lib/dates'
@@ -124,5 +124,14 @@ export const makeDeal = (values: Partial<Deal> = {}): Deal => ({
   prior_close_date: null,
   lost_from_stage: null,
   is_late: false,
+  ...values,
+})
+
+export const makeProduct = (values: Partial<Product> = {}): Product => ({
+  ...base(),
+  name: 'Crew app license',
+  description: null,
+  unit_price_cents: 12_400,
+  archived: false,
   ...values,
 })

@@ -12,7 +12,7 @@ Products are the team's price list: what the business sells, and what each thing
 
 - **R55** The table shows active products until someone chooses otherwise. A filter offers Active, Archived and All, each with its count, and the counts follow the search. An archived product has an "Archived" label beside its name, in the table and on its page. A long name is cut off before the label is.
 - A description is cut off at one line. Pointing at it shows more, and the product's page shows all of it.
-- When a search finds nothing in the chosen view, the counts show whether the other view has a match.
+- When a search finds nothing in the chosen view, the counts show whether the other view has a match. "Show every product" clears the search and chooses All.
 
 ## Fields
 
@@ -35,6 +35,8 @@ Product: its name, unit price, description and who added it, with Edit and Archi
 
 - **R58** Products are archived, never deleted. Each row and each product's page has an Archive button, or Restore if the product is archived.
   - Archiving happens at once, without asking first, because it can be undone. A message says "Crew app license archived", with Undo. Restoring shows "Crew app license restored".
+  - When archiving or restoring takes a row out of the table, the focus moves to the table's search box, so someone using the keyboard isn't sent back to the top of the page (R6). After a click with the mouse, the page doesn't scroll.
+  - If it fails, a message says so and the row stays.
   - An archived product keeps its details, its name and its page, so links to it still work.
   - Archiving, restoring and Undo each count as a change to the product (R51). Archiving a product that's already archived changes nothing, and neither does restoring an active one.
   - Saving the edit form never archives or restores a product, even if someone else did so while the form was open.

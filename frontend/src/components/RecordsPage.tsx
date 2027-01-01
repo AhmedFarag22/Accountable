@@ -3,7 +3,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { type ComponentProps, type ReactNode, useState } from 'react'
 import { Button, IconButton } from './Button'
 import { DataTable } from './DataTable'
-import { DeleteQuestion } from './DeleteQuestion'
+import { DeleteQuestion, type Removal } from './DeleteQuestion'
 import { Empty, Loading, LoadError } from './messages'
 import { Page, PageTitle } from './Page'
 
@@ -17,10 +17,9 @@ type Props<Row extends { id: number; name: string }, Impact> = Omit<
   /** What an empty screen says about adding the first record. */
   whyAdd: string
   form: (record: Row | undefined, close: () => void) => ReactNode
-  impactText: (impact: Impact) => string
-}
+} & Removal<Row, Impact>
 
-/** The screen for one kind of record: its table, with adding, editing and deleting. */
+/** The screen for one kind of record: its table, with adding, editing and deleting or archiving. */
 export function RecordsPage<Row extends { id: number; name: string }, Impact>({
   kind,
   title,
@@ -28,6 +27,7 @@ export function RecordsPage<Row extends { id: number; name: string }, Impact>({
   whyAdd,
   form,
   impactText,
+  archiveButton,
   ...table
 }: Props<Row, Impact>) {
   const [open, setOpen] = useState<{ form: 'add' | 'edit' | 'delete'; record?: Row } | null>(null)
@@ -57,9 +57,13 @@ export function RecordsPage<Row extends { id: number; name: string }, Impact>({
                   <IconButton label={`Edit ${record.name}`} onClick={() => setOpen({ form: 'edit', record })}>
                     <Pencil size={16} aria-hidden="true" />
                   </IconButton>
-                  <IconButton label={`Delete ${record.name}`} onClick={() => setOpen({ form: 'delete', record })}>
-                    <Trash2 size={16} aria-hidden="true" />
-                  </IconButton>
+                  {archiveButton ? (
+                    archiveButton(record)
+                  ) : (
+                    <IconButton label={`Delete ${record.name}`} onClick={() => setOpen({ form: 'delete', record })}>
+                      <Trash2 size={16} aria-hidden="true" />
+                    </IconButton>
+                  )}
                 </>
               )}
             />
@@ -71,7 +75,7 @@ export function RecordsPage<Row extends { id: number; name: string }, Impact>({
         )}
       </section>
       {(open?.form === 'add' || open?.form === 'edit') && form(open.record, close)}
-      {open?.form === 'delete' && open.record && (
+      {open?.form === 'delete' && open.record && impactText && (
         <DeleteQuestion {...{ kind, impactText }} noun={table.noun} record={open.record} onClose={close} />
       )}
     </Page>

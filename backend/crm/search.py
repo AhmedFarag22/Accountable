@@ -1,20 +1,22 @@
-"""The search in the top bar: organizations, contacts and deals by name (R49, R50)."""
+"""The search in the top bar: organizations, contacts, deals and active products by name (R49, R50)."""
 
 import unicodedata
 from typing import Annotated
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
-from sqlalchemy import String, literal, null, select, type_coerce, union_all
+from sqlalchemy import BigInteger, String, cast, false, literal, null, select, union_all
 
 from backend.crm.schemas import Stage
 from backend.db.database import Db
-from backend.db.tables import contacts, deals, organizations
+from backend.db.tables import contacts, deals, organizations, products
 
 router = APIRouter(prefix="/api/search")
 
 SHOWN = 5
 LONGEST_NAME = 200
+# What the second lines are made from. Each kind of record has some of these columns.
+SECOND_LINES = {"industry": String, "organization_name": String, "stage": String, "unit_price_cents": BigInteger}
 
 
 class OrganizationFound(BaseModel):
@@ -36,6 +38,12 @@ class DealFound(BaseModel):
     stage: Stage
 
 
+class ProductFound(BaseModel):
+    id: int
+    name: str
+    unit_price_cents: int
+
+
 class Found[Record](BaseModel):
     total: int  # every match, not only those shown
     shown: list[Record]
@@ -45,6 +53,7 @@ class SearchResults(BaseModel):
     organizations: Found[OrganizationFound]
     contacts: Found[ContactFound]
     deals: Found[DealFound]
+    products: Found[ProductFound]
 
 
 @router.get("", response_model=SearchResults)
@@ -53,29 +62,28 @@ def search(q: Annotated[str, Query(max_length=LONGEST_NAME)], db: Db):
     records = _every_record(db) if wanted else []
     return {
         table.name: _best_matches([record for record in records if record["kind"] == table.name], wanted)
-        for table in (organizations, contacts, deals)
+        for table in (organizations, contacts, deals, products)
     }
 
 
 def _every_record(db: Db):
-    """All three kinds in one query, because each query is another trip to the team's database."""
-    organization_name = organizations.c.name.label("organization_name")
+    """Every kind in one query, because each query is another trip to the team's database."""
+    its_organization = organizations.c.name
     query = union_all(
-        _records(organizations, organizations.c.industry, _none("organization_name"), _none("stage")),
-        _records(contacts, _none("industry"), organization_name, _none("stage")).outerjoin(organizations),
-        _records(deals, _none("industry"), organization_name, deals.c.stage).outerjoin(organizations),
+        _records(organizations, industry=organizations.c.industry),
+        _records(contacts, organization_name=its_organization).outerjoin(organizations),
+        _records(deals, organization_name=its_organization, stage=deals.c.stage).outerjoin(organizations),
+        _records(products, unit_price_cents=products.c.unit_price_cents).where(products.c.archived.is_(false())),
     )
     with db.read() as connection:
         return connection.execute(query).mappings().all()
 
 
-def _records(table, *second_line):
+def _records(table, **its_columns):
+    """Blank in the columns this kind of record doesn't have. Postgres takes a blank without a type for text, which
+    it can't then put in one column with a price."""
+    second_line = [its_columns.get(name, cast(null(), its_type)).label(name) for name, its_type in SECOND_LINES.items()]
     return select(literal(table.name, String).label("kind"), table.c.id, table.c.name, *second_line).select_from(table)
-
-
-def _none(name: str):
-    """A column this kind of record doesn't have."""
-    return type_coerce(null(), String).label(name)
 
 
 def _best_matches(records, wanted: str) -> dict:

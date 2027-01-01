@@ -17,3 +17,4 @@ Run this at Deploy, after the review fixes and before the merge.
 - **multi-user:** unit tests timed out because the computer went to sleep during the stop hook's check. They passed when run again.
 - **multi-user:** a review reported a Supabase setting as still wrong, from a dated note in `docs/STATUS.md`. It had been put right since.
 - **multi-user:** a screen check found text that was cut off at 1280 pixels wide, with no way to read all of it.
+- **products:** the spec said two addresses take nothing to send, but the app refuses a POST without JSON. The first tests of those addresses caught it.

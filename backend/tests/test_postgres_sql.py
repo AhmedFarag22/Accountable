@@ -15,7 +15,7 @@ from sqlalchemy.dialects import postgresql
 from backend import startup
 from backend.db import migrate
 from backend.db.database import Database, DatabaseError
-from backend.db.tables import RECORD_TABLES, metadata, organizations
+from backend.db.tables import RECORD_TABLES, activities, contacts, deals, metadata, organizations
 
 NOW = datetime(2026, 12, 25, 10)
 
@@ -59,12 +59,15 @@ def test_every_table_gets_row_level_security():
 def test_money_is_64_bit():
     money = [c for table in metadata.tables.values() for c in table.columns if c.name.endswith("_cents")]
     assert money and all(isinstance(column.type, BigInteger) for column in money)
-    assert "ALTER TABLE deals ALTER COLUMN value_cents TYPE BIGINT" in migrate.postgres_sql()
+    sql = migrate.postgres_sql()
+    assert "ALTER TABLE deals ALTER COLUMN value_cents TYPE BIGINT" in sql
+    assert "unit_price_cents BIGINT NOT NULL" in sql
 
 
 def test_existing_records_get_a_person_before_one_is_required():
+    """Products came later, and have needed one from the start."""
     sql = migrate.postgres_sql()
-    for table in RECORD_TABLES:
+    for table in (organizations, contacts, deals, activities):
         steps = [
             f"ALTER TABLE {table.name} ADD COLUMN created_by TEXT;",
             f"ALTER TABLE {table.name} ADD COLUMN updated_by TEXT;",

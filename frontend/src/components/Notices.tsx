@@ -36,7 +36,7 @@ export function Notices({ children }: { children: ReactNode }) {
             role={isError ? 'alert' : 'status'}
             className={`flex max-w-xl items-center gap-3 rounded-control py-2 pr-2 pl-4 font-medium shadow-panel ${isError ? 'bg-danger text-on-fill' : 'bg-solid text-on-solid'}`}
           >
-            <span>{text}</span>
+            <span className="min-w-0 break-words">{text}</span>
             {action && (
               <button
                 type="button"

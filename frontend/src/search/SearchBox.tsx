@@ -16,8 +16,9 @@ import { useNavigate } from 'react-router'
 import { type SearchResults, useSearch } from '../api/search'
 import { LoadError } from '../components/messages'
 import { takeFocusBack } from '../components/takeFocusBack'
+import { formatPrice } from '../lib/money'
 
-const LABEL = 'Search organizations, contacts and deals'
+const LABEL = 'Search organizations, contacts, deals and products'
 /** No name is longer, and the backend refuses text that is. */
 const LONGEST_NAME = 200
 
@@ -26,7 +27,7 @@ type Group = { title: string; total: number; results: Result[] }
 
 const organizationOf = (record: { organization_name: string | null }) => record.organization_name ?? 'No organization'
 
-function groupsOf({ organizations, contacts, deals }: SearchResults): Group[] {
+function groupsOf({ organizations, contacts, deals, products }: SearchResults): Group[] {
   return [
     {
       title: 'Organizations',
@@ -53,6 +54,15 @@ function groupsOf({ organizations, contacts, deals }: SearchResults): Group[] {
         path: `/deals/${deal.id}`,
         name: deal.name,
         secondLine: `${organizationOf(deal)}, ${deal.stage}`,
+      })),
+    },
+    {
+      title: 'Products',
+      total: products.total,
+      results: products.shown.map((product) => ({
+        path: `/products/${product.id}`,
+        name: product.name,
+        secondLine: formatPrice(product.unit_price_cents),
       })),
     },
   ].filter((group) => group.total > 0)

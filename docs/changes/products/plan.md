@@ -68,25 +68,25 @@ Prices are for one of each. Six of them multiply up to the value of a sample dea
 
 A step is done when its tests are written and pass, and `npm run check:quick` passes. Mark it done here. Leave the commits to the person.
 
-**Step 1. The table and the API** (part 1 except `search.py`, with its tests)
+**Step 1. The table and the API** (part 1 except `search.py`, with its tests). Done.
 - Table and migration first, then sample data, then the addresses, then archiving.
 - Saving a product checks, in this order: that the fields are valid, that the product still exists, and that no other product has the name. A product can keep its own name, or change only its capitals.
 - Archiving a product that's already archived returns it unchanged and records nobody.
 
-**Step 2. Shared frontend code** (part 2, with its tests)
+**Step 2. Shared frontend code** (part 2, with its tests). Done. Step 4 set the search box's width.
 - The existing tests for Organizations, Contacts and Deals must pass unchanged. They show that nothing moved for the CRM.
 
-**Step 3. The Products pages** (part 3, with its tests)
+**Step 3. The Products pages** (part 3, with its tests). Done.
 - The table, then the form, then the product's page, then archiving with its message and Undo.
 - When an archived row leaves the table, the focus moves to the table's search box, so someone using the keyboard isn't sent back to the top of the page (R6). Add this to `products.md`.
 
-**Step 4. Search in the top bar** (part 4 and `crm/search.py`, with their tests)
+**Step 4. Search in the top bar** (part 4 and `crm/search.py`, with their tests). Done.
 - Measure the new words in Chrome, then set the box's width to fit them.
 
-**Step 5. End-to-end tests** (the rest of part 5)
+**Step 5. End-to-end tests** (the rest of part 5). Done.
 - Update the existing tests listed under Risk 4 first, so that a failure after that is a real one.
 
-**Step 6. Finish the build** (part 6)
+**Step 6. Finish the build** (part 6). Done.
 - Time every unit test, and make any over a second faster without losing what it checks.
 - Update `docs/STATUS.md` and `ui-check.md`, then run `npm run check`.
 
@@ -177,7 +177,7 @@ A step is done when its tests are written and pass, and `npm run check:quick` pa
 ### By hand
 - Unit test times, from the reports of pytest and Vitest: each under a second on this computer. This isn't an automatic check, because CI is slower and would fail for no reason.
 
-Postgres itself isn't tried during the build, because the automatic tests can't reach it. `docs/specs/testing.md` asks for a check with `npm start` before the merge, since this change touches the database. Running it adds the `products` table to the team database, even from this branch.
+The team database isn't tried during the build, because the automatic tests can't reach it. The new table, search and archiving were tried once on a throwaway Postgres 18 on this computer, and they worked. `docs/specs/testing.md` asks for a check with `npm start` before the merge, since this change touches the database. Running it adds the `products` table to the team database, even from this branch.
 
 ### Success criteria
 1. **`npm run check` passes:** step 6.

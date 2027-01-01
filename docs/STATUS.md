@@ -9,12 +9,14 @@ Sign-in, a shared database, search and a user menu are built on the `multi-user`
 - **Step 1:** the database can be SQLite for practice or Postgres for the team.
 - **Step 2:** signing in.
 - **Step 3:** who added and last changed each record.
-- **Step 5:** the top bar, with a search for organizations, contacts and deals.
+- **Step 5:** the top bar, with a search for organizations, contacts and deals. Products joined it later.
 - **Step 6:** the user menu, with the theme (Light, Dark or System) and signing out.
 
 Two steps aren't finished. Step 4, running against Supabase the way Render does, still needs a real person to sign in. Step 7 is the last checks, the review and the merge, which puts the app on Render for the first time.
 
 On the `prepare` branch, the code that any business area needs has moved out of the CRM's, so that areas such as products, settings and invoices can be built beside it. The app does the same as before. `docs/specs/technical.md` lists what is shared and where it is.
+
+Products, the team's price list, is built on the `products` branch: steps 1 to 6 of `docs/changes/products/plan.md`. It hasn't been reviewed or merged. The team database doesn't have the `products` table yet. The first `npm start` from this branch adds it, with no sample products.
 
 ## Set up
 
@@ -87,11 +89,13 @@ At Deploy, after the review fixes and before the merge, `docs/IMPROVE.md` turns 
 ## Checked
 
 - `npm test`: formatting, lint rules, a complexity limit of 15, types, secrets, unit test coverage of at least 80%, and all the tests. It also passes with no Supabase settings in the terminal, and with wrong ones.
-- Every unit test takes under a second when timed on its own. The slowest takes 0.88 seconds.
-- Speed, in practice with 500 organizations, 500 contacts, 500 deals and 5,000 activities: every screen opens within 1 second, and searching and sorting take under 0.2 seconds, including the search in the top bar.
+- Every unit test takes under a second when timed on its own. The slowest takes 0.74 seconds.
+- Speed, in practice with 500 organizations, 500 contacts, 500 deals, 500 products and 5,000 activities: every screen opens within 1 second, and searching and sorting take under 0.2 seconds, including the search in the top bar.
 - On the real Supabase project, through the session pooler: the migrations, seeding, search, and adding, editing, moving and deleting records. A stand-in took the place of the token check. Row-level security is on for every table, and Supabase's public Data API returns no rows.
 - `npm start` on the same project: the built app starts in about 7 seconds, refuses requests without a sign-in, and turns away a wrong password with a clear message.
 - The search in the top bar: 19 searches gave the same results on Postgres 16 as on SQLite. `docs/specs/search.md` has its times on the team database.
+- Products on a throwaway Postgres 18 on this computer: the new table, search, archiving, two people adding the same name at once, a seed and a clear. A database that was already set up got no sample products.
+- Products by eye, from screenshots in practice at 1280 x 900: the table, the form with an error and a very long name in light mode, and the table, search results, an archived product's page and the empty table in dark mode.
 - The team's time zone, Africa/Cairo: the backend and the browser code agree for every half hour of 2026 and 2027, including Egypt's clock changes.
 - The screens, on 2026-12-28, by the ui-check subagent in practice: every screen in light and dark, at 1440 x 900 and 1280 x 900, with the top bar, search results, user menu and sign-in screen. There were no console errors or failed requests, and nothing hid behind the bar. The email and password form was looked at separately, with `npm start`, in both themes. These were also looked at in practice, in light and dark, at 1280 x 800: the loading state on Contacts, the error states on Deals and in the search box, and the "Sign in again" dialog over a half-filled contact form, which kept what was typed. With System chosen, the app was light on a light device and dark on a dark one.
 - Public sign-ups are off in Supabase, by its own `/auth/v1/settings` address on 2026-12-31. The backend's token check also loads the project's real signing key, and its issuer matches the project's. The security advisors show only the two accepted notices.
@@ -108,6 +112,8 @@ These were checked before sign-in and the top bar were added:
 
 - **A real person signing in**, with an email and a password, and saving a record.
 - **Render.** The app has never run there. Its documents say that every native runtime includes Node.js, so the build command can use npm beside Python. Check the live address straight after the merge.
+- **Products on the team database.** Use `npm start` before the merge, as `docs/specs/testing.md` asks. It adds the `products` table there.
+- Products by the ui-check subagent.
 - By eye, since sign-in and the top bar were added: the dashboard's and pipeline's own loading and error states.
 - Mac, Linux, and browsers other than Chrome. CI runs the unit tests on Linux.
 - A screen reader.

@@ -5,6 +5,11 @@ import { Button } from './Button'
 import { Question } from './Dialogs'
 import { FormError, Loading } from './messages'
 
+/** How a screen lets a record go: what a delete does, in words, or a button that archives instead (R58). */
+export type Removal<Row, Impact> =
+  | { impactText: (impact: Impact) => string; archiveButton?: undefined }
+  | { archiveButton: (record: Row) => ReactNode; impactText?: undefined }
+
 export function DeleteQuestion<Impact>({
   kind,
   noun,
