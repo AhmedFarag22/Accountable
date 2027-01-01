@@ -45,6 +45,15 @@ export type Deal = StageFields &
     is_late: boolean
   }
 
+export type Product = WhoAdded & {
+  id: number
+  created_at: string
+  name: string
+  description: string | null
+  unit_price_cents: number
+  archived: boolean
+}
+
 export type OrganizationInput = Pick<Organization, 'name' | 'website' | 'industry' | 'notes'>
 
 export type ContactInput = Pick<Contact, 'name' | 'email' | 'phone' | 'job_title' | 'status' | 'organization_id'> & {
@@ -62,6 +71,9 @@ export type DealInput = {
   probability: number
   close_date: string
 }
+
+/** Leaves out `archived`, so saving a form never archives or restores (R58). */
+export type ProductInput = Pick<Product, 'name' | 'description' | 'unit_price_cents'>
 
 export const ACTIVITY_TYPES = ['note', 'call', 'email'] as const
 export type LoggedType = (typeof ACTIVITY_TYPES)[number]

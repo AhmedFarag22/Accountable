@@ -5,6 +5,7 @@ from backend import clock
 from backend.auth.guard import CurrentPerson
 from backend.crm import schemas
 from backend.crm.activities import count_for_delete
+from backend.crm.names import comparable
 from backend.crm.organizations import find_or_create as find_or_create_organization
 from backend.db.database import Db, add_row
 from backend.db.tables import activities, contacts, deals, organizations
@@ -66,7 +67,7 @@ def find_or_create(
         raise field_error("contact_id", "Choose a contact, or type a new name.")
     colleagues = select(contacts.c.id, contacts.c.name).where(contacts.c.organization_id == organization_id)
     for row in connection.execute(colleagues.order_by(contacts.c.id)):
-        if row.name.casefold() == new_name.casefold():
+        if comparable(row.name) == comparable(new_name):
             return row.id
     values = {"name": new_name, "status": new_status, "organization_id": organization_id}
     return add_row(connection, contacts, values | {"created_at": clock.now(), "created_by": saved_by})

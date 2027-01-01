@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 
-const box = (page: Page) => page.getByRole('combobox', { name: 'Search organizations, contacts and deals' })
+const box = (page: Page) => page.getByRole('combobox', { name: 'Search organizations, contacts, deals and products' })
 const result = (page: Page, name: string) => page.getByRole('option', { name, exact: true })
 
 async function tabToBox(page: Page) {
@@ -20,6 +20,7 @@ test('finds and opens each kind of record, using only the keyboard', async ({ pa
     { typed: 'BOR FOO', name: 'Harbor Foods', address: /\/organizations\/1$/ },
     { typed: 'aNa rEy', name: 'Dana Reyes', address: /\/contacts\/1$/ },
     { typed: 'storage MON', name: 'Cold storage monitoring', address: /\/deals\/\d+$/ },
+    { typed: 'DARD supp', name: 'Standard support plan', address: /\/products\/\d+$/ },
   ]) {
     await page.keyboard.type(typed)
     await expect(result(page, name)).toHaveAttribute('data-focused', 'true')
@@ -29,6 +30,12 @@ test('finds and opens each kind of record, using only the keyboard', async ({ pa
     await expect(box(page)).toHaveValue('')
     await expect(page.getByRole('option')).toHaveCount(0)
   }
+})
+
+test('an archived product is not found', async ({ page }) => {
+  await page.goto('/')
+  await box(page).fill('printed user guide')
+  await expect(page.getByText('No matches for "printed user guide".')).toBeVisible()
 })
 
 test('a screen reader hears how many results there are, and never that there are none while it waits', async ({
@@ -70,10 +77,10 @@ for (const { place, down } of [
     await box(page).focus()
     await page.keyboard.type('a')
     const results = page.getByRole('option')
-    await expect(results).toHaveCount(15)
-    await expect(page.getByText(/^\d+ more\. Keep typing to narrow it down\.$/)).toHaveCount(3)
+    await expect(results).toHaveCount(20)
+    await expect(page.getByText(/^\d+ more\. Keep typing to narrow it down\.$/)).toHaveCount(4)
     await expect(results.first()).toHaveAttribute('data-focused', 'true')
-    for (let i = 1; i < 15; i++) {
+    for (let i = 1; i < 20; i++) {
       await page.keyboard.press('ArrowDown')
       await expect(results.nth(i)).toHaveAttribute('data-focused', 'true')
       await expect(results.nth(i)).toBeInViewport({ ratio: 1 })

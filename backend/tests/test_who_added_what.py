@@ -177,6 +177,35 @@ def test_logging_an_activity_changes_neither_the_contact_nor_the_deal(as_jordan,
         assert now_on(kind, record) == ADDED_BY_ALEX
 
 
+def archive_or_restore(records, product, action) -> dict:
+    response = records.client.post(f"/api/products/{product['id']}/{action}", json={})
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_adding_and_editing_a_product(empty, as_jordan, now_on):
+    product = empty.product()
+    assert who(product) == now_on("products", product) == ADDED_BY_ALEX
+    assert who(edit(as_jordan, "products", product, unit_price_cents=1)) == CHANGED_BY_JORDAN
+    assert now_on("products", product) == CHANGED_BY_JORDAN
+
+
+def test_archiving_and_restoring_a_product(empty, as_jordan, now_on):
+    product = empty.product()
+    assert who(archive_or_restore(as_jordan, product, "archive")) == CHANGED_BY_JORDAN
+    assert now_on("products", product) == CHANGED_BY_JORDAN
+    assert who(archive_or_restore(empty, product, "restore")) == (ALEX, ALEX)
+    assert now_on("products", product) == (ALEX, ALEX)
+
+
+def test_archiving_or_restoring_again_records_nobody(empty, as_jordan, now_on):
+    product = empty.product()
+    assert who(archive_or_restore(as_jordan, product, "restore")) == ADDED_BY_ALEX
+    archive_or_restore(empty, product, "archive")
+    assert who(archive_or_restore(as_jordan, product, "archive")) == (ALEX, ALEX)
+    assert now_on("products", product) == (ALEX, ALEX)
+
+
 def test_deleting_a_record_records_nothing_on_those_that_are_kept(empty, as_jordan, org, dana, deal, now_on):
     assert as_jordan.client.delete(f"/api/organizations/{org['id']}").status_code == 204
     assert now_on("contacts", dana) == now_on("deals", deal) == ADDED_BY_ALEX
@@ -188,6 +217,7 @@ def test_deleting_a_record_records_nothing_on_those_that_are_kept(empty, as_jord
 @pytest.mark.parametrize("field", ["created_by", "updated_by", "created_by_name", "updated_by_name"])
 def test_a_request_cannot_set_the_person(empty, org, dana, deal, field):
     note = empty.add("activities", type="note", description="Hi", contact_id=dana["id"])
+    product = empty.product()
     link = {"organization_id": org["id"]}
     forms = {
         "organizations": {"name": "A"},
@@ -195,8 +225,9 @@ def test_a_request_cannot_set_the_person(empty, org, dana, deal, field):
         "deals": {"name": "A", "stage": "New", "value_cents": 1, "close_date": "2027-01-31", "contact_id": dana["id"]}
         | link,
         "activities": {"type": "note", "description": "A", "contact_id": dana["id"]},
+        "products": {"name": "A", "unit_price_cents": 1},
     }
-    read = lambda: [empty.get(kind) for kind in KINDS] + [empty.get(f"contacts/{dana['id']}/timeline")]
+    read = lambda: [empty.get(kind) for kind in (*KINDS, "products")] + [empty.get(f"contacts/{dana['id']}/timeline")]
     before, sent = read(), {field: "jordan.lee@example.com"}
     requests = [("POST", kind, form) for kind, form in forms.items()]
     requests += [
@@ -204,6 +235,7 @@ def test_a_request_cannot_set_the_person(empty, org, dana, deal, field):
     ]
     requests += [
         ("PATCH", f"activities/{note['id']}", {"description": "A"}),
+        ("PATCH", f"products/{product['id']}", forms["products"]),
         ("POST", f"deals/{deal['id']}/move", {"stage": "Won"}),
     ]
     for method, path, body in requests:
@@ -219,8 +251,14 @@ def test_lists_timelines_and_the_dashboard_have_names_and_no_emails(empty, as_jo
     assert [who(entry) for entry in dashboard["recent"]] == [ADDED_BY_JORDAN] * 2
     assert [who(entry) for entry in dashboard["follow_ups"]] == [ADDED_BY_JORDAN]
     assert [who(row) for row in dashboard["attention"]] == [CHANGED_BY_JORDAN]
-    lists = [empty.get(kind) for kind in KINDS]
-    assert [who(row) for rows in lists for row in rows] == [ADDED_BY_ALEX, ADDED_BY_ALEX, CHANGED_BY_JORDAN]
+    empty.product()
+    lists = [empty.get(kind) for kind in (*KINDS, "products")]
+    assert [who(row) for rows in lists for row in rows] == [
+        ADDED_BY_ALEX,
+        ADDED_BY_ALEX,
+        CHANGED_BY_JORDAN,
+        ADDED_BY_ALEX,
+    ]
     replies = str([dashboard, lists, empty.get(f"contacts/{dana['id']}/timeline")])
     assert "jordan.lee" not in replies and "alex.rivera" not in replies
 
@@ -228,5 +266,9 @@ def test_lists_timelines_and_the_dashboard_have_names_and_no_emails(empty, as_jo
 def test_sample_records_show_sample_data(client):
     records = Records(client)
     dashboard = records.get("dashboard")
-    rows = [row for kind in KINDS for row in records.get(kind)] + dashboard["recent"] + dashboard["follow_ups"]
+    rows = (
+        [row for kind in (*KINDS, "products") for row in records.get(kind)]
+        + dashboard["recent"]
+        + dashboard["follow_ups"]
+    )
     assert {who(row) for row in rows} == {("Sample data", None)}

@@ -7,7 +7,7 @@ test('clear, start with your own data, then reset, all with the app open', async
   servers.command('clear')
   await page.reload()
   await expect(page.getByText('No organizations yet')).toBeVisible()
-  for (const kind of ['contacts', 'deals']) {
+  for (const kind of ['contacts', 'deals', 'products']) {
     await page.goto(`/${kind}`)
     await expect(page.getByText(`No ${kind} yet`)).toBeVisible()
   }
@@ -26,4 +26,6 @@ test('clear, start with your own data, then reset, all with the app open', async
   await expect(app.row('Harbor Foods')).toContainText('Food and drink')
   await expect(app.row('My first customer')).toHaveCount(0)
   await expect(page.getByRole('status')).toHaveText('25 organizations')
+  await page.goto('/products')
+  await expect(page.getByRole('status')).toHaveText('10 of 12 products')
 })

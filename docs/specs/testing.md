@@ -11,10 +11,12 @@ Nothing in `npm run check` contacts Supabase or needs the internet, a password o
   - who added and last changed a record, for each action in R51, and that a request can't set it
   - names and initials from emails, and search, including accented letters and `%`
   - the built pages are served, nothing outside the build can be read, and only the app's own host name is accepted
-  - nothing outside `crm/` imports it, apart from the two files that put the app together
+  - products: names refused whatever the case, including an archived product's, prices kept as whole cents, archiving and restoring, and that there's no way to delete one
+  - a database from before products keeps its records and gets no sample products
+  - nothing outside `crm/` or `products/` imports them, apart from the two files that put the app together
   - the migrations written out as Postgres SQL, without a database, to check that money columns are 64-bit and that every table has row-level security
-- **Frontend (Vitest):** money and dates, stage rules, table search and sort, board totals, form checks, the sign-in form and its messages with a stand-in for Supabase, search results, the user menu and theme, and loading, empty and error states.
-- **End to end (Playwright, installed Chrome):** the main tasks in every section, including a restart, with any unexpected console error failing the test. One run uses 500 records of each kind to check R7. Each test signs in as a made-up teammate (`sign-in.md`). Others check that every page shows the sign-in screen when signed out, that a second teammate's name appears on what they add, that search finds each kind of record, and that the theme is remembered after a reload and System follows the device.
+- **Frontend (Vitest):** money and dates, including prices that always show cents, the filter for archived products, stage rules, table search and sort, board totals, form checks, the sign-in form and its messages with a stand-in for Supabase, search results, the user menu and theme, and loading, empty and error states.
+- **End to end (Playwright, installed Chrome):** the main tasks in every section, including a restart, with any unexpected console error failing the test. One run uses 500 records of each kind to check R7. Each test signs in as a made-up teammate (`sign-in.md`). Others check that every page shows the sign-in screen when signed out, that a second teammate's name appears on what they add, that search finds each kind of record, that a product can be added, edited, found, archived and restored, and that the theme is remembered after a reload and System follows the device.
 - Tests use a temporary database and a fixed date, and the end-to-end tests start their own servers on other ports. They never touch `data/`.
 - Every unit test takes less than a second on the computer it's written on, because CI is much slower.
 - **ui-check** looks at the app started with `npm run dev`, signed in as a made-up teammate.

@@ -2,14 +2,20 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 import { routes } from '../routes'
-import { makeContact, makeDeal, makeOrganization, mockApi, Refused, renderRoutes } from '../testing'
+import { makeContact, makeDeal, makeOrganization, makeProduct, mockApi, Refused, renderRoutes } from '../testing'
 
-const ALL = { 'GET /organizations': [makeOrganization()], 'GET /contacts': [makeContact()], 'GET /deals': [makeDeal()] }
+const ALL = {
+  'GET /organizations': [makeOrganization()],
+  'GET /contacts': [makeContact()],
+  'GET /deals': [makeDeal()],
+  'GET /products': [makeProduct()],
+}
 
 describe.each([
   ['organizations', 'organization', 'No organizations yet', 'Harbor Foods'],
   ['contacts', 'contact', 'No contacts yet', 'Dana Reyes'],
   ['deals', 'deal', 'No deals yet', 'Kitchen refit'],
+  ['products', 'product', 'No products yet', 'Crew app license'],
 ])('the %s screen', (kind, noun, emptyTitle, name) => {
   test('shows that it is loading, then the records', async () => {
     let answer: ((records: unknown) => void) | undefined

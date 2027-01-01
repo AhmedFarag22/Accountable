@@ -15,6 +15,9 @@ const PAGES = [
   '/organizations/1',
   '/contacts/1',
   '/deals/1',
+  // With an archived product in each, for its label.
+  '/products?status=All',
+  '/products/1',
   '/no-such-page',
 ]
 
@@ -159,9 +162,9 @@ test('in a short window, the menu stays in view and every section can be reached
   await page.goto('/contacts')
   await expect(page.getByRole('row').nth(1)).toBeVisible()
   await expect(menuButton(page)).toBeInViewport({ ratio: 1 })
-  const last = page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Pipeline' })
+  const last = page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Products' })
   await last.click()
-  await expect(page).toHaveURL(/\/pipeline$/)
+  await expect(page).toHaveURL(/\/products$/)
   await expect(last).toBeInViewport({ ratio: 1 })
   await expect(menuButton(page)).toBeInViewport({ ratio: 1 })
   await menuButton(page).click()
@@ -318,7 +321,7 @@ test('the menu, the search results and the sign-in screen can be read in dark mo
   expect(await faintText(page.getByRole('menu').locator('..'))).toEqual([])
   await page.keyboard.press('Escape')
 
-  await page.getByRole('combobox', { name: 'Search organizations, contacts and deals' }).fill('harbor')
+  await page.getByRole('combobox', { name: 'Search organizations, contacts, deals and products' }).fill('harbor')
   await expect(page.getByRole('option', { name: 'Harbor Foods' })).toBeVisible()
   expect(await faintText(page.getByRole('listbox'))).toEqual([])
   await page.keyboard.press('Escape')

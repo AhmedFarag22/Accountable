@@ -33,6 +33,9 @@ function Pill({ word, colors }: { word: string; colors: { fill: string; tint: st
 export const StageLabel = ({ stage }: { stage: Stage }) => <Pill word={stage} colors={STAGE_COLORS[stage]} />
 export const StatusLabel = ({ status }: { status: Status }) => <Pill word={status} colors={STATUS_COLORS[status]} />
 
+/** On an archived product. Active ones have no label (R55). */
+export const ArchivedLabel = () => <Pill word="Archived" colors={STAGE_COLORS.Lost} />
+
 /** Late 5 days, or an overdue follow-up. */
 export function AlertLabel({ children }: { children: string }) {
   return <span className="text-[13px] font-semibold whitespace-nowrap text-raspberry-ink">{children}</span>

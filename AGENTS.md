@@ -13,7 +13,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Checks
 
-Run `npm test` before you call a piece of work finished, and fix what it finds. Never weaken a rule to make it pass; if a rule doesn't suit the project, ask first. It checks formatting, lint rules, complexity, types and secrets, and runs every unit test (scripts, backend and frontend), which must cover at least 80% of the code. If all of that passes, it runs every end-to-end test. It fails if anything fails. `npm run check` is the same command. It takes about 5 minutes, needs Google Chrome and [gitleaks](https://github.com/gitleaks/gitleaks#installing), and never touches the app's own data.
+Run `npm test` before you call a piece of work finished, and fix what it finds. Never weaken a rule to make it pass; if a rule doesn't suit the project, ask first. It checks formatting, lint rules, complexity, types and secrets, and runs every unit test (scripts, backend and frontend), which must cover at least 80% of the code. If all of that passes, it runs every end-to-end test. It fails if anything fails. `npm run check` is the same command. It takes 8 to 10 minutes, needs Google Chrome and [gitleaks](https://github.com/gitleaks/gitleaks#installing), and never touches the app's own data.
 
 Fix the cause of a failure; never skip, delete or loosen a test to make it pass.
 
@@ -35,7 +35,9 @@ Hooks run some of this for you:
 - When Claude Code finishes a turn, `scripts/stop-hook.mjs` runs `npm run check:quick` and sends back any failure once. Fix it before you stop again, because the second stop isn't checked. If agents share the folder, the failure may be someone else's unfinished edit or deliberate break. Ask its owner before you change anything. Don't end a turn while a check you started is running
 - `scripts/env-hook.mjs` blocks Claude Code's edits to `.env`, and every shell command that names it. Only the person edits `.env`
 
-Update `docs/STATUS.md` when you finish a piece of work
+Update `docs/STATUS.md` when you finish a piece of work. Don't write there whether a branch is merged, because that goes out of date at the merge and git already shows it
+
+Before you rely on a note in `docs/STATUS.md` that something is still wrong or not done, check it against git or the service itself
 
 Keep the spec up to date in the same change as any new behavior, including review fixes and limits that the plan accepts. Update every file in `docs/specs/` that the change affects, and `docs/spec.md` if its summary or index changes
 
