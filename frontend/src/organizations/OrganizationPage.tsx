@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import { useContacts, useDeals, useOrganizations } from '../api/records'
+import { useContacts, useDeals, useOrganizations } from '../api/crm'
 import type { Contact, Organization } from '../api/types'
 import { AddedBy } from '../components/AddedBy'
 import { Button } from '../components/Button'
@@ -12,6 +12,7 @@ import { Detail, Details, Panel, RecordPage } from '../components/RecordPage'
 import { ContactForm } from '../contacts/ContactForm'
 import { DealForm } from '../deals/DealForm'
 import { DealList } from '../deals/DealList'
+import { organizationImpact } from '../lib/impact'
 import { formatTotal } from '../lib/money'
 import { OrganizationForm } from './OrganizationForm'
 import { WebsiteLink } from './WebsiteLink'
@@ -24,6 +25,7 @@ export function OrganizationPage() {
       id={useParams().id}
       query={useOrganizations()}
       form={(organization, close) => <OrganizationForm organization={organization} onClose={close} />}
+      impactText={organizationImpact}
     >
       {(organization) => (
         <div className="grid grid-cols-[360px_1fr] items-start gap-[18px]">

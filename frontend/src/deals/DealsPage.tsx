@@ -1,10 +1,11 @@
-import { useDeals } from '../api/records'
+import { useDeals } from '../api/crm'
 import type { Deal } from '../api/types'
 import type { Column } from '../components/DataTable'
 import { LateLabel, StageLabel } from '../components/labels'
 import { RecordLink } from '../components/RecordLink'
 import { RecordsPage } from '../components/RecordsPage'
 import { formatDate } from '../lib/dates'
+import { dealImpact } from '../lib/impact'
 import { formatValue } from '../lib/money'
 import { STAGES } from '../lib/stages'
 import { DealForm } from './DealForm'
@@ -84,6 +85,7 @@ export function DealsPage() {
       defaultSort="close-date"
       whyAdd="Add your first deal to start your pipeline. You can create its organization and contact at the same time."
       form={(deal, close) => <DealForm deal={deal} onClose={close} />}
+      impactText={dealImpact}
     />
   )
 }

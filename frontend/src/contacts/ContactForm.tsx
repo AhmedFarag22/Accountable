@@ -1,8 +1,8 @@
 import { Controller, useForm } from 'react-hook-form'
-import { useOrganizations, useSave } from '../api/records'
+import { useOrganizations, useSave } from '../api/crm'
 import { type Contact, type Organization, STATUSES } from '../api/types'
 import { NameField, SelectField, TextField } from '../components/fields'
-import { FormPanel, NAME_RULES, orNull, saveOrShowErrors, SHORT_RULES } from '../components/FormPanel'
+import { EMAIL_RULES, FormPanel, NAME_RULES, orNull, saveOrShowErrors, SHORT_RULES } from '../components/FormPanel'
 import { checkLink, linkTo, NO_LINK, SearchCreateField } from '../components/SearchCreateField'
 
 type Props = { contact?: Contact; organization?: Pick<Organization, 'id' | 'name'>; onClose: () => void }
@@ -74,12 +74,7 @@ export function ContactForm({ contact, organization, onClose }: Props) {
         optional
         inputMode="email"
         error={formState.errors.email?.message}
-        {...register('email', {
-          validate: (value) =>
-            !value.trim() ||
-            /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(value.trim()) ||
-            'Enter an email address like name@company.com.',
-        })}
+        {...register('email', EMAIL_RULES)}
       />
       <TextField label="Phone" optional error={formState.errors.phone?.message} {...register('phone', SHORT_RULES)} />
       <TextField

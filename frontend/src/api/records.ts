@@ -1,17 +1,9 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { request } from './client'
-import type { Contact, ContactInput, Deal, DealInput, DeleteImpact, Organization, OrganizationInput } from './types'
 
-export type Kind = 'organizations' | 'contacts' | 'deals'
-type Records = { organizations: Organization; contacts: Contact; deals: Deal }
-type Inputs = { organizations: OrganizationInput; contacts: ContactInput; deals: DealInput }
-
-const listOptions = <K extends Kind>(kind: K) =>
-  queryOptions({ queryKey: [kind], queryFn: () => request<Records[K][]>('GET', `/${kind}`) })
-
-export const useOrganizations = () => useQuery(listOptions('organizations'))
-export const useContacts = () => useQuery(listOptions('contacts'))
-export const useDeals = () => useQuery(listOptions('deals'))
+/** Every record of one kind, which is named as in its address: "contacts". */
+export const useRecords = <Row>(kind: string) =>
+  useQuery({ queryKey: [kind], queryFn: () => request<Row[]>('GET', `/${kind}`) })
 
 /** Saving waits until the affected data has loaded again, so what's behind the form is up to date. */
 export function useReloadAll() {
@@ -20,20 +12,18 @@ export function useReloadAll() {
 }
 
 /** Adds a record, or saves changes to the one with this id. */
-export function useSave<K extends Kind>(kind: K, id?: number) {
+export function useSaveRecord<Row, Input>(kind: string, id?: number) {
   return useMutation({
-    mutationFn: (input: Inputs[K]) =>
-      id === undefined
-        ? request<Records[K]>('POST', `/${kind}`, input)
-        : request<Records[K]>('PATCH', `/${kind}/${id}`, input),
+    mutationFn: (input: Input) =>
+      id === undefined ? request<Row>('POST', `/${kind}`, input) : request<Row>('PATCH', `/${kind}/${id}`, input),
     onSuccess: useReloadAll(),
   })
 }
 
-export const useDeleteImpact = (path: string) =>
+export const useDeleteImpact = <Impact>(path: string) =>
   useQuery({
     queryKey: ['delete-impact', path],
-    queryFn: () => request<DeleteImpact>('GET', `/${path}/delete-impact`),
+    queryFn: () => request<Impact>('GET', `/${path}/delete-impact`),
     gcTime: 0,
   })
 

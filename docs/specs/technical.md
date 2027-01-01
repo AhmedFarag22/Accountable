@@ -34,6 +34,18 @@ data/        the practice database (ignored by git)
 
 In the backend, `crm/` has the sales features and `db/` the database code. `crm/` uses `db/`, never the reverse. Checking who is signed in is in one place, which both kinds of sign-in go through.
 
+Each new business area, such as products or invoices, gets a folder of its own beside the CRM and never imports the CRM's code for what every area needs. That code is at the top level:
+
+| Need | Backend | Frontend, in `frontend/src/` |
+|---|---|---|
+| Who added and last changed a record (R51) | `WhoAddedIt` in `schemas.py` | `WhoAdded` in `api/types.ts`, and `components/AddedBy.tsx` |
+| Checks on what's sent (R14) | Names, text, emails, web addresses, amounts and dates in `schemas.py` | The rules in `components/FormPanel.tsx`, and `registerDate` in `components/fields.tsx` |
+| A save's errors beside its fields | `errors.py` | `saveOrShowErrors` in `components/FormPanel.tsx` |
+| Loading, saving and deleting records | `db/database.py` | `api/records.ts` |
+| A table screen, a record's page and the delete question | | `RecordsPage`, `RecordPage` and `DeleteQuestion` in `components/`. Each area passes in its own words for what a delete does. |
+
+In the backend, only `main.py` and `startup.py`, which put the app together, import `crm/`, and a test checks this. The frontend has no `crm/` folder: each CRM section has its own folder in `frontend/src/`, and `api/crm.ts` loads and saves organizations, contacts and deals.
+
 ## Security
 
 - Every `/api` address needs a token, sent as `Authorization: Bearer`. The check covers all of them by default, including unknown ones, so a new address is refused until someone signs in. The open ones are named one by one in the table under API.

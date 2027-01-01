@@ -1,11 +1,12 @@
 import { useParams } from 'react-router'
 import { Timeline } from '../activities/Timeline'
-import { useDeals } from '../api/records'
+import { useDeals } from '../api/crm'
 import { AddedBy } from '../components/AddedBy'
 import { LateLabel, StageLabel } from '../components/labels'
 import { RecordLink } from '../components/RecordLink'
 import { Detail, Details, Panel, RecordPage } from '../components/RecordPage'
 import { formatDate } from '../lib/dates'
+import { dealImpact } from '../lib/impact'
 import { expectedCents, formatTotal, formatValue } from '../lib/money'
 import { isOpen } from '../lib/stages'
 import { DealForm } from './DealForm'
@@ -24,6 +25,7 @@ export function DealPage() {
         </>
       )}
       form={(deal, close) => <DealForm deal={deal} onClose={close} />}
+      impactText={dealImpact}
     >
       {(deal) => (
         <div className="grid grid-cols-[360px_1fr] items-start gap-[18px]">

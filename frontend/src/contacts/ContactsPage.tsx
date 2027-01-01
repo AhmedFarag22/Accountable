@@ -1,9 +1,10 @@
-import { useContacts } from '../api/records'
+import { useContacts } from '../api/crm'
 import { type Contact, STATUSES } from '../api/types'
 import type { Column } from '../components/DataTable'
 import { StatusLabel } from '../components/labels'
 import { RecordLink } from '../components/RecordLink'
 import { RecordsPage } from '../components/RecordsPage'
+import { contactImpact } from '../lib/impact'
 import { ContactForm } from './ContactForm'
 
 const COLUMNS: Column<Contact>[] = [
@@ -68,6 +69,7 @@ export function ContactsPage() {
       filter={FILTER}
       whyAdd="Add the first person you deal with. You can create their organization at the same time."
       form={(contact, close) => <ContactForm contact={contact} onClose={close} />}
+      impactText={contactImpact}
     />
   )
 }

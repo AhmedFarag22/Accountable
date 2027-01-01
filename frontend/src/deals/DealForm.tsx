@@ -1,9 +1,9 @@
 import { useRef } from 'react'
 import { Controller, useForm, type UseFormReturn, useWatch } from 'react-hook-form'
-import { useContacts, useOrganizations, useSave } from '../api/records'
+import { useContacts, useOrganizations, useSave } from '../api/crm'
 import type { Contact, Deal, Organization } from '../api/types'
 import { DateField, NameField, registerDate, SelectField, TextField } from '../components/fields'
-import { FormPanel, NAME_RULES, saveOrShowErrors } from '../components/FormPanel'
+import { FormPanel, MONEY_RULES, NAME_RULES, saveOrShowErrors } from '../components/FormPanel'
 import { checkLink, linkTo, type LinkValue, NO_LINK, SearchCreateField } from '../components/SearchCreateField'
 import { today } from '../lib/dates'
 import { moneyInput, parseMoney } from '../lib/money'
@@ -228,12 +228,7 @@ function SaleFields({ form, deal }: FieldsProps) {
           className="font-mono text-sm"
           placeholder="48,000"
           error={formState.errors.value?.message}
-          {...register('value', {
-            validate: (value) =>
-              value.trim()
-                ? parseMoney(value) !== null || 'Enter an amount of $0 or more, with up to two decimals.'
-                : 'This is required.',
-          })}
+          {...register('value', MONEY_RULES)}
         />
       </div>
       <div className="grid grid-cols-2 gap-4">

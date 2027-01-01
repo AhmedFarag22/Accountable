@@ -1,33 +1,34 @@
 import { ChevronLeft, Pencil, Trash2 } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import type { Kind } from '../api/records'
 import { Button } from './Button'
 import { DeleteQuestion } from './DeleteQuestion'
 import { LoadError, Loading } from './messages'
 import { Page, PageTitle } from './Page'
 import { useForgetChanges } from './UnsavedChanges'
 
-type Props<Row> = {
-  kind: Kind
+type Props<Row, Impact> = {
+  kind: string
   noun: string
   id: string | undefined
   query: { data?: Row[]; isError: boolean; error: unknown; refetch: () => unknown }
   labels?: (record: Row) => ReactNode
   form: (record: Row, close: () => void) => ReactNode
+  impactText: (impact: Impact) => string
   children: (record: Row) => ReactNode
 }
 
 /** One record's page: its name, with edit and delete, and what it's linked to. */
-export function RecordPage<Row extends { id: number; name: string }>({
+export function RecordPage<Row extends { id: number; name: string }, Impact>({
   kind,
   noun,
   id,
   query,
   labels,
   form,
+  impactText,
   children,
-}: Props<Row>) {
+}: Props<Row, Impact>) {
   const [open, setOpen] = useState<'edit' | 'delete' | null>(null)
   const navigate = useNavigate()
   const forgetChanges = useForgetChanges()
@@ -103,7 +104,11 @@ export function RecordPage<Row extends { id: number; name: string }>({
       </Page>
       {open === 'edit' && form(record, () => setOpen(null))}
       {open === 'delete' && (
-        <DeleteQuestion kind={kind} record={record} onClose={() => setOpen(null)} onDeleted={leaveDeleted} />
+        <DeleteQuestion
+          {...{ kind, noun, impactText, record }}
+          onClose={() => setOpen(null)}
+          onDeleted={leaveDeleted}
+        />
       )}
     </>
   )

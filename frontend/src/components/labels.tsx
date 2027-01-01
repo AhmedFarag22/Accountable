@@ -41,6 +41,4 @@ export function AlertLabel({ children }: { children: string }) {
 export const LateLabel = ({ closeDate }: { closeDate: string }) => <AlertLabel>{lateText(closeDate)}</AlertLabel>
 
 /** A link left blank by a delete. */
-export const MissingLink = ({ kind }: { kind: 'organization' | 'contact' }) => (
-  <span className="text-slate italic">No {kind}</span>
-)
+export const MissingLink = ({ kind }: { kind: string }) => <span className="text-slate italic">No {kind}</span>

@@ -1,12 +1,13 @@
 import { useParams } from 'react-router'
 import { Timeline } from '../activities/Timeline'
-import { useContacts, useDeals } from '../api/records'
+import { useContacts, useDeals } from '../api/crm'
 import { AddedBy } from '../components/AddedBy'
 import { StatusLabel } from '../components/labels'
 import { LoadError, Loading } from '../components/messages'
 import { RecordLink } from '../components/RecordLink'
 import { Detail, Details, Panel, RecordPage } from '../components/RecordPage'
 import { DealList } from '../deals/DealList'
+import { contactImpact } from '../lib/impact'
 import { ContactForm } from './ContactForm'
 
 export function ContactPage() {
@@ -19,6 +20,7 @@ export function ContactPage() {
       query={useContacts()}
       labels={(contact) => <StatusLabel status={contact.status} />}
       form={(contact, close) => <ContactForm contact={contact} onClose={close} />}
+      impactText={contactImpact}
     >
       {(contact) => {
         const theirs = deals.data?.filter((deal) => deal.contact_id === contact.id)

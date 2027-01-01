@@ -14,6 +14,8 @@ Sign-in, a shared database, search and a user menu are built on the `multi-user`
 
 Two steps aren't finished. Step 4, running against Supabase the way Render does, still needs a real person to sign in. Step 7 is the last checks, the review and the merge, which puts the app on Render for the first time.
 
+On the `prepare` branch, the code that any business area needs has moved out of the CRM's, so that areas such as products, settings and invoices can be built beside it. The app does the same as before. `docs/specs/technical.md` lists what is shared and where it is.
+
 ## Set up
 
 1. Install [Node.js](https://nodejs.org) 24 or later. npm comes with it.

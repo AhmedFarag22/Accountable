@@ -1,34 +1,35 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { type ComponentProps, type ReactNode, useState } from 'react'
-import type { Kind } from '../api/records'
 import { Button, IconButton } from './Button'
 import { DataTable } from './DataTable'
 import { DeleteQuestion } from './DeleteQuestion'
 import { Empty, Loading, LoadError } from './messages'
 import { Page, PageTitle } from './Page'
 
-type Props<Row extends { id: number; name: string }> = Omit<
+type Props<Row extends { id: number; name: string }, Impact> = Omit<
   ComponentProps<typeof DataTable<Row>>,
   'rows' | 'actions'
 > & {
-  kind: Kind
+  kind: string
   title: string
   query: UseQueryResult<Row[]>
   /** What an empty screen says about adding the first record. */
   whyAdd: string
   form: (record: Row | undefined, close: () => void) => ReactNode
+  impactText: (impact: Impact) => string
 }
 
 /** The screen for one kind of record: its table, with adding, editing and deleting. */
-export function RecordsPage<Row extends { id: number; name: string }>({
+export function RecordsPage<Row extends { id: number; name: string }, Impact>({
   kind,
   title,
   query,
   whyAdd,
   form,
+  impactText,
   ...table
-}: Props<Row>) {
+}: Props<Row, Impact>) {
   const [open, setOpen] = useState<{ form: 'add' | 'edit' | 'delete'; record?: Row } | null>(null)
   const close = () => setOpen(null)
   const add = (
@@ -70,7 +71,9 @@ export function RecordsPage<Row extends { id: number; name: string }>({
         )}
       </section>
       {(open?.form === 'add' || open?.form === 'edit') && form(open.record, close)}
-      {open?.form === 'delete' && open.record && <DeleteQuestion kind={kind} record={open.record} onClose={close} />}
+      {open?.form === 'delete' && open.record && (
+        <DeleteQuestion {...{ kind, impactText }} noun={table.noun} record={open.record} onClose={close} />
+      )}
     </Page>
   )
 }
