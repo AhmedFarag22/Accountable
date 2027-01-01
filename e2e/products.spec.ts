@@ -1,29 +1,27 @@
 // R55 to R58: the price list.
 import type { Locator, Page } from '@playwright/test'
 import { App, expect, JORDAN, test } from './fixtures'
+import type { Servers } from './servers'
 
 const message = (page: Page, text: string) => page.getByRole('status').filter({ hasText: text })
 const tableSearch = (page: Page) => page.getByRole('searchbox', { name: 'Search products' })
 const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY))
 
-test('a product can be added, found, sorted, edited, archived and restored, and each change is kept', async ({
-  page,
-  app,
-  servers,
-}) => {
+async function restart(page: Page, servers: Servers) {
+  await servers.restart()
+  await page.reload()
+  await expect(page.getByRole('row').nth(1)).toBeVisible()
+}
+
+test('a product can be added, found, sorted and edited, and changes are kept', async ({ page, app, servers }) => {
   const kite = app.row('Zephyr kite')
-  const restart = async () => {
-    await servers.restart()
-    await page.reload()
-    await expect(page.getByRole('row').nth(1)).toBeVisible()
-  }
   await page.goto('/products')
   await app.button('Add product').click()
   await page.getByLabel('Name', { exact: true }).fill('Zephyr kite')
   await page.getByLabel('Unit price in US dollars').fill('$1,200')
   await page.getByLabel('Description').fill('Flies in a light wind.')
   await app.submit('Add product')
-  await restart()
+  await restart(page, servers)
   await expect(kite).toContainText('Flies in a light wind.')
   await expect(kite).toContainText('$1,200.00')
 
@@ -40,24 +38,28 @@ test('a product can be added, found, sorted, edited, archived and restored, and 
   await expect(page.getByLabel('Unit price in US dollars')).toHaveValue('1,200.00')
   await page.getByLabel('Unit price in US dollars').fill('49.5')
   await app.submit('Save changes')
-  await restart()
+  await restart(page, servers)
   await expect(kite).toContainText('$49.50')
+})
 
-  await app.button('Archive Zephyr kite').click()
-  await expect(message(page, 'Zephyr kite archived')).toBeVisible()
-  await expect(kite).toHaveCount(0)
-  await restart()
-  await expect(kite).toHaveCount(0)
+test('a product can be archived and restored, and both are kept', async ({ page, app, servers }) => {
+  const license = app.row('Crew app license')
+  await page.goto('/products')
+  await app.button('Archive Crew app license').click()
+  await expect(message(page, 'Crew app license archived')).toBeVisible()
+  await expect(license).toHaveCount(0)
+  await restart(page, servers)
+  await expect(license).toHaveCount(0)
 
   await page.goto('/products?status=Archived')
-  await expect(kite).toContainText('Archived')
-  await app.button('Restore Zephyr kite').click()
-  await expect(message(page, 'Zephyr kite restored')).toBeVisible()
-  await expect(kite).toHaveCount(0)
+  await expect(license).toContainText('Archived')
+  await app.button('Restore Crew app license').click()
+  await expect(message(page, 'Crew app license restored')).toBeVisible()
+  await expect(license).toHaveCount(0)
   await page.goto('/products')
-  await restart()
-  await expect(kite).toBeVisible()
-  await expect(kite).not.toContainText('Archived')
+  await restart(page, servers)
+  await expect(license).toBeVisible()
+  await expect(license).not.toContainText('Archived')
 })
 
 test('a name already in use is refused in other capitals, and so is an archived one (R56)', async ({

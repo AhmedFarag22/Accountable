@@ -18,3 +18,4 @@ Run this at Deploy, after the review fixes and before the merge.
 - **multi-user:** a review reported a Supabase setting as still wrong, from a dated note in `docs/STATUS.md`. It had been put right since.
 - **multi-user:** a screen check found text that was cut off at 1280 pixels wide, with no way to read all of it.
 - **products:** the spec said two addresses take nothing to send, but the app refuses a POST without JSON. The first tests of those addresses caught it.
+- **products:** one end-to-end test restarted the server five times, which took over half its time limit. It timed out when another worktree ran its tests at the same time. It's now two tests.

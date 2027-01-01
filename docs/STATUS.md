@@ -96,6 +96,7 @@ At Deploy, after the review fixes and before the merge, `docs/IMPROVE.md` turns 
 - The search in the top bar: 19 searches gave the same results on Postgres 16 as on SQLite. `docs/specs/search.md` has its times on the team database.
 - Products on a throwaway Postgres 18 on this computer: the new table, search, archiving, two people adding the same name at once, a seed and a clear. A database that was already set up got no sample products.
 - Products by eye, from screenshots in practice at 1280 x 900: the table, the form with an error and a very long name in light mode, and the table, search results, an archived product's page and the empty table in dark mode.
+- The screens that products adds or changes, on 2027-01-01, by the ui-check subagent in practice: the table, both forms, active and archived products, search results, Dashboard and Contacts, in light and dark, at 1440 x 900 and 1280 x 900. It found nothing broken or off-brand, and no console errors or failed requests. It doesn't press Archive, Restore or Undo. The end-to-end tests do.
 - The team's time zone, Africa/Cairo: the backend and the browser code agree for every half hour of 2026 and 2027, including Egypt's clock changes.
 - The screens, on 2026-12-28, by the ui-check subagent in practice: every screen in light and dark, at 1440 x 900 and 1280 x 900, with the top bar, search results, user menu and sign-in screen. There were no console errors or failed requests, and nothing hid behind the bar. The email and password form was looked at separately, with `npm start`, in both themes. These were also looked at in practice, in light and dark, at 1280 x 800: the loading state on Contacts, the error states on Deals and in the search box, and the "Sign in again" dialog over a half-filled contact form, which kept what was typed. With System chosen, the app was light on a light device and dark on a dark one.
 - Public sign-ups are off in Supabase, by its own `/auth/v1/settings` address on 2026-12-31. The backend's token check also loads the project's real signing key, and its issuer matches the project's. The security advisors show only the two accepted notices.
@@ -113,7 +114,6 @@ These were checked before sign-in and the top bar were added:
 - **A real person signing in**, with an email and a password, and saving a record.
 - **Render.** The app has never run there. Its documents say that every native runtime includes Node.js, so the build command can use npm beside Python. Check the live address straight after the merge.
 - **Products on the team database.** Use `npm start` before the merge, as `docs/specs/testing.md` asks. It adds the `products` table there.
-- Products by the ui-check subagent.
 - By eye, since sign-in and the top bar were added: the dashboard's and pipeline's own loading and error states.
 - Mac, Linux, and browsers other than Chrome. CI runs the unit tests on Linux.
 - A screen reader.
