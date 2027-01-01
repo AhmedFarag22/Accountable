@@ -27,11 +27,14 @@ async function save(page: Page) {
 /** What the browser says when a person switches back to its window. */
 const comeBack = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
 
-/** That a field has the focus, and that the top bar doesn't cover it. */
+/** That a field has the focus, and that the top bar covers neither it nor its label. */
 async function expectFocusInView(page: Page, wanted: Locator) {
   await expect(wanted).toBeFocused()
   await expect(wanted).toBeInViewport({ ratio: 1 })
   const barEnds = await page.getByRole('banner').evaluate((bar) => bar.getBoundingClientRect().bottom)
+  const label = page.locator(`label[for="${await wanted.getAttribute('id')}"]`)
+  await expect(label).toBeInViewport({ ratio: 1 })
+  expect((await label.boundingBox())!.y, 'the top of the label').toBeGreaterThanOrEqual(barEnds)
   expect((await wanted.boundingBox())!.y).toBeGreaterThanOrEqual(barEnds)
 }
 
@@ -114,6 +117,16 @@ test('values out of range are refused, and the first wrong field is in view with
   await expect(field(page, 'Tax rate (%)')).toHaveValue('8.875')
   await expect(field(page, 'Payment terms (days)')).toHaveValue('30')
   await expect(lastChange(page)).toHaveText(/^Sample data/)
+})
+
+test('a refused save shows which field is empty, in a window of the usual height (R56)', async ({ page }) => {
+  await page.goto('/settings')
+  const name = field(page, 'Company name')
+  await name.fill('')
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await saveChanges(page).click()
+  await expectFocusInView(page, name)
+  await expect(name).toHaveAccessibleDescription('This is required.')
 })
 
 test("a teammate's save never replaces what's typed here, and appears when nothing is (R57)", async ({

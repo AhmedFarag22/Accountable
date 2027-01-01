@@ -92,8 +92,12 @@
 
 @layer base {
   /* Tabbing back up the page stops below the top bar, not behind it. As scroll-padding on html, this would make the page jump when the focus is in the bar itself. */
-  main :is(a, button, input, select, textarea, [tabindex]) {
+  main :where(a, button, [tabindex]) {
     scroll-margin-top: calc(var(--spacing-bar) + 8px);
+  }
+  /* A field's label is above it, and takes up 26px. Without it, nobody can tell which field is wrong. */
+  main :where(input, select, textarea) {
+    scroll-margin-top: calc(var(--spacing-bar) + 34px);
   }
   body {
     background: var(--color-page);

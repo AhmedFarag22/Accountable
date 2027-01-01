@@ -19,3 +19,4 @@ Run this at Deploy, after the review fixes and before the merge.
 - **multi-user:** a screen check found text that was cut off at 1280 pixels wide, with no way to read all of it.
 - **company-settings:** unit tests took twice as long and one failed, because another worktree was running its own tests at the same time. Times are worth taking only when the computer is quiet.
 - **company-settings:** a screenshot showed the "Settings saved." message covering the line beside the button. No test noticed.
+- **company-settings:** the ui-check found a label hidden behind the top bar after a refused save. The end-to-end test checked only the field, not its label.
