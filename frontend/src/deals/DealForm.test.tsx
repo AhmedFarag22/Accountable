@@ -81,6 +81,31 @@ test('"Create" is offered only for a new name', async () => {
   expect(screen.queryByRole('option', { name: /Create/ })).toBeNull()
 })
 
+// É can be one character, or an E and then an accent. Both look the same.
+test.each([
+  { box: 'Organization', saved: 'Jos\u00e9', typed: 'JOSE\u0301' },
+  { box: 'Organization', saved: 'Jose\u0301', typed: 'JOS\u00c9' },
+  { box: 'Main contact', saved: 'Jos\u00e9', typed: 'JOSE\u0301' },
+  { box: 'Main contact', saved: 'Jose\u0301', typed: 'JOS\u00c9' },
+])('$box: a name is found however its accent is stored: $saved, $typed', async ({ box, saved, typed }) => {
+  show(undefined, {
+    'GET /organizations': [makeOrganization({ id: 1 }), makeOrganization({ id: 2, name: saved })],
+    'GET /contacts': [makeContact({ id: 1 }), makeContact({ id: 2, name: saved })],
+  })
+  if (box === 'Main contact') await pick('Organization', 'harb', 'Harbor Foods')
+  await user.type(combo(box), 'Jose')
+  expect(await screen.findByRole('option', { name: 'Create "Jose"' })).toBeVisible()
+  await user.clear(combo(box))
+  // Part of a name lists the record. The whole name chooses it.
+  await user.type(combo(box), typed.slice(1))
+  expect(await screen.findByRole('option', { name: saved })).toBeVisible()
+  await user.clear(combo(box))
+  await user.type(combo(box), typed)
+  expect(screen.queryByRole('option', { name: /Create/ })).toBeNull()
+  await user.click(screen.getByRole('button', { name: new RegExp(`Show every .*${box}`) }))
+  expect(await screen.findByRole('option', { name: saved })).toHaveAttribute('aria-selected', 'true')
+})
+
 test('a typed name that was never chosen has to be settled first', async () => {
   const { saves } = show()
   await user.type(combo('Organization'), 'Harb')

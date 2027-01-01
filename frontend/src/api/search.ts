@@ -11,13 +11,15 @@ export type SearchResults = {
   organizations: Found<Match & { industry: string | null }>
   contacts: Found<Match & { organization_name: string | null }>
   deals: Found<Match & { organization_name: string | null; stage: Stage }>
+  /** Active ones only (R50). */
+  products: Found<Match & { unit_price_cents: number }>
 }
 
 /** The last results stay up while someone types on or deletes, unless they found nothing. */
 const canStayUp = (last: SearchResults, foundFor: string, text: string) =>
   text !== '' &&
   (text.startsWith(foundFor) || foundFor.startsWith(text)) &&
-  last.organizations.total + last.contacts.total + last.deals.total > 0
+  Object.values(last).some((found) => found.total > 0)
 
 /**
  * Finds records by name. One request runs at a time, and the next is for the latest text, skipping any typed in

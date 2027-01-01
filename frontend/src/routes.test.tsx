@@ -46,12 +46,12 @@ test('an edit form belongs to its own contact, so going back to another one clos
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 
-const topBarSearch = () => screen.getByRole('combobox', { name: 'Search organizations, contacts and deals' })
+const topBarSearch = () => screen.getByRole('combobox', { name: 'Search organizations, contacts, deals and products' })
 
 const userMenu = () => screen.getByRole('button', { name: 'Your menu, Alex Rivera' })
 
 test('the search and the user menu are in the top bar on every page (R48, R49)', async () => {
-  mockApi({ 'GET /organizations': [], 'GET /contacts': [], 'GET /deals': [] })
+  mockApi({ 'GET /organizations': [], 'GET /contacts': [], 'GET /deals': [], 'GET /products': [] })
   const { router } = renderRoutes(routes, '/nothing-here')
   const box = topBarSearch()
   const menu = userMenu()
@@ -63,6 +63,8 @@ test('the search and the user menu are in the top bar on every page (R48, R49)',
     '/deals',
     '/deals/1',
     '/pipeline',
+    '/products',
+    '/products/1',
   ]) {
     await act(async () => router.navigate(path))
     expect(topBarSearch(), path).toBe(box)
@@ -81,6 +83,7 @@ test('opening a search result asks before losing what was typed (R19)', async ()
       organizations: { total: 0, shown: [] },
       contacts: { total: 1, shown: [{ id: 8, name: 'Omar Haddad', organization_name: null }] },
       deals: { total: 0, shown: [] },
+      products: { total: 0, shown: [] },
     },
   })
   const { router } = renderRoutes(routes, '/contacts/7')

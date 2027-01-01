@@ -14,7 +14,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-2 rounded-control px-[18px] py-[11px] whitespace-nowrap transition disabled:cursor-default disabled:opacity-60 ${LOOKS[look]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-control px-[18px] py-[11px] whitespace-nowrap transition disabled:cursor-default disabled:opacity-60 aria-disabled:cursor-default aria-disabled:opacity-60 ${LOOKS[look]} ${className}`}
       {...props}
     />
   )
@@ -30,7 +30,7 @@ export function IconButton({
       type="button"
       aria-label={label}
       title={label}
-      className="grid size-8 place-items-center rounded-[9px] text-slate hover:bg-midnight-tint hover:text-ink"
+      className="grid size-8 place-items-center rounded-[9px] text-slate hover:bg-midnight-tint hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-60"
       {...props}
     >
       {children}

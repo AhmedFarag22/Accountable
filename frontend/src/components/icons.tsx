@@ -45,6 +45,13 @@ export const PipelineIcon = icon(
     <rect x="17" y="3" width="4" height="15" rx="1.5" />
   </>,
 )
+/** A price tag. The mockup has no Products section, so this one is drawn to match. */
+export const ProductsIcon = icon(
+  <>
+    <path d="M3 5a2 2 0 0 1 2-2h7l8.400 8.400a2 2 0 0 1 0 2.800l-6.200 6.200a2 2 0 0 1-2.800 0L3 12z" />
+    <circle cx="8" cy="8" r="1" />
+  </>,
+)
 
 export const CallIcon = icon(
   <path d="M21 16.500v3a2 2 0 0 1-2.200 2A18 18 0 0 1 2.500 5.200 2 2 0 0 1 4.500 3h3l1.800 4.500L7 9a14 14 0 0 0 8 8l1.500-2.300z" />,

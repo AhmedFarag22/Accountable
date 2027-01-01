@@ -1,8 +1,9 @@
-import { useOrganizations } from '../api/records'
+import { useOrganizations } from '../api/crm'
 import type { Organization } from '../api/types'
 import type { Column } from '../components/DataTable'
 import { RecordLink } from '../components/RecordLink'
 import { RecordsPage } from '../components/RecordsPage'
+import { organizationImpact } from '../lib/impact'
 import { formatTotal } from '../lib/money'
 import { OrganizationForm } from './OrganizationForm'
 import { WebsiteLink } from './WebsiteLink'
@@ -46,6 +47,7 @@ export function OrganizationsPage() {
       defaultSort="name"
       whyAdd="Add the first company you do business with. Its contacts and deals will show here too."
       form={(organization, close) => <OrganizationForm organization={organization} onClose={close} />}
+      impactText={organizationImpact}
     />
   )
 }

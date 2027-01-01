@@ -9,7 +9,8 @@ from backend.auth.people import SAMPLE
 from backend.crm import sample_data
 from backend.crm.stages import STAGES, USUAL_PROBABILITY, is_open
 from backend.db.database import Database
-from backend.db.tables import activities, contacts, deals, organizations
+from backend.db.tables import activities, contacts, deals, organizations, products
+from backend.products import sample_data as sample_products
 from backend.startup import replace_records
 
 RECORDS = 500
@@ -26,7 +27,7 @@ def top_up(table, rows, total, make):
 
 now = clock.now()
 today = now.date()
-sample = sample_data.build(now)
+sample = sample_data.build(now) | {"products": sample_products.build(now)}
 
 
 def organization(number: int) -> dict:
@@ -65,6 +66,15 @@ def deal(number: int) -> dict:
     }
 
 
+def product(number: int) -> dict:
+    return {
+        "created_at": now,
+        "name": f"Large product {number}",
+        "description": f"Sold in boxes of {number}.",
+        "unit_price_cents": number * 1_050,
+    }
+
+
 def activity(number: int) -> dict:
     on_deal = number % 2 == 0
     return {
@@ -89,6 +99,7 @@ with database.write() as connection:
         top_up(contacts, sample["contacts"], RECORDS, contact),
         top_up(deals, sample["deals"], RECORDS, deal),
         top_up(activities, sample["activities"], ACTIVITIES, activity),
+        top_up(products, sample["products"], RECORDS, product),
     ):
         connection.execute(*statement)
 database.close()

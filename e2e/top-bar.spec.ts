@@ -4,7 +4,8 @@ import { expect, test } from './fixtures'
 const SCROLLED = 700
 
 const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY))
-const searchBox = (page: Page) => page.getByRole('combobox', { name: 'Search organizations, contacts and deals' })
+const searchBox = (page: Page) =>
+  page.getByRole('combobox', { name: 'Search organizations, contacts, deals and products' })
 const menuButton = (page: Page) => page.getByRole('button', { name: /^Your menu/ })
 
 /** The name of what has the focus, if the top bar covers any of it. */
@@ -25,7 +26,7 @@ async function openContactsScrolled(page: Page) {
 
 test('moving through the top bar by keyboard leaves a scrolled page where it is (R6)', async ({ page }) => {
   await openContactsScrolled(page)
-  await page.getByRole('link', { name: 'Pipeline' }).focus()
+  await page.getByRole('link', { name: 'Products' }).focus()
   for (const { key, reaches } of [
     { key: 'Tab', reaches: searchBox(page) },
     { key: 'Tab', reaches: menuButton(page) },
@@ -44,6 +45,26 @@ test('moving through the top bar by keyboard leaves a scrolled page where it is 
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: 'Add contact' })).toBeFocused()
   expect(await hiddenBehindBar(page)).toBeNull()
+})
+
+test('the search box shows all of its words at 1280 pixels wide', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  const { words, room } = await searchBox(page).evaluate(async (input: HTMLInputElement) => {
+    await document.fonts.ready
+    const { font, paddingLeft, paddingRight } = getComputedStyle(input)
+    const copy = document.body.appendChild(document.createElement('span'))
+    copy.style.cssText = `position: absolute; white-space: nowrap; font: ${font}`
+    copy.textContent = input.placeholder
+    return {
+      words: copy.getBoundingClientRect().width,
+      room: input.getBoundingClientRect().width - parseFloat(paddingLeft) - parseFloat(paddingRight),
+    }
+  })
+  expect(words).toBeGreaterThan(200)
+  expect(room).toBeGreaterThanOrEqual(words)
+  await expect(menuButton(page)).toBeInViewport({ ratio: 1 })
 })
 
 test('tabbing back up a page never stops behind the top bar (R6)', async ({ page }) => {

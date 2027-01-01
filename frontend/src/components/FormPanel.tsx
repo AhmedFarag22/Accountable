@@ -1,6 +1,7 @@
 import { type ReactNode, type SubmitEventHandler, useRef } from 'react'
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form'
 import { ApiError, errorMessage } from '../api/client'
+import { parseMoney } from '../lib/money'
 import { Button } from './Button'
 import { SidePanel } from './Dialogs'
 import { FormError } from './messages'
@@ -69,5 +70,17 @@ export const NAME_RULES = {
 }
 export const SHORT_RULES = { maxLength: NAME_RULES.maxLength }
 export const LONG_RULES = { maxLength: { value: 10_000, message: 'Use 10,000 characters or fewer.' } }
+export const EMAIL_RULES = {
+  validate: (value: string) =>
+    !value.trim() ||
+    /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(value.trim()) ||
+    'Enter an email address like name@company.com.',
+}
+export const MONEY_RULES = {
+  validate: (value: string) =>
+    value.trim()
+      ? parseMoney(value) !== null || 'Enter an amount of $0 or more, with up to two decimals.'
+      : 'This is required.',
+}
 
 export const orNull = (text: string) => text.trim() || null

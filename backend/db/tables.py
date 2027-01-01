@@ -1,4 +1,4 @@
-"""The five tables. A change here needs a new file in migrations/versions."""
+"""The tables. A change here needs a new file in migrations/versions."""
 
 from sqlalchemy import (
     BigInteger,
@@ -104,6 +104,19 @@ activities = Table(
     CheckConstraint(f"to_stage IS NULL OR to_stage IN {STAGE_LIST}", name="to_stage"),
 )
 
+products = Table(
+    "products",
+    metadata,
+    Column("id", Integer, primary_key=True),
+    Column("created_at", DateTime, nullable=False),
+    *_people(),
+    Column("name", String(200), nullable=False),
+    Column("description", Text),
+    Column("unit_price_cents", BigInteger, nullable=False),
+    Column("archived", Boolean(create_constraint=False), nullable=False, server_default=false()),
+    CheckConstraint("unit_price_cents >= 0", name="unit_price"),
+)
+
 app_meta = Table(
     "app_meta",
     metadata,
@@ -111,4 +124,4 @@ app_meta = Table(
     Column("value", Text, nullable=False),
 )
 
-RECORD_TABLES = (organizations, contacts, deals, activities)
+RECORD_TABLES = (organizations, contacts, deals, activities, products)

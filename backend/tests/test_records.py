@@ -132,6 +132,27 @@ def test_a_new_name_that_exists_uses_that_record(empty, org, dana):
     assert len(empty.get("organizations")) == len(empty.get("contacts")) == 1
 
 
+# É can be one character, or an E and then an accent. Both look the same.
+ACCENT_STORED_TWO_WAYS = [("Jos\u00e9", "JOSE\u0301"), ("Jose\u0301", "JOS\u00c9")]
+
+
+@pytest.mark.parametrize(("saved", "typed"), ACCENT_STORED_TWO_WAYS)
+def test_a_new_organization_name_matches_however_its_accent_is_stored(empty, saved, typed):
+    org = empty.organization(saved)
+    assert empty.add("contacts", name="Dana", new_organization_name=typed)["organization_id"] == org["id"]
+    assert empty.add("contacts", name="Omar", new_organization_name="Jose")["organization_id"] != org["id"]
+    assert [row["name"] for row in empty.get("organizations")] == [saved, "Jose"]
+
+
+@pytest.mark.parametrize(("saved", "typed"), ACCENT_STORED_TWO_WAYS)
+def test_a_new_contact_name_matches_however_its_accent_is_stored(empty, org, saved, typed):
+    contact = empty.contact(org, saved)
+    body = {"name": "Refit", "organization_id": org["id"], "stage": "New", "value_cents": 1, "close_date": "2027-01-01"}
+    assert empty.add("deals", **body, new_contact_name=typed)["contact_id"] == contact["id"]
+    assert empty.add("deals", **body, new_contact_name="Jose")["contact_id"] != contact["id"]
+    assert [row["name"] for row in empty.get("contacts")] == [saved, "Jose"]
+
+
 def test_a_contact_from_another_organization_is_refused(empty, dana):
     other = empty.organization("Juniper Hotels")
     body = {"name": "D", "organization_id": other["id"], "contact_id": dana["id"], "stage": "New", "value_cents": 1, "close_date": "2027-01-01"}  # fmt: skip

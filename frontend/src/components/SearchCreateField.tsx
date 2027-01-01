@@ -1,6 +1,7 @@
 import { ChevronDown, Plus } from 'lucide-react'
 import { useId } from 'react'
 import { Button, ComboBox, Input, Label, ListBox, ListBoxItem, Popover } from 'react-aria-components'
+import { comparable } from '../lib/names'
 import { FieldNote, INPUT } from './fields'
 import { takeFocusBack } from './takeFocusBack'
 
@@ -22,7 +23,7 @@ export function checkLink(value: LinkValue, kind: string): true | string {
 type Item = { id: number | 'create'; name: string }
 
 const SHOWN = 50
-const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+const same = (a: string, b: string) => comparable(a.trim()) === comparable(b.trim())
 
 type Props = {
   label: string
@@ -42,7 +43,7 @@ export function SearchCreateField({ label, kind, value, onChange, onBlur, option
   const typed = value.name.trim()
   const chosen = value.id !== null
   const matches =
-    chosen || !typed ? options : options.filter((option) => option.name.toLowerCase().includes(typed.toLowerCase()))
+    chosen || !typed ? options : options.filter((option) => comparable(option.name).includes(comparable(typed)))
   const canCreate = !chosen && typed !== '' && !options.some((option) => same(option.name, typed))
   const items: Item[] = [...matches.slice(0, SHOWN), ...(canCreate ? [{ id: 'create' as const, name: typed }] : [])]
   const note = error ?? (value.isNew ? `A new ${kind}, saved together with this form.` : hint)

@@ -10,6 +10,7 @@ const NOTHING: SearchResults = {
   organizations: { total: 0, shown: [] },
   contacts: { total: 0, shown: [] },
   deals: { total: 0, shown: [] },
+  products: { total: 0, shown: [] },
 }
 const HARBOR: SearchResults = {
   organizations: { total: 1, shown: [{ id: 1, name: 'Harbor Foods', industry: 'Food' }] },
@@ -18,6 +19,7 @@ const HARBOR: SearchResults = {
     total: 1,
     shown: [{ id: 3, name: 'Harbor refit', organization_name: 'Harbor Foods', stage: 'Proposal' }],
   },
+  products: { total: 0, shown: [] },
 }
 const only = (name: string): SearchResults => ({
   ...NOTHING,
@@ -43,7 +45,7 @@ function show(answers: Record<string, Answer | (() => Answer)>, below?: ReactNod
   return { ...view, asked: () => calls.map(textOf), user: setupUser() }
 }
 
-const box = () => screen.getByRole('combobox', { name: 'Search organizations, contacts and deals' })
+const box = () => screen.getByRole('combobox', { name: 'Search organizations, contacts, deals and products' })
 const option = (name: string) => screen.findByRole('option', { name })
 const highlighted = () => document.getElementById(box().getAttribute('aria-activedescendant') ?? '')?.textContent
 
@@ -92,8 +94,8 @@ test('results come in groups, each with its second line', async () => {
 test('blank links say so, a missing industry leaves no line, and empty groups are left out', async () => {
   const { user } = show({
     d: {
+      ...NOTHING,
       organizations: { total: 1, shown: [{ id: 1, name: 'Dale Farm', industry: null }] },
-      contacts: NOTHING.contacts,
       deals: { total: 1, shown: [{ id: 3, name: 'Dock repair', organization_name: null, stage: 'New' }] },
     },
   })
@@ -101,6 +103,36 @@ test('blank links say so, a missing industry leaves no line, and empty groups ar
   expect((await option('Dale Farm')).children).toHaveLength(1)
   expect(await option('Dock repair')).toHaveTextContent('No organization, New')
   expect(screen.getAllByRole('group')).toHaveLength(2)
+})
+
+test('products are found with their prices, which always show cents (R57)', async () => {
+  const shown = [
+    { id: 4, name: 'Crew app license', unit_price_cents: 12_400 },
+    { id: 5, name: 'Crew onboarding', unit_price_cents: 0 },
+  ]
+  const { user, router } = show({ crew: { ...NOTHING, products: { total: 2, shown } } })
+  await user.type(box(), 'crew')
+  const license = await option('Crew app license')
+  const group = screen.getByRole('group', { name: 'Products' })
+  const lines = within(group)
+    .getAllByRole('option')
+    .map((found) => [...found.children].map((line) => line.textContent))
+  expect(lines).toEqual([
+    ['Crew app license', '$124.00'],
+    ['Crew onboarding', '$0.00'],
+  ])
+  await user.click(license)
+  expect(router.state.location.pathname).toBe('/products/4')
+})
+
+test('the last results stay up while more is typed, even when they are all products', async () => {
+  const products = { total: 1, shown: [{ id: 4, name: 'Crew app license', unit_price_cents: 12_400 }] }
+  const { user } = show({ c: { ...NOTHING, products }, cr: later().answer })
+  await user.type(box(), 'c')
+  await option('Crew app license')
+  await user.type(box(), 'r')
+  expect(screen.getByText('Searching...')).toBeVisible()
+  expect(await option('Crew app license')).toBeVisible()
 })
 
 test('a group with more than it shows says how many', async () => {

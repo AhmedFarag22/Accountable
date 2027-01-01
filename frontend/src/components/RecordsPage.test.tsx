@@ -2,15 +2,20 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 import { routes } from '../routes'
-import { makeContact, makeDeal, makeOrganization, mockApi, Refused, renderRoutes } from '../testing'
-import { impactText } from './DeleteQuestion'
+import { makeContact, makeDeal, makeOrganization, makeProduct, mockApi, Refused, renderRoutes } from '../testing'
 
-const ALL = { 'GET /organizations': [makeOrganization()], 'GET /contacts': [makeContact()], 'GET /deals': [makeDeal()] }
+const ALL = {
+  'GET /organizations': [makeOrganization()],
+  'GET /contacts': [makeContact()],
+  'GET /deals': [makeDeal()],
+  'GET /products': [makeProduct()],
+}
 
 describe.each([
   ['organizations', 'organization', 'No organizations yet', 'Harbor Foods'],
   ['contacts', 'contact', 'No contacts yet', 'Dana Reyes'],
   ['deals', 'deal', 'No deals yet', 'Kitchen refit'],
+  ['products', 'product', 'No products yet', 'Crew app license'],
 ])('the %s screen', (kind, noun, emptyTitle, name) => {
   test('shows that it is loading, then the records', async () => {
     let answer: ((records: unknown) => void) | undefined
@@ -74,18 +79,4 @@ test('deleting asks first with real counts, and a failure is explained', async (
   await userEvent.click(screen.getByRole('button', { name: 'Delete organization' }))
   expect(await screen.findByText('No organizations yet')).toBeVisible()
   expect(screen.queryByRole('alertdialog')).toBeNull()
-})
-
-test('the delete question is worded for what is linked', () => {
-  const none = { contacts: 0, deals: 0, activities: 0, follow_ups: 0, stage_entries: 0 }
-  expect(impactText('organizations', { ...none, deals: 1 })).toBe('Its 1 deal will be kept, with no organization.')
-  expect(impactText('organizations', none)).toBe('It has no contacts or deals.')
-  expect(impactText('contacts', { ...none, activities: 4, follow_ups: 1, deals: 2 })).toBe(
-    "Their 4 activities (1 follow-up still to do) will be deleted. The 2 deals they're the main contact for will be kept, with no contact.",
-  )
-  expect(impactText('contacts', none)).toBe('They have no activities of their own.')
-  expect(impactText('deals', { ...none, activities: 1, stage_entries: 2 })).toBe(
-    'Its 2 stage entries and 1 activity will be deleted too.',
-  )
-  expect(impactText('deals', none)).toBe('It has no activities.')
 })

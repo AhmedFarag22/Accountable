@@ -1,5 +1,5 @@
 import { useForm } from 'react-hook-form'
-import { useSave } from '../api/records'
+import { useSave } from '../api/crm'
 import type { Organization } from '../api/types'
 import { NameField, TextArea, TextField } from '../components/fields'
 import { FormPanel, LONG_RULES, NAME_RULES, orNull, saveOrShowErrors, SHORT_RULES } from '../components/FormPanel'

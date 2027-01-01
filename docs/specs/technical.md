@@ -32,7 +32,19 @@ e2e/         Playwright tests
 data/        the practice database (ignored by git)
 ```
 
-In the backend, `crm/` has the sales features and `db/` the database code. `crm/` uses `db/`, never the reverse. Checking who is signed in is in one place, which both kinds of sign-in go through.
+In the backend, `crm/` has the sales features, `products/` the price list and `db/` the database code. `crm/` and `products/` use `db/`, never the reverse, and never import each other. Checking who is signed in is in one place, which both kinds of sign-in go through.
+
+Each business area beside the CRM, such as products, and later invoices, gets a folder of its own beside the CRM and never imports the CRM's code for what every area needs. That code is at the top level:
+
+| Need | Backend | Frontend, in `frontend/src/` |
+|---|---|---|
+| Who added and last changed a record (R51) | `WhoAddedIt` in `schemas.py` | `WhoAdded` in `api/types.ts`, and `components/AddedBy.tsx` |
+| Checks on what's sent (R14) | Names, text, emails, web addresses, amounts and dates in `schemas.py` | The rules in `components/FormPanel.tsx`, and `registerDate` in `components/fields.tsx` |
+| A save's errors beside its fields | `errors.py` | `saveOrShowErrors` in `components/FormPanel.tsx` |
+| Loading, saving and deleting records | `db/database.py` | `api/records.ts` |
+| A table screen, a record's page and the delete question | | `RecordsPage`, `RecordPage` and `DeleteQuestion` in `components/`. The CRM's sections pass in their own words for what a delete does. Products pass in archive and restore instead. |
+
+In the backend, only `main.py` and `startup.py`, which put the app together, import `crm/` or `products/`, and a test checks this. The frontend has no `crm/` folder: each section has its own folder in `frontend/src/`. `api/crm.ts` loads and saves organizations, contacts and deals, and `api/products.ts` does the same for products.
 
 ## Security
 
@@ -72,9 +84,10 @@ In the backend, `crm/` has the sales features and `db/` the database code. `crm/
 | `contacts` | `name`, `email`, `phone`, `job_title`, `status`, `organization_id` |
 | `deals` | `name`, `organization_id`, `contact_id`, `stage`, `position`, `value_cents`, `probability`, `close_date`, `prior_close_date`, `lost_from_stage` |
 | `activities` | `type`, `contact_id`, `deal_id`, `description`, `occurred_at`, `follow_up_date`, `done`, `from_stage`, `to_stage` |
+| `products` | `name`, `description`, `unit_price_cents`, `archived` |
 | `app_meta` | `key` and `value` only |
 
-The first four also have `created_by` and `updated_by` (R51).
+The first five also have `created_by` and `updated_by` (R51).
 
 - The same tables, migrations and queries work on Postgres and SQLite. Raw SQL is used only for what SQLAlchemy has no words for, which is turning on row-level security.
 - `created_by` and `updated_by` hold the person's email. `created_by` is never blank, and is `sample` for sample data. `updated_by` is blank until someone changes the record. Emails are stored rather than Supabase's user IDs, so a record keeps its name after the person is removed.
@@ -84,7 +97,7 @@ The first four also have `created_by` and `updated_by` (R51).
 - SQLite ignores links between tables unless told otherwise. The backend turns this on for each connection with Python's `setconfig`, which avoids raw SQL.
 - `prior_close_date` holds the open deal's date while it's closed (R21). `lost_from_stage` feeds the funnel. A deal created as Lost counts as lost from New, and one moved from Won to Lost as lost from Negotiation.
 - `position` orders the cards in a column. A move renumbers the affected columns in one transaction.
-- One write runs at a time. On Postgres each write takes a database-wide lock until it's saved, so this holds between Render, `npm start` and the commands. Two people moving cards or creating the same organization at once can't clash.
+- One write runs at a time. On Postgres each write takes a database-wide lock until it's saved, so this holds between Render, `npm start` and the commands. Two people moving cards or creating the same organization at once can't clash, and neither can two people adding a product with the same name (R56).
 - A reply that needs several queries, such as the dashboard, reads them all as of the same moment.
 - `app_meta` records that the database has been set up, in the same transaction as the sample data. A missing record means a new database, so a cleared one is never refilled.
 - Migrations keep real data safe when the tables change. They run at start-up, in one transaction and under the same lock as a write, so two copies starting together can't both run them. On SQLite, links are off while they run, because rebuilding a table would otherwise delete the records linked to it.
@@ -100,6 +113,9 @@ All addresses start with `/api`.
 | `/organizations/{id}/delete-impact`, and the same for contacts and deals | GET |
 | `/contacts/{id}/timeline`, `/deals/{id}/timeline` | GET |
 | `/deals/{id}/move` | POST `{stage, before_deal_id}`; a blank `before_deal_id` means the end of the column |
+| `/products` | GET, POST |
+| `/products/{id}` | GET, PATCH. There's no DELETE. |
+| `/products/{id}/archive`, `/products/{id}/restore` | POST `{}`, as there's nothing to send. Each gives back the product. |
 | `/activities` | POST |
 | `/activities/{id}` | PATCH, DELETE |
 | `/dashboard` | GET |
@@ -109,10 +125,10 @@ All addresses start with `/api`.
 | `/sign-in-settings` | GET, open. Supabase's address and the publishable key, or the practice teammates. |
 | `/practice/sign-in` | POST `{email}`, open, and there only in practice. Gives a token for a made-up teammate. |
 
-- Lists return every record, and the browser searches, sorts and pages them. This is quick at 500 records and keeps the API small.
-- The search in the top bar runs in the backend. It compares names in Python, as R16 does, because SQLite and Postgres disagree about upper and lower case beyond A to Z.
+- Lists return every record, and the browser searches, sorts and pages them. This is quick at 500 records and keeps the API small. The list of products includes archived ones, and the browser hides them (R55).
+- The search in the top bar runs in the backend. It reads every kind of record in one query, leaving out archived products. It compares names in Python, as R16 and R56 do, because SQLite and Postgres disagree about upper and lower case beyond A to Z.
 - Records and activities come with `created_by_name` and `updated_by_name`, worked out from the email (R47). Requests can't include either.
-- A PATCH to an organization, contact or deal sends the whole form. One to an activity changes only what is sent.
+- A PATCH to an organization, contact, deal or product sends the whole form. One to an activity changes only what is sent. A request that saves a product can't include `archived`, so an old form can't undo someone else's archiving (R58).
 - Contact and deal requests take either an existing link's ID or a new name (`new_organization_name`, `new_contact_name`). Everything in one request is saved together or not at all.
 - One backend function applies the stage rules (R21), used by create, edit, move and the sample data. A probability or close date sent with the request replaces the default, within R21's limits. The frontend has the same rules, to show the result before it's saved, and both are tested with the same cases.
 - Deal responses include `is_late`, decided in one place in the backend. The board works it out itself only for a card whose move is still being saved.
@@ -120,7 +136,7 @@ All addresses start with `/api`.
 
 ## Frontend behavior
 
-- Addresses are `/`, `/organizations`, `/contacts`, `/deals`, `/pipeline`, and `/<section>/<id>` for an organization, contact or deal. An unknown address or a deleted record says so and links back.
+- Addresses are `/`, `/organizations`, `/contacts`, `/deals`, `/pipeline`, `/products`, and `/<section>/<id>` for an organization, contact, deal or product. An unknown address or a deleted record says so and links back.
 - When a request gets a 401, the browser renews its token and tries once more. If that fails too, it asks the person to sign in again (R46).
 - After a save, all affected data is loaded again, including the dashboard. Data also reloads when the window regains focus, which keeps "late" and "overdue" right after midnight and brings in other people's changes.
 - Board moves show at once and are sent one at a time, so quick moves are saved in order.

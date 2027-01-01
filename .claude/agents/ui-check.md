@@ -17,14 +17,15 @@ The app runs at `http://127.0.0.1:5173`. If it doesn't load, stop and say that i
 
 `npm run dev` uses made-up practice data and needs no password. On the sign-in screen, choose Alex Rivera. If it asks for an email and a password instead, stop and say so, because that's the team's real data.
 
-**Don't change any records.** The person may be using the practice data. Don't save a form, confirm a delete, mark a follow-up done or move a card. You can search, sort, filter, and open a form or a delete question, then cancel it. You can also sign in and out and change the theme. Use `browser_evaluate` only to read the page, such as a computed color or font.
+**Don't change any records.** The person may be using the practice data. Don't save a form, confirm a delete, mark a follow-up done or move a card. Don't press Archive, Restore or Undo on a product: they change it at once, without asking first. You can search, sort, filter, and open a form or a delete question, then cancel it. You can also sign in and out and change the theme. Use `browser_evaluate` only to read the page, such as a computed color or font.
 
 ## Pages
 
 If you're asked about particular pages, check only those. Otherwise check all of them:
 
-- `/`, `/organizations`, `/contacts`, `/deals` and `/pipeline`
-- one organization, one contact and one deal, opened from their tables
+- `/`, `/organizations`, `/contacts`, `/deals`, `/pipeline` and `/products`
+- one organization, one contact, one deal and one product, opened from their tables
+- archived products: choose All on `/products`, then open one that's labeled Archived
 - an address that doesn't exist, such as `/nothing`
 - the open search results: type part of a name, such as `har`, in the top bar's search box
 - the open user menu: click the initials at the right of the top bar

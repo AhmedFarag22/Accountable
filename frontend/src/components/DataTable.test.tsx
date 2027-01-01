@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ComponentProps } from 'react'
 import { expect, test } from 'vitest'
 import { STAGES } from '../lib/stages'
 import { renderAt } from '../testing'
@@ -21,7 +22,7 @@ const ROWS: Row[] = [
 const searchIn = (row: Row) => [row.name, row.city]
 const FILTER = { name: 'stage', label: 'Stage', options: STAGES, value: (row: Row) => row.stage }
 
-const show = (rows = ROWS, path = '/things') =>
+const show = (rows = ROWS, path = '/things', filter: ComponentProps<typeof DataTable<Row>>['filter'] = FILTER) =>
   renderAt(
     <DataTable
       noun="thing"
@@ -29,7 +30,7 @@ const show = (rows = ROWS, path = '/things') =>
       columns={COLUMNS}
       searchIn={searchIn}
       defaultSort="name"
-      filter={FILTER}
+      filter={filter}
       actions={() => null}
     />,
     path,
@@ -83,6 +84,16 @@ test('search filters as you type, ignoring case, and the counts follow it', asyn
   expect(router.state.location.search).toBe('?q=BE')
 })
 
+test.each(['CAF\u00c9', 'CAFE\u0301'])('search finds an accented letter however it is stored: %j', (text) => {
+  // É can be one character, or an E and then an accent. Both look the same.
+  const names = ['Caf\u00e9 Alba', 'Cafe\u0301 Bruno', 'Cafe Plain']
+  show(names.map((name, index) => ({ ...ROWS[0], id: index, name })))
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: text } })
+  expect(column(0)).toEqual(names.slice(0, 2))
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'cafe' } })
+  expect(column(0)).toEqual(['Cafe Plain'])
+})
+
 test('a search with no matches says so and can be cleared', async () => {
   show()
   await userEvent.type(screen.getByRole('searchbox'), 'zzz')
@@ -97,6 +108,46 @@ test('the filter shows one group', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Won 1' }))
   expect(column(0)).toEqual(['beta'])
   expect(screen.getByRole('button', { name: 'Won 1' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+const STARTS_ON_WON = { ...FILTER, options: ['Won', 'New'], startOn: 'Won' }
+const choices = () => within(screen.getByRole('group', { name: 'Stage' })).getAllByRole('button')
+const pressed = () =>
+  choices()
+    .filter((choice) => choice.getAttribute('aria-pressed') === 'true')
+    .map((choice) => choice.textContent)
+
+test('a filter can start on an option, with All last and kept in the address', async () => {
+  const { router } = show(ROWS, '/things', STARTS_ON_WON)
+  expect(choices().map((choice) => choice.textContent)).toEqual(['Won 1', 'New 1', 'All 3'])
+  expect(pressed()).toEqual(['Won 1'])
+  expect(column(0)).toEqual(['beta'])
+  expect(screen.getByRole('status')).toHaveTextContent('1 of 3 things')
+
+  await userEvent.click(screen.getByRole('button', { name: 'All 3' }))
+  expect(column(0)).toHaveLength(3)
+  expect(router.state.location.search).toBe('?stage=All')
+  await userEvent.click(screen.getByRole('button', { name: 'Won 1' }))
+  expect(column(0)).toEqual(['beta'])
+  expect(router.state.location.search).toBe('')
+})
+
+test('a filter that starts on an option takes another from the address, and ignores nonsense', () => {
+  const { unmount } = show(ROWS, '/things?stage=All', STARTS_ON_WON)
+  expect(pressed()).toEqual(['All 3'])
+  unmount()
+  show(ROWS, '/things?stage=Odd', STARTS_ON_WON)
+  expect(pressed()).toEqual(['Won 1'])
+})
+
+test('when the view a filter starts on has no match, the counts show where there is one, and every row can be shown', async () => {
+  const { router } = show(ROWS, '/things', STARTS_ON_WON)
+  await userEvent.type(screen.getByRole('searchbox'), 'alpha')
+  expect(screen.getByText('No things match')).toBeVisible()
+  expect(choices().map((choice) => choice.textContent)).toEqual(['Won 0', 'New 1', 'All 1'])
+  await userEvent.click(screen.getByRole('button', { name: 'Show every thing' }))
+  expect(column(0)).toHaveLength(3)
+  expect(router.state.location.search).toBe('?stage=All')
 })
 
 const MANY = Array.from({ length: 120 }, (_, i): Row => ({

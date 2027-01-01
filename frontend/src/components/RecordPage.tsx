@@ -1,33 +1,34 @@
 import { ChevronLeft, Pencil, Trash2 } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import type { Kind } from '../api/records'
 import { Button } from './Button'
-import { DeleteQuestion } from './DeleteQuestion'
+import { DeleteQuestion, type Removal } from './DeleteQuestion'
 import { LoadError, Loading } from './messages'
 import { Page, PageTitle } from './Page'
 import { useForgetChanges } from './UnsavedChanges'
 
-type Props<Row> = {
-  kind: Kind
+type Props<Row, Impact> = {
+  kind: string
   noun: string
   id: string | undefined
   query: { data?: Row[]; isError: boolean; error: unknown; refetch: () => unknown }
   labels?: (record: Row) => ReactNode
   form: (record: Row, close: () => void) => ReactNode
   children: (record: Row) => ReactNode
-}
+} & Removal<Row, Impact>
 
-/** One record's page: its name, with edit and delete, and what it's linked to. */
-export function RecordPage<Row extends { id: number; name: string }>({
+/** One record's page: its name, with edit and delete or archive, and what it's linked to. */
+export function RecordPage<Row extends { id: number; name: string }, Impact>({
   kind,
   noun,
   id,
   query,
   labels,
   form,
+  impactText,
+  archiveButton,
   children,
-}: Props<Row>) {
+}: Props<Row, Impact>) {
   const [open, setOpen] = useState<'edit' | 'delete' | null>(null)
   const navigate = useNavigate()
   const forgetChanges = useForgetChanges()
@@ -91,10 +92,14 @@ export function RecordPage<Row extends { id: number; name: string }>({
               <Pencil size={16} aria-hidden="true" />
               Edit
             </Button>
-            <Button look="secondary" onClick={() => setOpen('delete')}>
-              <Trash2 size={16} aria-hidden="true" />
-              Delete
-            </Button>
+            {archiveButton ? (
+              archiveButton(record)
+            ) : (
+              <Button look="secondary" onClick={() => setOpen('delete')}>
+                <Trash2 size={16} aria-hidden="true" />
+                Delete
+              </Button>
+            )}
           </>
         }
       >
@@ -102,8 +107,12 @@ export function RecordPage<Row extends { id: number; name: string }>({
         <div className="mt-[18px]">{children(record)}</div>
       </Page>
       {open === 'edit' && form(record, () => setOpen(null))}
-      {open === 'delete' && (
-        <DeleteQuestion kind={kind} record={record} onClose={() => setOpen(null)} onDeleted={leaveDeleted} />
+      {open === 'delete' && impactText && (
+        <DeleteQuestion
+          {...{ kind, noun, impactText, record }}
+          onClose={() => setOpen(null)}
+          onDeleted={leaveDeleted}
+        />
       )}
     </>
   )

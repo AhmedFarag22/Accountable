@@ -8,13 +8,15 @@ import {
   type ColumnDef,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Search } from 'lucide-react'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { plural } from '../lib/dates'
+import { comparable } from '../lib/names'
 import { Button } from './Button'
 import { Empty } from './messages'
 
 export const PAGE_SIZE = 50
+const ALL = 'All'
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -38,6 +40,15 @@ export type Column<Row> = {
   width?: string
 }
 
+type Filter<Row> = {
+  name: string
+  label: string
+  options: readonly string[]
+  value: (row: Row) => string
+  /** The option to start on, if not All, which then comes last. */
+  startOn?: string
+}
+
 type Props<Row> = {
   /** The kind of record, for the counts: "contact". */
   noun: string
@@ -45,9 +56,26 @@ type Props<Row> = {
   columns: Column<Row>[]
   searchIn: (row: Row) => (string | null)[]
   defaultSort: string
-  filter?: { name: string; label: string; options: readonly string[]; value: (row: Row) => string }
+  filter?: Filter<Row>
   actions: (row: Row) => ReactNode
 }
+
+/** The filter's choices in order, the one it starts on, the one the address asks for, and the rows that one shows. */
+function useFilter<Row>(filter: Filter<Row> | undefined, params: URLSearchParams, rows: Row[]) {
+  const start = filter?.startOn ?? ALL
+  const groups = filter?.options ?? []
+  const options = start === ALL ? [ALL, ...groups] : [...groups, ALL]
+  const asked = filter && params.get(filter.name)
+  const chosen = options.find((option) => option === asked) ?? start
+  const shown = useMemo(
+    () => (filter && chosen !== ALL ? rows.filter((row) => filter.value(row) === chosen) : rows),
+    [rows, filter, chosen],
+  )
+  return { start, options, chosen, shown }
+}
+
+/** The table's search box, where a button that takes its own row away can leave the focus. */
+export const TableSearchContext = createContext<RefObject<HTMLInputElement | null> | null>(null)
 
 /** A table with search, sorting, an optional filter and pages, all kept in the page's address. */
 export function DataTable<Row extends { id: number }>({
@@ -61,7 +89,7 @@ export function DataTable<Row extends { id: number }>({
 }: Props<Row>) {
   const [params, setParams] = useSearchParams()
   const search = params.get('q') ?? ''
-  const chosen = filter?.options.find((option) => option === params.get(filter.name))
+  const searchInput = useRef<HTMLInputElement>(null)
   const sortId = columns.find((column) => column.id === params.get('sort'))?.id ?? defaultSort
   const descending = params.get('dir') === 'desc'
 
@@ -82,14 +110,12 @@ export function DataTable<Row extends { id: number }>({
   }
 
   const found = useMemo(() => {
-    const wanted = search.trim().toLowerCase()
+    const wanted = comparable(search.trim())
     if (!wanted) return rows
-    return rows.filter((row) => searchIn(row).some((text) => text?.toLowerCase().includes(wanted)))
+    return rows.filter((row) => searchIn(row).some((text) => text && comparable(text).includes(wanted)))
   }, [rows, search, searchIn])
-  const shown = useMemo(
-    () => (filter && chosen ? found.filter((row) => filter.value(row) === chosen) : found),
-    [found, filter, chosen],
-  )
+  const { start, options, chosen, shown } = useFilter(filter, params, found)
+  const choice = (option: string) => (filter ? { [filter.name]: option === start ? null : option } : {})
 
   const definitions = useMemo(
     () =>
@@ -131,19 +157,24 @@ export function DataTable<Row extends { id: number }>({
   const first = (page - 1) * PAGE_SIZE
 
   return (
-    <>
+    <TableSearchContext value={searchInput}>
       <div className="mb-4 flex flex-wrap items-center gap-4">
-        <SearchBox noun={noun} value={search} onChange={(text) => change({ q: text, page: null })} />
+        <SearchBox
+          input={searchInput}
+          noun={noun}
+          value={search}
+          onChange={(text) => change({ q: text, page: null })}
+        />
         {filter && (
           <div role="group" aria-label={filter.label} className="flex gap-1 rounded-control bg-page p-1">
-            {['All', ...filter.options].map((option) => {
-              const count = option === 'All' ? found.length : found.filter((row) => filter.value(row) === option).length
+            {options.map((option) => {
+              const count = option === ALL ? found.length : found.filter((row) => filter.value(row) === option).length
               return (
                 <button
                   key={option}
                   type="button"
-                  aria-pressed={option === (chosen ?? 'All')}
-                  onClick={() => change({ [filter.name]: option === 'All' ? null : option, page: null })}
+                  aria-pressed={option === chosen}
+                  onClick={() => change({ ...choice(option), page: null })}
                   className="rounded-[9px] px-3 py-1.5 text-sm font-medium hover:bg-midnight-tint aria-pressed:bg-panel aria-pressed:font-semibold aria-pressed:shadow-sm"
                 >
                   {option} <span className="ml-1 font-mono text-[13px] text-slate">{count}</span>
@@ -161,10 +192,7 @@ export function DataTable<Row extends { id: number }>({
         <Empty
           title={`No ${noun}s match`}
           action={
-            <Button
-              look="secondary"
-              onClick={() => change({ q: null, page: null, ...(filter && { [filter.name]: null }) })}
-            >
+            <Button look="secondary" onClick={() => change({ q: null, page: null, ...choice(ALL) })}>
               Show every {noun}
             </Button>
           }
@@ -255,18 +283,27 @@ export function DataTable<Row extends { id: number }>({
           </Button>
         </nav>
       )}
-    </>
+    </TableSearchContext>
   )
 }
 
-function SearchBox({ noun, value, onChange }: { noun: string; value: string; onChange: (text: string) => void }) {
+function SearchBox({
+  input,
+  noun,
+  value,
+  onChange,
+}: {
+  input: RefObject<HTMLInputElement | null>
+  noun: string
+  value: string
+  onChange: (text: string) => void
+}) {
   // The address updates a moment after each key, so the box keeps its own text
   // and takes the address's only when that changes from somewhere else.
   const [text, setText] = useState(value)
-  const input = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (document.activeElement !== input.current) setText(value)
-  }, [value])
+  }, [value, input])
 
   return (
     <div className="relative w-[320px]">

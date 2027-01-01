@@ -151,6 +151,9 @@ class Records:
         links = {"organization_id": contact["organization_id"], "contact_id": contact["id"]}
         return self.add("deals", name=name, stage=stage, value_cents=value_cents, **links | values)
 
+    def product(self, name="Crew app license", unit_price_cents=124_00, **values) -> dict:
+        return self.add("products", name=name, unit_price_cents=unit_price_cents, **values)
+
     def get(self, path: str):
         response = self.client.get(f"/api/{path}")
         assert response.status_code == 200, response.text
@@ -162,5 +165,6 @@ class Records:
             "organizations": ["name", "website", "industry", "notes"],
             "contacts": ["name", "email", "phone", "job_title", "status", "organization_id"],
             "deals": ["name", "organization_id", "contact_id", "stage", "value_cents", "probability", "close_date"],
+            "products": ["name", "description", "unit_price_cents"],
         }[kind]
         return self.client.patch(f"/api/{kind}/{record['id']}", json={key: record[key] for key in fields} | changes)
